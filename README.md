@@ -70,6 +70,7 @@ site/                    Astro 정적 사이트
 - `/api/index.json` 질문 목록과 각 주소
 - `/api/q/{질문 slug}.json` 질문 하나에서 추천된 제품과 판정
 - `/api/verdict/{제품 slug}.json` 제품 하나의 판정과 근거 수치
+- `/feed.xml` 질문별 주간 검수 결과(Atom 피드)
 
 ## 안정성
 

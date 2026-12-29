@@ -176,7 +176,7 @@ const ld = JSON.stringify({ '@context': 'https://schema.org', '@type': 'WebAppli
           b.className = 'pick'; b.dataset.s = it.s; b.dataset.known = String(it.v !== 'unknown');
           b.setAttribute('aria-pressed', 'false');
           b.setAttribute('aria-label', `${it.n}, ${it.by.join(', ')} 추천. 식판에 올리기`);
-          b.innerHTML = `${pack(it)}<b>${esc(it.n)}</b><i>${it.v === 'unknown' ? '성분 미확인' : it.by.length > 1 ? `AI ${it.by.length}곳 추천` : `${esc(it.by[0])} 추천`}</i>`;
+          b.innerHTML = `${pack(it)}<b>${esc(it.n)}</b><i>${it.v === 'unknown' ? '성분 미확인' : it.by.length > 1 ? `이 질문 AI ${it.by.length}곳` : `${esc(it.by[0])} 추천`}</i>`;
           b.addEventListener('click', () => toggle(it, b));
           li.append(b); ul.append(li);
         }
