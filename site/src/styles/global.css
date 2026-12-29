@@ -716,3 +716,8 @@ footer { background: none; color: var(--ink-2); border-top: 2px solid var(--ink)
 .moved a:hover { text-decoration: underline; }
 .list .who { color: #3d464e; font-size: 0.9rem; }
 @media (max-width: 700px) { .pick .pk-name { font-size: 11px; } .pick .pack { width: 68px; } }
+/* 폰에서는 식판을 붙여 두지 않는다(매대를 가림). 아래 고정 띠가 현재 판정을 알려 준다 */
+@media (max-width: 979px) { .stage .tray { position: static; } }
+.follow-btn.pass-only, .follow-btn.pass-only:hover { background: var(--pickle); border-color: var(--ink); color: var(--ink); }
+.follow-btn.pass-only b { color: var(--ink); }
+.follow-btn.pass-only:hover { background: #f2c200; }

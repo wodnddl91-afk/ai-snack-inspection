@@ -7,13 +7,13 @@ const description = `과자, 초콜릿, 아이스크림, 음료를 추천해 달
 <Base title={title} description={description} path="/q/" og="/og/q/index.png">
   <section class="stack" style="padding: 18px 0 8px">
     <h1>질문마다 달랐습니다</h1>
-    <p>같은 과자 코너라도 무엇을 물었느냐에 따라 AI가 고른 제품과 반려 수가 달라집니다. 질문을 누르면 제품별 도장을 볼 수 있습니다.</p>
+    <p>같은 과자 코너라도 무엇을 물었느냐에 따라 AI가 고른 제품과 반려 수가 달라집니다. 질문을 누르면 제품별 도장을 볼 수 있습니다. 질문은 가나다순입니다.</p>
   </section>
   {cats.map((c) => (
     <section class="sheet stack" style="margin-top:18px">
       <h2><a href={u(`/c/${c.key}/`)}>{c.name}</a></h2>
       <ul class="list">
-        {questionsOf(c.key).map((q) => { const t = tally(q); return (
+        {[...questionsOf(c.key)].sort((a, b) => a.text.localeCompare(b.text, 'ko')).map((q) => { const t = tally(q); return (
           <li>
             <span class="grow"><a href={u(`/q/${q.slug}/`)}><b>{q.text}</b></a><br /><span class="who">추천 {t.all}개 · 영양성분 확인 {t.judged}개 · {weekLabel(q.week)} 측정</span></span>
             <span class="tags">{t.judged ? <><span class="tag fail" data-zero={t.fail === 0 ? '' : undefined}>반려 {t.fail}</span><span class="tag pass">통과 {t.pass}</span></> : <span class="tag">성분 미확인</span>}</span>

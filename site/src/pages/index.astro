@@ -520,7 +520,7 @@ const ld = JSON.stringify({ '@context': 'https://schema.org', '@type': 'WebAppli
           const g = c.getContext('2d')!; g.scale(2, 2);
           const F = (w: number, px: number, fam = "'Pretendard Variable', Pretendard, 'Malgun Gothic', sans-serif") => `${w} ${px}px ${fam}`;
           const DISP = "GmarketSans, 'Pretendard Variable', 'Malgun Gothic', sans-serif";
-          g.fillStyle = '#0e5a47'; g.fillRect(0, 0, W, H);
+          g.fillStyle = '#e1e5e8'; g.fillRect(0, 0, W, H);
           g.fillStyle = '#fffdf8'; g.beginPath(); (g as any).roundRect(24, 24, W - 48, H - 48, 22); g.fill();
           g.textBaseline = 'top'; g.fillStyle = '#17231f'; g.textAlign = 'center';
           g.font = F(700, 26, DISP); g.fillText('간 식  검 수  확 인 서', W / 2, 60);
