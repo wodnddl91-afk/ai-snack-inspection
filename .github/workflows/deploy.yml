@@ -35,6 +35,13 @@ jobs:
             sleep 5
           done
           fc-list | grep -qi "Noto Sans CJK"
+      # GenRank.com 응답은 cache/에 저장해 두고 쓴다. 주마다 새 키로 저장하고, 새 주 측정을 못 받으면 지난주 저장분을 되살린다
+      - name: 저장해 둔 GenRank.com 응답 되살리기
+        uses: actions/cache@v4
+        with:
+          path: cache
+          key: genrank-cache-${{ github.run_id }}
+          restore-keys: genrank-cache-
       # 받기나 만들기가 실패하면(키 없음, 한도 초과, 빈 응답) 지난 데이터를 되돌려 놓고 그대로 배포한다
       - name: GenRank.com 주간 데이터 받아 판정 데이터 만들기
         if: github.event_name != 'push'

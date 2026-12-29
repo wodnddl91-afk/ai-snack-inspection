@@ -39,6 +39,7 @@ const ld = JSON.stringify({ '@context': 'https://schema.org', '@type': 'WebAppli
       <h1>그 추천, <br />식판에 올려 <br />검수해 드립니다</h1>
       <p class="lead">AI가 골라 준 과자·아이스크림·음료를 식판에 담으면 식약처 「고열량·저영양 식품」 기준으로 통과·반려 도장이 찍힙니다.</p>
       <a class="btn big" href="#desk">식판에 담아 보기</a>
+      {fails.length > 0 && <p class="hero-week"><a href={u('/weekly/')}>이번 주 반려 {fails.length}종 보기</a> · 매주 월요일 새 측정으로 다시 찍습니다</p>}
     </div>
     <div class="hero-art">
       <div class="tray hero-tray" id="hero-tray" aria-hidden="true">{[0, 1, 2, 3, 4].map(() => <div class="well" data-empty></div>)}</div>
@@ -84,7 +85,9 @@ const ld = JSON.stringify({ '@context': 'https://schema.org', '@type': 'WebAppli
           <div class="shelf-head"><h2>AI가 추천한 간식</h2><span id="q-count"></span></div>
           <p class="follow-label">고르기 번거로우면, 통과한 것만 담거나 AI가 많이 꼽은 다섯 개를 올려 보세요</p>
           <div class="follow" id="follow" aria-label="한 번에 담기"></div>
-          <ul class="picks" id="picks" aria-label="AI가 추천한 제품"></ul>
+          <ul class="picks" id="picks" aria-label="AI가 추천한 제품">{initial?.items.map((it) => (
+            <li class="pre">{it.page ? <a href={u(`/p/${pid(it.s)}/`)}>{it.n}</a> : it.n} · AI {it.by}곳 추천 · {it.v === 'fail' ? '반려' : it.v === 'pass' ? '통과' : '성분 미확인'} · <a href={`https://www.genrank.com/ko-kr/e/${encodeURIComponent(it.s)}`}>GenRank 원문</a></li>
+          ))}</ul>
           <p class="note" id="state" role="status" hidden></p>
         </div>
         <div class="saved" id="saved" hidden>
@@ -188,7 +191,11 @@ const ld = JSON.stringify({ '@context': 'https://schema.org', '@type': 'WebAppli
           b.setAttribute('aria-label', `${it.n}, AI ${it.by}곳 추천. 식판에 올리기`);
           b.innerHTML = `${pack(it, cur.category)}<b>${esc(it.n)}</b><i>${it.v === 'unknown' ? `AI ${it.by}곳 · 미확인` : `AI ${it.by}곳 추천`}</i>`;
           b.addEventListener('click', () => toggle(it, b));
-          li.append(b); ul.append(li);
+          // 매대의 제품마다 그 제품의 GenRank.com 원문으로 가는 링크
+          const src = document.createElement('a');
+          src.className = 'pick-src'; src.href = `https://www.genrank.com/ko-kr/e/${encodeURIComponent(it.s)}`; src.target = '_blank'; src.rel = 'noopener';
+          src.textContent = 'GenRank 원문'; src.setAttribute('aria-label', `${it.n} GenRank.com 원문`);
+          li.append(b, src); ul.append(li);
         }
         syncDisabled();
         const fw = $('follow'); fw.innerHTML = '';
@@ -409,7 +416,10 @@ const ld = JSON.stringify({ '@context': 'https://schema.org', '@type': 'WebAppli
         try {
           if (!cache.has(slug)) {
             showState('AI 답변을 불러오는 중입니다.');
-            const r = await fetch(`${api}${slug}.json`);
+            // 느린 응답: 2.5초가 지나면 알리고, 8초 안에 안 오면 끊고 이전 질문으로 돌아간다
+            const slow = setTimeout(() => { if (mine === loadSeq) showState('응답이 느립니다. 조금만 기다려 주세요. 8초 안에 오지 않으면 이전 질문으로 돌아갑니다.'); }, 2500);
+            let r: Response;
+            try { r = await fetch(`${api}${slug}.json`, { signal: AbortSignal.timeout(8000) }); } finally { clearTimeout(slow); }
             if (!r.ok) throw new Error(String(r.status));
             cache.set(slug, await r.json());
           }
@@ -427,7 +437,9 @@ const ld = JSON.stringify({ '@context': 'https://schema.org', '@type': 'WebAppli
           if (mine !== loadSeq) return;
           // 못 불러오면 화면을 이전 질문으로 되돌린다(빈 매대에 담기 버튼만 남지 않게)
           sel.value = cur.slug; lastReq = cur.slug; syncAsk(cur.slug); renderPicks();
-          showState('이 질문의 데이터를 불러오지 못했습니다. 이전 질문을 그대로 보여 줍니다. 연결을 확인한 뒤 다시 골라 주세요.');
+          const st = $('state'); st.hidden = false;
+          st.innerHTML = '이 질문의 데이터를 불러오지 못했습니다. 이전 질문을 그대로 보여 줍니다. <button type="button" class="undo">다시 시도</button>';
+          st.querySelector('button')!.addEventListener('click', () => { sel.value = slug; syncAsk(slug); load(slug, pre); });
         }
       }
       sel.addEventListener('change', () => load(sel.value));

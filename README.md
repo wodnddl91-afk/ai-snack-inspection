@@ -53,12 +53,12 @@ AI에게 "아이 간식 추천해 줘"라고 물으면 나오는 과자·초콜�
 | 휴대폰 완성도 | 글자 크기 7단계만 사용, 가로 넘침 0, 엄지 닿는 아래 띠, 옆으로 미는 매대 | 위 휴대폰 화면 |
 | 색인 가능하게 배포 | 정적 생성(Astro)이라 본문이 첫 HTML에 들어 있습니다. noindex는 404에만, `robots.txt`는 전체 허용 + 사이트맵 | `/robots.txt`, `/sitemap.xml`(179개 주소) |
 | 페이지별 제목·설명·공유 그림 | 모든 페이지가 `Base.astro`에 `title`·`description`·`og`를 넘깁니다. 공유 그림은 페이지마다 따로 만듭니다 | `site/src/layouts/Base.astro` 4~7행, `site/src/pages/og/q/[slug].png.ts`, `og/p/[slug].png.ts`, `og/c/[key].png.ts`, `og/weekly.png.ts`, `og/about.png.ts` |
-| 질문·제품·분류마다 주소 | `/q/<질문>/` 44개, `/p/<제품>/` 125개, `/c/<분류>/` 4개 | `site/src/pages/q/[slug].astro`, `p/[slug].astro`, `c/[key].astro`. 예: `/q/food-snacks-best-office-snack/` |
+| 질문·제품·분류마다 주소 | `/q/<질문>/` 44개, `/p/<제품>/` 127개, `/c/<분류>/` 4개 | `site/src/pages/q/[slug].astro`, `p/[slug].astro`, `c/[key].astro`. 예: `/q/food-snacks-best-office-snack/` |
 | 데이터마다 GenRank 링크 | 제품 줄마다 "GenRank 원문"(그 제품의 GenRank 페이지), 질문마다 질문 페이지 링크, 페이지마다 "출처: GenRank.com" | 확인서 줄, `/q/<질문>/`, `/weekly/` |
 | 측정 주 표기 | 질문·확인서·주간 페이지·바닥글에 측정 주. 다시 측정되지 않은 질문은 "지난 측정" 표시 | 확인서 머리, `/q/` |
-| 저장해 두고 매주 갱신 | 응답은 `cache/`에 저장해 쓰고, 매주 월요일 06:00(한국 시간) GitHub Actions가 API를 다시 읽어 판정을 새로 만들고 배포합니다. 실패하면 지난주 자료로 배포합니다 | `.github/workflows/deploy.yml` 6행(cron), 42~44행 |
+| 저장해 두고 매주 갱신 | API 응답은 `cache/`에 파일로 저장해 두고 그 파일로 판정을 만듭니다(화면은 API를 직접 부르지 않습니다). 매주 월요일 06:00(한국 시간) GitHub Actions가 API를 다시 읽어 `cache/`를 새로 저장(`actions/cache`)하고, 판정 결과 `site/src/data/site.json`·`history.json`을 "주간 데이터 갱신" 커밋으로 저장소에 남긴 뒤 배포합니다. 새 측정을 못 받으면 `git checkout -- site/src/data/`로 지난주 자료를 되돌려 배포합니다 | `.github/workflows/deploy.yml`의 cron, "저장해 둔 GenRank.com 응답 되살리기", "주간 데이터 받아 판정 데이터 만들기", "갱신된 판정 데이터 저장" 단계 |
 | API 키를 드러내지 않는다 | 키는 `.env.local`(git 제외)과 GitHub Secrets에만. 정적 사이트라 브라우저로 나가지 않습니다 | `.gitignore`, `tools/genrank_fetch.py` |
-| 빈 결과·느린 응답·오류 안내 | 아래 "안정성" 표의 여섯 가지 상황 | 이 문서 아래 |
+| 빈 결과·느린 응답·오류 안내 | 빈 매대 문구, 2.5초 넘으면 "응답이 느립니다" 안내, 8초에 끊고 이전 질문으로 복귀 + "다시 시도" 버튼, 그 밖에 아래 "안정성" 표의 상황들 | `site/src/pages/index.astro`의 `load()`와 `renderPicks()`, 이 문서 아래 |
 | README | 무엇인지(첫머리), 실행 방법("실행"), 쓴 API 경로("쓰는 GenRank API 경로") | 이 문서 |
 
 ## 데이터
@@ -69,7 +69,7 @@ AI에게 "아이 간식 추천해 줘"라고 물으면 나오는 과자·초콜�
 | 제품 영양성분 | 식품의약품안전처 식품영양성분 데이터베이스(공공데이터포털 「전국통합식품영양성분정보(가공식품)표준데이터」) | 제품명·제조사를 맞춰 `data/matches.json`에 보관 |
 | 판정 기준 | 식약처 고시 「고열량·저영양 식품 영양성분 기준」 간식용 | `tools/build_data.py`의 `judge()` |
 
-화면의 모든 AI 추천 옆에는 GenRank.com 원문 페이지 링크와 측정 주를 적습니다.
+매대의 제품마다, 확인서의 줄마다, 질문·제품·분류·주간 페이지의 줄마다 GenRank.com 원문 링크가 있고, 질문과 확인서 머리에 측정 주를 적습니다.
 
 ### 쓰는 GenRank API 경로
 
@@ -115,7 +115,8 @@ tools/cand.py            제품 이름마다 식약처 색인에서 후보 행 �
 tools/fetch2.py          색인에 없는 제품을 식약처 포털에서 조회(2초 간격, 제품당 2번까지)
 tools/match2.py          엄격 대응: 제품명 일치 + 제조사가 그 상표 주인일 때만 연결
 tools/finalize.py        대응 결과를 data/matches.json으로 정리
-tools/overrides.json     사람이 확인해 보탠 대응(근거 문장 포함)
+tools/overrides.json     사람이 확인해 보탠 대응(근거 문장 포함). finalize.py가 읽어 data/matches.json에 합칩니다
+data/overrides.json      판정 단계(build_data.py)에서 덮어쓰는 예외(제품이 아닌 이름 등)
 data/matches.json        GenRank 제품 ↔ 식약처 등록 제품 대응표(근거 포함)
 site/                    Astro 정적 사이트
   src/pages/index.astro        식판 검수
@@ -153,7 +154,9 @@ site/                    Astro 정적 사이트
 | 없는 페이지 | `/nope/` | 404 안내와 첫 화면·질문별 링크 |
 | 스크립트 꺼짐 | 브라우저에서 JavaScript 끄기 | 식판 대신 질문별 글 페이지로 안내, 질문·제품 페이지는 그대로 읽힘 |
 | 저장소 막힘(사생활 보호 모드 등) | localStorage 차단 | 검수는 그대로 되고, 식판 저장을 누르면 버튼이 "저장 불가"로 바뀌며 아래에 "이 브라우저에서는 저장할 수 없습니다. 확인서 복사를 이용해 주세요." 안내 |
-| 질문 자료 불러오기 실패 | 네트워크를 끊고 질문 칩 누르기 | "이 질문의 데이터를 불러오지 못했습니다" 안내, 화면은 이전 질문과 담아 둔 식판 그대로 |
+| 질문 자료가 느리게 옴 | 개발자 도구에서 네트워크를 Slow 3G로 두고 질문 칩 누르기 | 2.5초 뒤 "응답이 느립니다" 안내, 8초가 지나면 끊고 이전 질문으로 돌아가며 "다시 시도" 버튼 |
+| 빈 매대 | 판정·추천 제품이 없는 질문 | "이 질문에서는 영양성분을 확인한 제품이 아직 없습니다. 다른 질문을 골라 주세요." |
+| 질문 자료 불러오기 실패 | 네트워크를 끊고 질문 칩 누르기 | "이 질문의 데이터를 불러오지 못했습니다" 안내와 "다시 시도" 버튼, 화면은 이전 질문과 담아 둔 식판 그대로 |
 | GenRank 빈 응답·급감 | `GENRANK_ROOT=빈폴더 python tools/build_data.py 사본경로/site.json` | "새 데이터가 비었거나 크게 줄었습니다(질문 0개, 지난번 44개, 판정 0개). 지난 데이터를 그대로 둡니다."가 찍히고 site.json은 바뀌지 않음(2026-12-29 사본으로 실행해 파일 해시가 같음을 확인) |
 
 ## 한계
