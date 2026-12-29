@@ -11,7 +11,7 @@ const w4 = (slug: string) => { const ts = qs.map((q) => q.w4?.tag[slug]).filter(
 const fail = ps.filter((p) => p.verdict!.status === 'fail');
 const title = `AI가 추천한 ${c.name} ${ps.length}종 검수 결과 | AI 간식 검수일지`;
 const description = `AI에게 ${c.name} 추천을 물은 질문 ${qs.length}개에서 나온 제품 가운데 영양성분을 확인한 ${ps.length}종을 식약처 기준으로 검수했습니다. 반려 ${fail.length}종. ${weekLabel(c.week)} 측정.`;
-const ld = JSON.stringify({ '@context': 'https://schema.org', '@type': 'ItemList', name: title, numberOfItems: ps.length, itemListElement: ps.slice(0, 50).map((p, i) => ({ '@type': 'ListItem', position: i + 1, name: p.name, url: new URL(u(`/p/${pid(p.slug)}/`), Astro.site).href })) });
+const ld = JSON.stringify({ '@context': 'https://schema.org', '@type': 'ItemList', name: title, numberOfItems: ps.length, itemListElement: ps.map((p, i) => ({ '@type': 'ListItem', position: i + 1, name: p.name, url: new URL(u(`/p/${pid(p.slug)}/`), Astro.site).href })) });
 ---
 <Base title={title} description={description} path={`/c/${c.key}/`} og={`/og/c/${c.key}.png`}>
   <script type="application/ld+json" slot="head" set:html={ld} />

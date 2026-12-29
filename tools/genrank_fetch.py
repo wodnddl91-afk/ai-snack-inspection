@@ -53,6 +53,7 @@ def save(name, obj):
 
 def results(slugs):
     out, missing = [], []
+    left = None  # 질문이 하나도 없을 때도 돌려줄 값이 있게
     for i in range(0, len(slugs), BATCH):
         res, left = get('questions/results?language=ko&slugs=' + ','.join(slugs[i:i + BATCH]))
         out += res.get('results', [])
