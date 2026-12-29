@@ -435,7 +435,7 @@ const ld = JSON.stringify({ '@context': 'https://schema.org', '@type': 'WebAppli
           g.textAlign = 'left'; g.font = F(500, 18); g.fillStyle = '#17231f';
           const qt = `“${cur.question}”`; g.fillText(qt.length > 34 ? qt.slice(0, 33) + '…”' : qt, pad + 12, 150);
           const fails = tray.filter((t) => t.v === 'fail').length;
-          g.font = F(700, 44, DISP); g.fillStyle = fails ? '#e5372a' : '#1f5fd0'; g.fillText($('sum-title').textContent || '', pad + 12, 190);
+          { const tt = $('sum-title').textContent || ''; let fs = 44; g.font = F(700, fs, DISP); while (g.measureText(tt).width > W - (pad + 12) * 2 && fs > 22) { fs -= 2; g.font = F(700, fs, DISP); } g.fillStyle = fails ? '#e5372a' : '#1f5fd0'; g.fillText(tt, pad + 12, 190); }
           let y = 270;
           g.strokeStyle = '#c9cfc9'; g.setLineDash([5, 5]);
           tray.forEach((t) => {
