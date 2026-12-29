@@ -398,3 +398,10 @@ footer a { color: #fff; }
 .hero-art .hero-stat { right: -14px; top: -34px; bottom: auto; }
 .hero-art { padding-top: 30px; }
 @media (max-width: 860px) { .hero-art .hero-stat { top: -6px; bottom: auto; right: -4px; width: 104px; } .hero-art { padding-top: 34px; } }
+.hero-art { padding: 6px 0 46px 34px; }
+.hero-art .hero-stat { right: auto; top: auto; left: -18px; bottom: -8px; transform: rotate(-8deg); }
+@media (max-width: 860px) {
+  .hero-art { padding: 0 6px 50px; margin-top: 30px; }
+  .hero-art .hero-stat { right: auto; top: auto; left: -6px; bottom: 0; width: 92px; }
+  .hero-art .hs-num { font-size: 2rem; } .hero-art .hs-txt { font-size: 0.54rem; }
+}
