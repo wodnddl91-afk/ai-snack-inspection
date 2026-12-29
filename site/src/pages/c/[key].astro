@@ -6,7 +6,8 @@ import { cats, questionsOf, products, tally, gr, u, pid, weekLabel, type Cat } f
 export const getStaticPaths = () => cats.map((c) => ({ params: { key: c.key }, props: { c } }));
 const { c } = Astro.props as { c: Cat };
 const qs = questionsOf(c.key);
-const ps = Object.values(products).filter((p) => p.cats.includes(c.key) && p.verdict && p.verdict.status !== 'unknown').sort((a, b) => b.mentions - a.mentions);
+const ps = Object.values(products).filter((p) => p.cats.includes(c.key) && p.verdict && p.verdict.status !== 'unknown').sort((a, b) => Number(b.verdict!.status === 'fail') - Number(a.verdict!.status === 'fail') || a.name.localeCompare(b.name, 'ko'));
+const w4 = (slug: string) => { const ts = qs.map((q) => q.w4?.tag[slug]).filter(Boolean); return ts.includes('steady') ? '최근 4주 내내 추천됨' : ts.length && ts.every((t) => t === 'new') ? '이번 주 처음 추천됨' : ''; };
 const fail = ps.filter((p) => p.verdict!.status === 'fail');
 const title = `AI가 추천한 ${c.name} ${ps.length}종 검수 결과 | AI 간식 검수일지`;
 const description = `AI에게 ${c.name} 추천을 물은 질문 ${qs.length}개에서 나온 제품 가운데 영양성분을 확인한 ${ps.length}종을 식약처 기준으로 검수했습니다. 반려 ${fail.length}종. ${weekLabel(c.week)} 측정.`;
@@ -17,7 +18,7 @@ const ld = JSON.stringify({ '@context': 'https://schema.org', '@type': 'ItemList
   <section class="stack" style="padding: 18px 0 8px">
     <p class="small"><a href={u('/q/')}>질문별</a></p>
     <h1>AI가 추천한 {c.name}</h1>
-    <p>질문 {qs.length}개에서 AI가 꺼낸 제품 중 영양성분을 확인한 {ps.length}종입니다. 그중 <b>{fail.length}종이 반려</b>입니다. 많이 추천된 순서로 적었습니다.</p>
+    <p>질문 {qs.length}개에서 AI가 꺼낸 제품 중 영양성분을 확인한 {ps.length}종입니다. 그중 <b>{fail.length}종이 반려</b>입니다. 반려된 제품을 먼저, 그 안에서는 가나다순으로 적었습니다.</p>
     <Source href={gr.c(c.key)} week={c.week} label={`GenRank.com ${c.name} 지수 보기`} />
   </section>
   <section class="sheet" style="margin-top:18px">
@@ -25,7 +26,7 @@ const ld = JSON.stringify({ '@context': 'https://schema.org', '@type': 'ItemList
       {ps.map((p) => (
         <li>
           <Seal status={p.verdict!.status} size="sm" />
-          <span class="grow"><a href={u(`/p/${pid(p.slug)}/`)}><b>{p.name}</b></a><br /><span class="who">{p.models.join(' · ')} · {p.verdict!.serving}{p.verdict!.unit}에 {p.verdict!.per!.kcal}kcal, 당류 {p.verdict!.per!.sugar}g</span></span>
+          <span class="grow"><a href={u(`/p/${pid(p.slug)}/`)}><b>{p.name}</b></a><br /><span class="who">{p.verdict!.status === 'fail' ? `${p.verdict!.hits![0]} · ` : ''}{w4(p.slug) ? `${w4(p.slug)} · ` : ''}{p.verdict!.serving}{p.verdict!.unit}에 {p.verdict!.per!.kcal}kcal, 당류 {p.verdict!.per!.sugar}g</span></span>
         </li>
       ))}
     </ul>

@@ -598,3 +598,5 @@ html { scroll-padding-top: 12px; }
 .saved-undo button { background: none; border: 0; padding: 10px 6px; font: inherit; font-weight: 700; color: var(--green); text-decoration: underline; cursor: pointer; }
 
 .r-w4 { color: var(--green); font-weight: 700; white-space: nowrap; }
+
+.r-meta { display: block; margin-top: 2px; }
