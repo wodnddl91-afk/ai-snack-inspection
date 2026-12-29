@@ -95,7 +95,7 @@ GenRank.com 약관상 원본 응답은 저장소에 올릴 수 없어 `cache/`�
 | `results[].cells_4w` | 127~150행 | "최근 4주 내내 추천됨", "이번 주 처음 추천됨", `/weekly/`의 들어온·빠진 제품 |
 | `/categories/<분류>/rankings`의 `rankings[].slug`, `.rank`, `week_start` | 107~110행 | 분류의 측정 주 |
 
-이 흐름은 응답과 같은 모양의 가짜 자료로 확인할 수 있습니다: `python3 tools/test_build_fixture.py` (가짜 응답 → `build_data.py` → 질문·제품·측정 주·판정이 나오는지 8가지 확인).
+이 흐름은 응답과 같은 모양의 가짜 자료로 확인할 수 있습니다: `python3 tools/test_build_fixture.py`(윈도우는 `python tools/test_build_fixture.py`) (가짜 응답 → `build_data.py` → 질문·제품·측정 주·판정이 나오는지 8가지 확인).
 
 코드에 적어 둔 제품 목록은 없습니다. 제품·질문·AI 수는 모두 위 칸에서 나오고, 여기에 식약처 영양성분(`data/matches.json`)을 붙여 판정합니다.
 
