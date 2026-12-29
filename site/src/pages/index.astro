@@ -198,6 +198,7 @@ const ld = JSON.stringify({ '@context': 'https://schema.org', '@type': 'WebAppli
             // 여러 AI가 함께 추천한 순서대로, 통과한 것만 다섯 칸
             const mine = [...passes].sort((a, z) => z.by.length - a.by.length).slice(0, 5);
             tray = mine; renderTray(mine[mine.length - 1]?.s); followed = ''; renderSum();
+            if (passes.length > 5) $('hint').textContent = `통과한 ${passes.length}개 가운데 여러 AI가 함께 꼽은 순서로 다섯 개만 올렸습니다. 나머지 ${passes.length - 5}개는 매대에 있습니다.`;
             $('tray').scrollIntoView({ behavior: calm ? 'auto' : 'smooth', block: 'center' });
           });
           fw.append(pb);
@@ -209,7 +210,7 @@ const ld = JSON.stringify({ '@context': 'https://schema.org', '@type': 'WebAppli
             const mine = [...cur.items].sort((a, z) => z.by.length - a.by.length).slice(0, 5);
             tray = mine; renderTray(mine[mine.length - 1]?.s);
             followed = 'AI'; renderSum();
-            if (cur.items.length > 5) $('hint').textContent = `AI가 답한 ${cur.items.length}개 가운데 여러 AI가 함께 꼽은 순서로 다섯 개만 올렸습니다. 칸을 누르면 뺄 수 있습니다.`;
+            if (cur.items.length > 5) $('hint').textContent = `AI가 답한 ${cur.items.length}개 가운데 여러 AI가 함께 꼽은 순서로 다섯 개만 올렸습니다. 나머지 ${cur.items.length - 5}개는 매대에 있습니다.`;
             $('tray').scrollIntoView({ behavior: calm ? 'auto' : 'smooth', block: 'center' });
           });
           fw.append(b);
@@ -418,8 +419,9 @@ const ld = JSON.stringify({ '@context': 'https://schema.org', '@type': 'WebAppli
           }
         } catch {
           if (mine !== loadSeq) return;
-          showState('이 질문의 데이터를 불러오지 못했습니다. 연결을 확인한 뒤 질문을 다시 골라 주세요.');
-          $('picks').innerHTML = '';
+          // 못 불러오면 화면을 이전 질문으로 되돌린다(빈 매대에 담기 버튼만 남지 않게)
+          sel.value = cur.slug; syncAsk(cur.slug); renderPicks();
+          showState('이 질문의 데이터를 불러오지 못했습니다. 이전 질문을 그대로 보여 줍니다. 연결을 확인한 뒤 다시 골라 주세요.');
         }
       }
       sel.addEventListener('change', () => load(sel.value));
