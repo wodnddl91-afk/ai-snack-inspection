@@ -854,3 +854,6 @@ footer { background: none; color: var(--ink-2); border-top: 2px solid var(--ink)
 @media (min-width: 980px) { .stage .well-info span { font-size: 0.75rem; white-space: nowrap; } }
 .mv { display: inline-flex; align-items: baseline; gap: 6px; }
 .mv-src { font-size: 0.75rem; color: var(--ink-2); text-decoration: underline; text-underline-offset: 2px; }
+.pk-thumb .pk-name > span { display: none; }
+.nf-actions { display: flex; flex-wrap: wrap; gap: 10px; }
+@media (max-width: 600px) { .nf-actions { display: grid; } .nf-actions .btn { width: 100%; text-align: center; justify-content: center; } }

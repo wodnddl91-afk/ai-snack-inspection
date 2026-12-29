@@ -20,7 +20,9 @@ const rows = per ? [
   { k: '당류', val: per.sugar, lim: 17, unit: 'g' },
   { k: '포화지방', val: per.satfat, lim: 4, unit: 'g' },
 ] : [];
-const answer = v.status === 'fail' ? `${v.hits!.join(', ')}이라 반려입니다` : v.status === 'pass' ? '기준 안쪽이라 통과입니다' : '자료가 부족해 판정을 미뤘습니다';
+// 받침이 있으면 '이라', 없으면 '라'
+const ira = (w: string) => { const c = w.charCodeAt(w.length - 1) - 0xac00; return c >= 0 && c <= 11171 && c % 28 === 0 ? '라' : '이라'; };
+const answer = v.status === 'fail' ? `${v.hits!.join(', ')}${ira(v.hits!.join(', '))} 반려입니다` : v.status === 'pass' ? '기준 안쪽이라 통과입니다' : '자료가 부족해 판정을 미뤘습니다';
 const makerParts = (p.mfds?.maker || '').split(/\(주\)|㈜|주식회사/).map((x) => x.trim()).filter(Boolean);
 const brandOf = (makerParts.find((x) => !x.includes('공장')) ?? (makerParts[0] || '').replace(/\s+\S*공장.*$/, '').replace(/(제\d+\S*)?공장.*$/, '')).trim();
 const flavour = /기본 맛\(([^)]+)\) 기준/.exec(p.why || '')?.[1];
