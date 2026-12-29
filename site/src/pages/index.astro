@@ -397,12 +397,16 @@ const ld = JSON.stringify({ '@context': 'https://schema.org', '@type': 'WebAppli
         history.replaceState(null, '', `${location.pathname}?${p}`);
       }
       let loadSeq = 0, lastReq = '';
+      let keptPrev: { slug: string; t: string[] } | null = null;
       async function load(slug: string, pre: string[] = []) {
         lastReq = slug;
         // 질문을 바꾸면 식판이 비워진다: 알리고, 이전 식판으로 되돌릴 수 있게 한다
         // 빠르게 연달아 고르면 늦게 온 답이 화면을 덮지 않게, 마지막 요청만 그린다
         const mine = ++loadSeq;
-        const prev = !pre.length && tray.length && slug !== cur.slug ? { slug: cur.slug, t: tray.map((t) => t.s) } : null;
+        // 되돌리기 안내가 떠 있는 채로 질문을 또 바꾸면(탭 → 질문) 처음 식판을 계속 되돌릴 수 있게 이어 준다
+        const fresh = !pre.length && tray.length && slug !== cur.slug ? { slug: cur.slug, t: tray.map((t) => t.s) } : null;
+        const prev = fresh || (!pre.length && !tray.length && keptPrev && keptPrev.slug !== slug && document.querySelector('#hint .undo') ? keptPrev : null);
+        keptPrev = prev;
         try {
           if (!cache.has(slug)) {
             showState('AI 답변을 불러오는 중입니다.');
@@ -438,7 +442,7 @@ const ld = JSON.stringify({ '@context': 'https://schema.org', '@type': 'WebAppli
         if (on && box && box.scrollWidth > box.clientWidth) box.scrollLeft += on.getBoundingClientRect().left - box.getBoundingClientRect().left - 18;
       }
       chips.forEach((c) => c.addEventListener('click', () => { if (c.dataset.slug === lastReq) return; /* 이미 보고 있는 질문: 다시 그려 안내를 지우지 않는다 */ sel.value = c.dataset.slug!; syncAsk(sel.value); load(sel.value); }));
-      tabs.forEach((t) => t.addEventListener('click', () => { const f = chips.find((c) => c.dataset.cat === t.dataset.cat); if (f) f.click(); }));
+      tabs.forEach((t) => t.addEventListener('click', () => { /* 이미 그 분류의 질문을 보고 있으면 그대로 둔다: 식판을 비우지 않는다 */ if (chips.find((c) => c.dataset.slug === lastReq)?.dataset.cat === t.dataset.cat) return; const f = chips.find((c) => c.dataset.cat === t.dataset.cat); if (f) f.click(); }));
       $('link').addEventListener('click', async () => {
         try { await navigator.clipboard.writeText(location.href); $('copied').textContent = '식판 주소를 복사했습니다. 다른 기기에서 열면 같은 식판이 그대로 나옵니다.'; flash('link', '주소 복사됨'); }
         catch { $('copied').textContent = '주소를 복사하지 못했습니다. 주소창의 주소를 그대로 보내도 같은 식판이 열립니다.'; }

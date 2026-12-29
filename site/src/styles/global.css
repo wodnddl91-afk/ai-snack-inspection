@@ -862,3 +862,11 @@ footer { background: none; color: var(--ink-2); border-top: 2px solid var(--ink)
 /* PC 매대: 여섯 칸씩 놓아 마지막 줄에 하나만 남지 않게 */
 @media (min-width: 980px) { .picks > li { flex: 0 0 16.66%; max-width: 16.66%; display: flex; justify-content: center; } }
 .page-src { margin: 18px 0 0; font-size: 0.875rem; color: var(--ink-2); }
+
+/* 글자 크기는 정해진 단계만 쓴다: 화면 폭에 따라 미끄러지는 값 없음 */
+h1, .hero h1, main > section > h1, .p-hero h1, .weekly h1, .hero-art .hs-num { font-size: 2.5rem; }
+@media (max-width: 760px) { h1, .hero h1, main > section > h1, .p-hero h1, .weekly h1, .hero-art .hs-num { font-size: 1.75rem; } }
+.well-info { font-size: 0.875rem; }
+.well-info b { font-size: 1rem; }
+@media (max-width: 940px) { .well-info { font-size: 0.75rem; } }
+@media (max-width: 1199px) { .stage .well-info span, .well-info span { white-space: normal; } }
