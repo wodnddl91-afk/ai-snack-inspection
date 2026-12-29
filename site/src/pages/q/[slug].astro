@@ -58,7 +58,7 @@ const catName = cat.name;
         {fail.map((x) => (
           <li>
             <span class="pk-thumb" set:html={pack({ n: x.p.name }, catName)} />
-            <span class="grow"><a href={u(`/p/${pid(x.p.slug)}/`)}><b>{x.p.name}</b></a><br /><span class="who">{x.by.join(' · ')} 추천 · {x.p.verdict!.hits!.join(', ')} · <a href={gr.e(x.p.slug)} rel="noopener">GenRank 원문</a></span></span>
+            <span class="grow"><a href={u(`/p/${pid(x.p.slug)}/`)}><b>{x.p.name}</b></a><br /><span class="who">AI {x.by.length}곳 추천 · {x.p.verdict!.hits!.join(', ')} · <a href={gr.e(x.p.slug)} rel="noopener">GenRank 원문</a></span></span>
             <Seal status="fail" size="sm" />
           </li>
         ))}
@@ -72,7 +72,7 @@ const catName = cat.name;
         {pass.map((x) => (
           <li>
             <span class="pk-thumb" set:html={pack({ n: x.p.name }, catName)} />
-            <span class="grow"><a href={u(`/p/${pid(x.p.slug)}/`)}><b>{x.p.name}</b></a><br /><span class="who">{x.by.join(' · ')} 추천 · {x.p.verdict!.serving}{x.p.verdict!.unit}에 {x.p.verdict!.per!.kcal}kcal, 당류 {x.p.verdict!.per!.sugar}g · <a href={gr.e(x.p.slug)} rel="noopener">GenRank 원문</a></span></span>
+            <span class="grow"><a href={u(`/p/${pid(x.p.slug)}/`)}><b>{x.p.name}</b></a><br /><span class="who">AI {x.by.length}곳 추천 · {x.p.verdict!.serving}{x.p.verdict!.unit}에 {x.p.verdict!.per!.kcal}kcal, 당류 {x.p.verdict!.per!.sugar}g · <a href={gr.e(x.p.slug)} rel="noopener">GenRank 원문</a></span></span>
             <Seal status="pass" size="sm" />
           </li>
         ))}

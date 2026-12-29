@@ -858,3 +858,6 @@ footer { background: none; color: var(--ink-2); border-top: 2px solid var(--ink)
 .nf-actions { display: flex; flex-wrap: wrap; gap: 10px; }
 @media (max-width: 600px) { .nf-actions { display: grid; } .nf-actions .btn { width: 100%; text-align: center; justify-content: center; } }
 .shelf-head span a { text-decoration: underline; text-underline-offset: 2px; color: inherit; }
+.shelf-head span a { white-space: nowrap; }
+/* PC 매대: 여섯 칸씩 놓아 마지막 줄에 하나만 남지 않게 */
+@media (min-width: 980px) { .picks > .pick { flex: 0 0 16.66%; max-width: 16.66%; } }

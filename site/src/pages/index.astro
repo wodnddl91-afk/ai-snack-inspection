@@ -44,7 +44,7 @@ const ld = JSON.stringify({ '@context': 'https://schema.org', '@type': 'WebAppli
       <div class="tray hero-tray" id="hero-tray" aria-hidden="true">{[0, 1, 2, 3, 4].map(() => <div class="well" data-empty></div>)}</div>
       {judged.length > 0 && (
         <div class="hero-stat" aria-label={`${judged.length}종 중 ${fail}종 반려`}>
-          <span class="hs-txt">AI가 추천한 간식 가운데 성분을 확인한 {judged.length}종에서 <b>{fail}종이 반려 도장</b>을 받았습니다<small>출처: GenRank.com {weekLabel(week)} 측정 · 식약처 영양성분DB</small></span>
+          <span class="hs-txt">지금까지 AI가 추천한 간식 가운데 성분을 확인한 전체 {judged.length}종에서 <b>{fail}종이 반려 도장</b>을 받았습니다<small>출처: GenRank.com {weekLabel(week)} 측정 · 식약처 영양성분DB</small></span>
         </div>
       )}
     </div>
