@@ -847,3 +847,10 @@ footer { background: none; color: var(--ink-2); border-top: 2px solid var(--ink)
 .well-info span { white-space: normal; overflow: visible; text-overflow: clip; word-break: keep-all; }
 .list .who a, .shelf-list .who a { white-space: nowrap; }
 .hs-txt { text-wrap: pretty; word-break: keep-all; }
+@media (max-width: 700px) { .shelf-head { display: block; } .shelf-head span { display: block; margin-top: 2px; white-space: normal; } }
+/* 색은 판정에만: 담은 표시와 넘침 막대는 먹색 */
+.pick[aria-pressed='true'] i::before { color: var(--ink); }
+.gauge .bar span.over, .bar > span.over { background: var(--ink); }
+@media (min-width: 980px) { .stage .well-info span { font-size: 0.75rem; white-space: nowrap; } }
+.mv { display: inline-flex; align-items: baseline; gap: 6px; }
+.mv-src { font-size: 0.75rem; color: var(--ink-2); text-decoration: underline; text-underline-offset: 2px; }

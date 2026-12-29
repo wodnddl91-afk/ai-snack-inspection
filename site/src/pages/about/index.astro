@@ -7,6 +7,7 @@ const description = '도장을 찍는 기준(식약처 고열량·저영양 식�
 ---
 <Base title={title} description={description} path="/about/" og="/og/about.png">
   <script type="application/ld+json" slot="head" set:html={JSON.stringify({ '@context': 'https://schema.org', '@type': 'AboutPage', name: title, description, mainEntity: { '@type': 'Dataset', name: 'AI 추천 간식 검수 판정', description: 'AI가 추천한 간식에 식약처 고열량·저영양 식품 기준을 계산해 붙인 통과·반려 판정', dateModified: generated, isBasedOn: ['https://www.genrank.com', 'https://www.data.go.kr'], creator: { '@type': 'Organization', name: 'AI 간식 검수일지' } } })} />
+  <script type="application/ld+json" slot="head" set:html={JSON.stringify({ '@context': 'https://schema.org', '@type': 'Dataset', name: 'AI 추천 간식 검수 판정', description: 'AI가 추천한 간식에 식약처 고열량·저영양 식품 기준을 계산해 붙인 통과·반려 판정', dateModified: generated, isBasedOn: ['https://www.genrank.com', 'https://www.data.go.kr'], creator: { '@type': 'Organization', name: 'AI 간식 검수일지' } })} />
   <section class="stack" style="padding: 18px 0 8px">
     <h1>기준과 출처</h1>
     <p>이 사이트가 무엇을 근거로 도장을 찍는지, 어디까지 믿을 수 있는지 적었습니다.</p>
