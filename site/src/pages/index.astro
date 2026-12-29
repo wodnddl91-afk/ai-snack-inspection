@@ -423,7 +423,7 @@ const ld = JSON.stringify({ '@context': 'https://schema.org', '@type': 'WebAppli
       $('clear').addEventListener('click', () => { tray = []; renderTray(); });
       $('copy').addEventListener('click', async () => {
         const lines = tray.map((t) => `[${LABEL[t.v]}] ${t.n}${t.per ? ` (${t.sv}${t.un}에 ${t.per.kcal}kcal, 당류 ${t.per.sugar}g${(t as Item & { self?: boolean }).self ? ', 직접 넣은 숫자' : ''})` : ''}`);
-        const text = `간식 검수 확인서\n${lines.join('\n')}\n\n질문: ${cur.question}\n출처: GenRank.com (${weekText(cur.week)} 측정), 식약처 식품영양성분DB\n${location.href}`;
+        const text = `간식 검수 확인서\n${lines.join('\n')}\n\n질문: ${cur.question}\n출처: GenRank.com (${weekText(cur.week)} 측정${cur.week !== desk.dataset.week ? ', 지난 측정' : ''}), 식약처 식품영양성분DB\n${location.href}`;
         try { await navigator.clipboard.writeText(text); $('copied').textContent = '확인서를 복사했습니다. 메신저나 메모장에 붙여 넣으세요.'; flash('copy', '복사했습니다'); }
         catch { $('copied').textContent = '복사가 막혀 있습니다. 주소창의 주소를 공유하면 같은 식판이 열립니다.'; }
       });
