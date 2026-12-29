@@ -5,6 +5,7 @@ interface Props { title: string; description: string; og?: string; path: string 
 const { title, description, og = '/og/default.png', path } = Astro.props;
 const canonical = new URL(u(path), Astro.site).href;
 const ogUrl = new URL(u(og), Astro.site).href;
+const pageLd = JSON.stringify({ '@context': 'https://schema.org', '@type': 'WebPage', name: title, description, url: canonical, inLanguage: 'ko', isPartOf: { '@type': 'WebSite', name: 'AI 간식 검수일지', url: new URL(u('/'), Astro.site).href }, dateModified: week });
 const nav = [
   { href: '/', label: '식판 검수' },
   { href: '/q/', label: '질문별' },
@@ -28,6 +29,7 @@ const nav = [
     <meta property="og:locale" content="ko_KR" />
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="theme-color" content="#0e5a47" />
+    <script type="application/ld+json" set:html={pageLd} />
     <link rel="alternate" type="application/atom+xml" title="AI 간식 검수일지 주간 결과" href={u('/feed.xml')} />
     <link rel="icon" href={u('/favicon.svg')} type="image/svg+xml" />
     <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin />

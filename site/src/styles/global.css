@@ -517,3 +517,23 @@ small, .small, .src, .hint, .r-sub, .r-meta, .r-foot, .pick i, .who, .shelf-head
   #saved-list a b { display: block; }
 }
 html { scroll-padding-top: 12px; }
+
+
+/* 8판: 이번 주 반려 목록, 도장 기준 한 줄, 폰 가독성 */
+.weekly { margin-top: 44px; background: #fff; border-radius: 22px; padding: clamp(20px, 3.4vw, 34px); box-shadow: 0 10px 30px -22px rgb(0 0 0 / 0.35); }
+.weekly h2 { color: var(--reject); }
+.weekly-lead { margin-top: 10px; color: var(--ink-2); }
+.weekly-list { list-style: none; padding: 0; margin: 18px 0 14px; display: flex; flex-direction: column; }
+.weekly-list a { display: grid; grid-template-columns: auto minmax(0, 1fr); column-gap: 14px; align-items: center; padding: 12px 2px; border-top: 1.5px dashed #d9ddd6; text-decoration: none; color: var(--ink); }
+.weekly-list li:last-child a { border-bottom: 1.5px dashed #d9ddd6; }
+.weekly-list b { font-size: 1.05rem; } .weekly-list i { grid-column: 2; font-style: normal; font-size: 0.9rem; color: var(--reject); font-weight: 700; }
+.mini-seal { grid-row: span 2; width: 46px; height: 46px; border-radius: 50%; border: 2.5px solid var(--reject); color: var(--reject); display: grid; place-content: center; font: 700 0.95rem 'Noto Serif KR', serif; transform: rotate(-10deg); }
+.weekly-list a:hover b { text-decoration: underline; }
+.basis { margin-top: 4px; text-align: center; font-size: 0.875rem; color: var(--ink-2); }
+.hero .hero-art .hs-txt small { display: block; margin-top: 2px; font-size: 0.78rem; color: #b9d6ca; }
+.chip { min-height: 44px; }
+.pick i { color: #4a5651; }
+@media (max-width: 979px) {
+  .picks li b, .pick b { font-size: 1rem; } .pick i { font-size: 0.9rem; }
+  .well-info b, .well b { font-size: 0.95rem; }
+}
