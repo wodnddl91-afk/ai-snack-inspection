@@ -1,8 +1,8 @@
 import type { APIRoute } from 'astro';
-import { cats, questions, products, generated, u, pid } from '../lib/data';
+import { cats, questions, products, generated, u, pid, makers } from '../lib/data';
 
 export const GET: APIRoute = ({ site }) => {
-  const paths = ['/', '/weekly/', '/q/', '/about/', ...cats.map((c) => `/c/${c.key}/`), ...questions.map((q) => `/q/${q.slug}/`), ...Object.values(products).filter((p) => p.verdict).map((p) => `/p/${pid(p.slug)}/`)];
+  const paths = ['/', '/weekly/', '/q/', '/about/', ...cats.map((c) => `/c/${c.key}/`), ...makers.map((m) => `/b/${m.slug}/`), ...questions.map((q) => `/q/${q.slug}/`), ...Object.values(products).filter((p) => p.verdict).map((p) => `/p/${pid(p.slug)}/`)];
   // 질문·제품 페이지는 그 내용이 측정된 주를 수정일로 쓴다
   const mod: Record<string, string> = {};
   for (const q of questions) mod[`/q/${q.slug}/`] = q.week;

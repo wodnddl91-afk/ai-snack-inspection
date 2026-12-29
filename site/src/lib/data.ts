@@ -36,7 +36,7 @@ export function itemsOf(q: Question) {
   const m = new Map<string, { p: Product; by: string[] }>();
   for (const a of q.answers) for (const s of a.items) {
     const p = products[s];
-    if (!p) continue;
+    if (!p || p.match === 'not_product') continue;
     const x = m.get(s) || { p, by: [] };
     if (!x.by.includes(a.name)) x.by.push(a.name);
     m.set(s, x);
@@ -82,3 +82,20 @@ export function changeOf(q: Question) {
   const prev = history[q.slug][prevWeek];
   return { since: weeks[0], prevWeek, added: cur.fail.filter((s) => !prev.fail.includes(s)), removed: prev.fail.filter((s) => !cur.fail.includes(s)) };
 }
+
+/** 식약처 등록 제조사 이름에서 회사 이름만 남긴다(주식회사 표기와 공장 이름을 뗀다). */
+const MAKER_ALIAS: Record<string, string> = { '롯데제과': '롯데웰푸드', '롯데푸드': '롯데웰푸드', '해태제과식품': '해태제과' };
+export function makerOf(p: Product): string {
+  const raw = (p.mfds?.maker || '').replace(/\(주\)|㈜|주식회사/g, ' ').replace(/\s+/g, ' ').trim();
+  if (!raw) return '';
+  const foreign = /^(FERRERO|KELLOGG|WANT WANT)/i.exec(raw)?.[1];
+  if (foreign) return foreign.toLowerCase().replace(/\b[a-z]/g, (c) => c.toUpperCase());
+  const cut = raw.replace(/\s*(제\s*\d+\s*)?[가-힣]*공장.*$/, '').trim() || raw.replace(/(제\s*\d+\s*)?[가-힣]{2}공장$/, '').trim() || raw;
+  return MAKER_ALIAS[cut] ?? cut;
+}
+export const makerSlug = (name: string) => name.toLowerCase().replace(/[^0-9a-z가-힣]+/g, '-').replace(/^-|-$/g, '');
+export const makers = (() => {
+  const m = new Map<string, Product[]>();
+  for (const p of judged) { const k = makerOf(p); if (k) m.set(k, [...(m.get(k) || []), p]); }
+  return [...m.entries()].map(([name, ps]) => ({ name, slug: makerSlug(name), ps: ps.sort((a, b) => Number(b.verdict!.status === 'fail') - Number(a.verdict!.status === 'fail') || a.name.localeCompare(b.name, 'ko')) })).sort((a, b) => b.ps.length - a.ps.length || a.name.localeCompare(b.name, 'ko'));
+})();

@@ -1,0 +1,42 @@
+---
+import Base from '../../layouts/Base.astro';
+import Seal from '../../components/Seal.astro';
+import { pack } from '../../lib/pack';
+import { makers, questions, catOf, gr, u, pid, week, weekLabel } from '../../lib/data';
+export const getStaticPaths = () => makers.map((m) => ({ params: { maker: m.slug }, props: { m } }));
+const { m } = Astro.props as { m: (typeof makers)[number] };
+const fail = m.ps.filter((p) => p.verdict!.status === 'fail');
+const okay = m.ps.filter((p) => p.verdict!.status !== 'fail');
+// 이 제조사 제품이 마지막으로 측정된 주
+const mWeek = m.ps.flatMap((p) => p.asked.map((a) => questions.find((q) => q.slug === a.q)?.week || '')).sort().pop() || week;
+const title = `AI가 추천한 ${m.name} 제품 ${m.ps.length}종 검수 결과 | AI 간식 검수일지`;
+const description = `AI가 간식으로 추천한 ${m.name} 제품 가운데 영양성분을 확인한 ${m.ps.length}종을 식약처 기준으로 검수했습니다. 반려 ${fail.length}종, 통과 ${okay.length}종. ${weekLabel(mWeek)} 측정.`;
+const ld = JSON.stringify({ '@context': 'https://schema.org', '@type': 'ItemList', name: title, numberOfItems: m.ps.length, itemListElement: m.ps.map((p, i) => ({ '@type': 'ListItem', position: i + 1, name: p.name, url: new URL(u(`/p/${pid(p.slug)}/`), Astro.site).href })) });
+const row = (p: (typeof m.ps)[number]) => ({ p, cat: catOf(p.cats[0]).name });
+---
+<Base title={title} description={description} path={`/b/${m.slug}/`} og={`/og/b/${m.slug}.png`} modified={mWeek}>
+  <script type="application/ld+json" slot="head" set:html={ld} />
+  <section class="stack" style="padding: 18px 0 8px">
+    <p class="small"><a href={u('/q/')}>질문별</a></p>
+    <h1>AI가 추천한 {m.name} 제품</h1>
+    <p>AI가 간식으로 꼽은 제품 가운데 식약처 자료에 {m.name} 제품으로 등록된 {m.ps.length}종입니다. {fail.length > 0 ? <>그중 <b>{fail.length}종이 반려</b>입니다. 반려된 제품을 먼저 적었습니다.</> : <>반려된 제품은 없습니다.</>} 제조사는 식약처 식품영양성분DB의 등록 이름을 따랐고, 공장 이름은 뗐습니다.</p>
+    <p class="src"><span>출처: GenRank.com AI 답변 측정 · 제품마다 원문 링크</span><span>측정: {weekLabel(mWeek)}</span></p>
+  </section>
+  <section class="sheet" style="margin-top:18px">
+    <h2>{fail.length > 0 ? `반려 ${fail.length}종 · 통과 ${okay.length}종` : `통과 ${okay.length}종`}</h2>
+    <ul class="list shelf-list">
+      {m.ps.map(row).map(({ p, cat }) => (
+        <li>
+          <span class="pk-thumb" set:html={pack({ n: p.name }, cat)} />
+          <span class="grow"><a href={u(`/p/${pid(p.slug)}/`)}><b>{p.name}</b></a><br /><span class="who">{p.verdict!.status === 'fail' ? `${p.verdict!.hits![0]} · ` : ''}{cat} · {p.verdict!.serving}{p.verdict!.unit}에 {p.verdict!.per!.kcal}kcal, 당류 {p.verdict!.per!.sugar}g · <a href={gr.e(p.slug)} rel="noopener">GenRank 원문</a></span></span>
+          <Seal status={p.verdict!.status} size="sm" />
+        </li>
+      ))}
+    </ul>
+  </section>
+  <section class="sheet stack" style="margin-top:18px">
+    <h2>다른 제조사</h2>
+    <p class="maker-links">{makers.filter((x) => x.slug !== m.slug).map((x) => <a href={u(`/b/${x.slug}/`)}>{x.name} {x.ps.length}종</a>)}</p>
+  </section>
+  <p class="src page-src">출처: GenRank.com AI 답변 측정 · 식약처 식품영양성분DB</p>
+</Base>

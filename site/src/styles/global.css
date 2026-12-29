@@ -199,7 +199,7 @@ select.q {
 .grow { flex: 1; min-width: 0; }
 .two { display: grid; gap: 20px; }
 @media (min-width: 860px) { .two { grid-template-columns: 1.05fr 0.95fr; align-items: start; } .side { position: sticky; top: 12px; } }
-.note { border-left: 4px solid var(--pickle); padding: 4px 0 4px 12px; font-size: 0.875rem; }
+.note { font-size: 0.875rem; }
 footer { padding: 34px 0 44px; font-size: 0.875rem; color: var(--ink-2); }
 footer p + p { margin-top: 6px; }
 [hidden] { display: none !important; }
@@ -501,7 +501,7 @@ small, .small, .src, .hint, .r-sub, .r-meta, .r-foot, .pick i, .who, .shelf-head
 }
 
 .recheck { margin-top: 8px; font-size: 0.875rem; font-weight: 700; color: var(--green); background: var(--mint); border-radius: 10px; padding: 8px 10px; }
-.change { margin-top: 12px; font-size: 1rem; color: var(--ink-2); border-left: 4px solid var(--pickle); padding: 4px 0 4px 12px; }
+.change { margin-top: 12px; font-size: 1rem; color: var(--ink-2); border: 1.5px solid var(--ink); background: #fff; border-radius: 6px; padding: 10px 14px; }
 .change b { color: var(--reject); }
 
 
@@ -882,3 +882,8 @@ h1, .hero h1, main > section > h1, .p-hero h1, .weekly h1, .hero-art .hs-num { f
 .hero-week { margin-top: 14px; font-size: 0.875rem; color: #34413f; }
 .hero-week a { font-weight: 700; color: var(--ink); text-decoration: underline; text-underline-offset: 3px; }
 .pick .pk-name, .well .pk-name { font-size: 12px; }
+
+/* 제조사 링크 묶음, 확인서의 기본 맛 안내 */
+.maker-links { display: flex; flex-wrap: wrap; gap: 8px 16px; font-size: 0.875rem; }
+.maker-links a { text-decoration: underline; text-underline-offset: 3px; padding: 6px 0; }
+.r-fl { display: block; font-size: 0.75rem; color: #55615f; }

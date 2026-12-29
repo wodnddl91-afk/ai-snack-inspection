@@ -2,7 +2,7 @@
 import Base from '../../layouts/Base.astro';
 import Seal from '../../components/Seal.astro';
 import Source from '../../components/Source.astro';
-import { products, questions, swaps, gr, u, pid, week, weekLabel, type Product } from '../../lib/data';
+import { makerOf, makerSlug, products, questions, swaps, gr, u, pid, week, weekLabel, type Product } from '../../lib/data';
 export const getStaticPaths = () => Object.values(products).filter((p) => p.verdict).map((p) => ({ params: { slug: p.slug }, props: { p } }));
 const { p } = Astro.props as { p: Product };
 const v = p.verdict!;
@@ -63,7 +63,7 @@ const ld = JSON.stringify({ '@context': 'https://schema.org', '@type': 'ItemPage
       <hr class="rule" />
       <dl class="facts">
         <dt>식약처 등록명</dt><dd>{p.mfds?.name}{flavour && <><br /><span class="small">AI는 맛을 말하지 않아 기본 맛({flavour}) 자료로 계산했습니다.</span></>}</dd>
-        <dt>제조사</dt><dd>{p.mfds?.maker || '기재 없음'}</dd>
+        <dt>제조사</dt><dd>{p.mfds?.maker || '기재 없음'}{makerOf(p) && p.verdict?.status !== 'unknown' && <><br /><a class="small" href={u(`/b/${makerSlug(makerOf(p))}/`)}>AI가 추천한 {makerOf(p)} 제품 모두 보기</a></>}</dd>
         <dt>기준량</dt><dd>{p.mfds?.base}당 값을 {v.serving ?? '-'}{v.unit ?? ''} 기준으로 환산</dd>
         {per?.sodium != null && (<><dt>나트륨</dt><dd>{per.sodium}mg</dd></>)}
         <dt>자료 기준일</dt><dd>{p.mfds?.asof || '기재 없음'}</dd>

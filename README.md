@@ -16,10 +16,11 @@ AI에게 "아이 간식 추천해 줘"라고 물으면 나오는 과자·초콜�
 | `/q/`, `/q/<질문>/` | 질문별 판정을 글로 정리한 페이지(가나다순, 순위 아님) |
 | `/p/<제품>/` | 제품 한 개의 판정, 식약처 등록명·제조사·자료 기준일, 맞춘 근거 |
 | `/c/<분류>/` | 분류별 판정 목록(반려 먼저, 가나다순) |
+| `/b/<제조사>/` | 제조사(브랜드 회사)별 판정 목록. 식약처 등록 제조사 이름에서 공장 이름을 떼어 묶습니다 |
 | `/about/` | 판정 기준, 출처, 맞추는 원칙 |
 
 - 식판 주소에는 담은 제품(`t=`)과 직접 넣은 숫자(`n=`)가 함께 들어가, 다른 기기에서 열어도 같은 식판이 나옵니다.
-- 제품을 AI 몇 곳이 꼽았는지만 화면에 적습니다("AI 3곳 추천"). 어느 AI인지는 자료 파일에만 둡니다.
+- 제품을 AI 몇 곳이 꼽았는지만 화면에 적습니다("AI 3곳 추천"). 어느 AI인지는 화면에 적지 않고, 공개 자료 파일 `/api/verdict/<제품>.json`의 `recommendedBy`에만 둡니다.
 - 직접 넣은 숫자에는 나트륨이 없어, 그런 간식이 식판에 있으면 나트륨 합계는 내지 않습니다.
 - 질문을 바꾸면 식판이 비워지고 "이전 식판 되돌리기"가 나옵니다. 보고 있는 분류의 탭을 다시 눌러도 식판은 그대로입니다.
 
@@ -52,8 +53,8 @@ AI에게 "아이 간식 추천해 줘"라고 물으면 나오는 과자·초콜�
 | 구체적인 문구 | "포화지방 4g 초과 + 단백질 2g 미만이라 반려입니다", "초코송이 대신 고래밥으로 바꿔 담기" | 확인서 |
 | 휴대폰 완성도 | 글자 크기 7단계만 사용, 가로 넘침 0, 엄지 닿는 아래 띠, 옆으로 미는 매대 | 위 휴대폰 화면 |
 | 색인 가능하게 배포 | 정적 생성(Astro)이라 본문이 첫 HTML에 들어 있습니다. noindex는 404에만, `robots.txt`는 전체 허용 + 사이트맵 | `/robots.txt`, `/sitemap.xml`(179개 주소) |
-| 페이지별 제목·설명·공유 그림 | 모든 페이지가 `Base.astro`에 `title`·`description`·`og`를 넘깁니다. 공유 그림은 페이지마다 따로 만듭니다 | `site/src/layouts/Base.astro` 4~7행, `site/src/pages/og/q/[slug].png.ts`, `og/p/[slug].png.ts`, `og/c/[key].png.ts`, `og/weekly.png.ts`, `og/about.png.ts` |
-| 질문·제품·분류마다 주소 | `/q/<질문>/` 44개, `/p/<제품>/` 127개, `/c/<분류>/` 4개 | `site/src/pages/q/[slug].astro`, `p/[slug].astro`, `c/[key].astro`. 예: `/q/food-snacks-best-office-snack/` |
+| 페이지별 제목·설명·공유 그림 | 모든 페이지가 `Base.astro`에 `title`·`description`·`og`를 넘깁니다. 공유 그림은 홈(`og/home.png`)·주간·소개·질문 목록과 질문·제품·분류·제조사마다 따로 만듭니다 | `site/src/layouts/Base.astro` 4~7행, `site/src/pages/og/q/[slug].png.ts`, `og/p/[slug].png.ts`, `og/c/[key].png.ts`, `og/weekly.png.ts`, `og/about.png.ts` |
+| 브랜드·분류·질문마다 주소 | 제품 브랜드 `/p/<제품>/` 127개(GenRank의 브랜드 항목 하나가 한 주소), 브랜드 회사 `/b/<제조사>/` 17개, 분류 `/c/<분류>/` 4개, 질문 `/q/<질문>/` 44개 | `site/src/pages/q/[slug].astro`, `p/[slug].astro`, `b/[maker].astro`, `c/[key].astro`. 예: `/q/food-snacks-best-office-snack/` |
 | 데이터마다 GenRank 링크 | 제품 줄마다 "GenRank 원문"(그 제품의 GenRank 페이지), 질문마다 질문 페이지 링크, 페이지마다 "출처: GenRank.com" | 확인서 줄, `/q/<질문>/`, `/weekly/` |
 | 측정 주 표기 | 질문·확인서·주간 페이지·바닥글에 측정 주. 다시 측정되지 않은 질문은 "지난 측정" 표시 | 확인서 머리, `/q/` |
 | 저장해 두고 매주 갱신 | API 응답은 `cache/`에 파일로 저장해 두고 그 파일로 판정을 만듭니다(화면은 API를 직접 부르지 않습니다). 매주 월요일 06:00(한국 시간) GitHub Actions가 API를 다시 읽어 `cache/`를 새로 저장(`actions/cache`)하고, 판정 결과 `site/src/data/site.json`·`history.json`을 "주간 데이터 갱신" 커밋으로 저장소에 남긴 뒤 배포합니다. 새 측정을 못 받으면 `git checkout -- site/src/data/`로 지난주 자료를 되돌려 배포합니다 | `.github/workflows/deploy.yml`의 cron, "저장해 둔 GenRank.com 응답 되살리기", "주간 데이터 받아 판정 데이터 만들기", "갱신된 판정 데이터 저장" 단계 |
@@ -80,6 +81,21 @@ AI에게 "아이 간식 추천해 줘"라고 물으면 나오는 과자·초콜�
 - `GET /questions/results?slugs=a,b,…` 질문별 AI 답변과 답변에 나온 제품
 
 분류: `products-food-snacks`, `products-food-chocolate`, `products-food-frozen`, `products-food-softdrinks` (어린이 기호식품 범위에 드는 분류만)
+
+### API 응답의 어느 칸이 화면의 무엇이 되는지
+
+GenRank.com 약관상 원본 응답은 저장소에 올릴 수 없어 `cache/`는 올리지 않습니다. 대신 응답의 어느 칸을 읽어 화면을 만드는지 여기에 적습니다. 화면의 제품 줄마다 있는 "GenRank 원문" 링크를 열면 같은 제품의 GenRank.com 페이지에서 대조할 수 있습니다.
+
+| API 응답의 칸 (`/questions/results`) | 읽는 곳 | 화면에서 |
+|---|---|---|
+| `results[].question.slug`, `.text` | `tools/build_data.py` 152행 | 질문 칩, `/q/<질문>/` 주소와 제목 |
+| `results[].week_start` | 152행 | 질문·확인서 옆 "○월 ○일 주 측정" |
+| `results[].responses[].model_id` | 125행 | "AI 3곳 추천"의 곳 수 |
+| `results[].responses[].entities[].slug`, `.name`, `.rank`, `.role` | 118~125행 | 매대의 제품, `/p/<제품>/` 주소, GenRank 원문 링크 |
+| `results[].cells_4w` | 127~150행 | "최근 4주 내내 추천됨", "이번 주 처음 추천됨", `/weekly/`의 들어온·빠진 제품 |
+| `/categories/<분류>/rankings`의 `rankings[].slug`, `.rank`, `week_start` | 107~110행 | 분류의 측정 주 |
+
+코드에 적어 둔 제품 목록은 없습니다. 제품·질문·AI 수는 모두 위 칸에서 나오고, 여기에 식약처 영양성분(`data/matches.json`)을 붙여 판정합니다.
 
 ## 실행
 
