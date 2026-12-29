@@ -1,11 +1,11 @@
 ---
 import '../styles/global.css';
 import { u, week, weekLabel } from '../lib/data';
-interface Props { title: string; description: string; og?: string; path: string; noindex?: boolean }
-const { title, description, og = '/og/default.png', path, noindex = false } = Astro.props;
+interface Props { title: string; description: string; og?: string; path: string; noindex?: boolean; modified?: string }
+const { title, description, og = '/og/default.png', path, noindex = false, modified = week } = Astro.props;
 const canonical = new URL(u(path), Astro.site).href;
 const ogUrl = new URL(u(og), Astro.site).href;
-const pageLd = JSON.stringify({ '@context': 'https://schema.org', '@type': 'WebPage', name: title, description, url: canonical, inLanguage: 'ko', isPartOf: { '@type': 'WebSite', name: 'AI 간식 검수일지', url: new URL(u('/'), Astro.site).href }, dateModified: week });
+const pageLd = JSON.stringify({ '@context': 'https://schema.org', '@type': 'WebPage', name: title, description, url: canonical, inLanguage: 'ko', isPartOf: { '@type': 'WebSite', name: 'AI 간식 검수일지', url: new URL(u('/'), Astro.site).href }, dateModified: modified });
 const nav = [
   { href: '/', label: '식판 검수' },
   { href: '/weekly/', label: '이번 주' },
