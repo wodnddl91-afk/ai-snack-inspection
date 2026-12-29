@@ -721,3 +721,13 @@ footer { background: none; color: var(--ink-2); border-top: 2px solid var(--ink)
 .follow-btn.pass-only, .follow-btn.pass-only:hover { background: var(--pickle); border-color: var(--ink); color: var(--ink); }
 .follow-btn.pass-only b { color: var(--ink); }
 .follow-btn.pass-only:hover { background: #f2c200; }
+/* 쓰는 순서 세 걸음: 실제 순서라서 번호를 붙인다 */
+.steps { grid-column: 1 / -1; list-style: none; margin: 0 0 6px; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0; counter-reset: st; border-top: 2px solid var(--ink); border-bottom: 1px solid var(--line); }
+.steps li { counter-increment: st; padding: 12px 14px 12px 0; font-size: 0.9rem; color: var(--ink-2); display: grid; grid-template-columns: auto 1fr; column-gap: 10px; }
+.steps li::before { content: counter(st); grid-row: span 2; font: 700 1.5rem var(--disp); color: var(--reject); line-height: 1.1; }
+.steps b { color: var(--ink); font-family: var(--disp); }
+@media (max-width: 700px) { .steps { grid-template-columns: 1fr; } .steps li { padding: 9px 0; border-top: 1px solid var(--line); } .steps li:first-child { border-top: 0; } }
+@media (min-width: 980px) { .receipt { font-size: 1rem; } .shop label { font-size: 1.02rem; } .shop .small, .receipt .small { font-size: 0.92rem; } }
+.steps { grid-area: steps; }
+.desk { grid-template-areas: 'steps' 'ask' 'stage' 'receipt'; }
+@media (min-width: 980px) { .desk { grid-template-areas: 'steps steps' 'ask ask' 'stage receipt'; } }

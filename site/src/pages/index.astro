@@ -53,6 +53,11 @@ const ld = JSON.stringify({ '@context': 'https://schema.org', '@type': 'WebAppli
 
   {initial ? (
     <section id="desk" class="desk" data-api={u('/api/q/')} data-page={u('/p/')} data-week={week}>
+      <ol class="steps">
+        <li><b>질문 고르기</b>AI에게 물었을 법한 질문을 누릅니다</li>
+        <li><b>식판에 담기</b>AI가 추천한 간식을 골라 올립니다</li>
+        <li><b>장보기 목록 받기</b>통과한 것만 남겨 마트에서 지워 갑니다</li>
+      </ol>
       <div class="ask">
         <h2>무엇을 물어봤나요</h2>
         <div class="tabs" role="tablist" aria-label="간식 종류">
