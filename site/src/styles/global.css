@@ -453,3 +453,27 @@ main > section:first-child:not(.hero):not(.p-hero) { padding-top: clamp(26px, 5v
   .hero-art { padding-bottom: 76px; }
   .hero-art .hs-txt { font-size: 0.58rem; }
 }
+
+
+/* 5판: 나이 고르기, 인쇄, 글씨 크기 하한, 매대 가운데 정렬 */
+.ages { display: flex; gap: 4px; margin-top: 14px; background: #f3eee0; padding: 4px; border-radius: 999px; }
+.ages button { flex: 1; font: 700 0.84rem var(--sans); padding: 8px 4px; border: 0; border-radius: 999px; background: none; color: var(--ink-2); cursor: pointer; white-space: nowrap; }
+.ages button[aria-pressed='true'] { background: #fff; color: var(--ink); box-shadow: 0 1px 3px rgb(0 0 0 / 0.14); }
+small, .small, .src, .hint, .r-sub, .r-meta, .r-foot, .pick i, .who, .shelf-head span, .follow-label { font-size: 0.875rem; }
+.pick[aria-pressed='true'] i::before { font-size: 0.875rem; }
+.well-info span { font-size: 0.86rem; }
+.receipt .gauge { font-size: 0.875rem; grid-template-columns: 4em 1fr 8.2em; }
+.picks { display: flex; flex-wrap: wrap; justify-content: center; gap: 0; }
+.picks li { flex: 0 0 clamp(104px, 20%, 132px); height: auto; }
+.picks li::after { left: 0; right: 0; border-radius: 0; }
+@media (max-width: 979px) { .picks li { flex-basis: 33.33%; } }
+@media (max-width: 340px) { .picks li { flex-basis: 50%; } }
+@media print {
+  .topband, .hero, .ask, .stage, footer, .r-actions, #swap, #copied, .ages, main > section:not(.desk) { display: none !important; }
+  body { background: #fff; } .receipt { box-shadow: none; -webkit-mask: none; mask: none; position: static; width: 100%; }
+  .desk { display: block; margin: 0; }
+}
+
+.r-actions { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+.r-actions #copy { grid-column: 1 / -1; }
+.r-actions .btn { justify-content: center; text-align: center; padding: 11px 6px; }

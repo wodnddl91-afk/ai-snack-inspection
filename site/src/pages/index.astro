@@ -75,12 +75,17 @@ const ld = JSON.stringify({ '@context': 'https://schema.org', '@type': 'WebAppli
         <h2 id="sum-title">식판이 비어 있습니다</h2>
         <p id="sum-empty" class="small">매대에서 간식을 골라 올리면 한 번 먹는 양 기준으로 판정과 합계가 찍혀 나옵니다.</p>
         <ol id="r-lines" class="r-lines"></ol>
+        <div class="ages" id="ages" role="group" aria-label="누가 먹나요" hidden>
+          <button data-age="k3" aria-pressed="false">3~5세 아이 기준</button>
+          <button data-age="adult" aria-pressed="true">어른 기준</button>
+        </div>
         <p id="sum-text" class="small"></p>
         <div id="sum-bars" class="stack" style="--gap:7px"></div>
         <div id="swap" class="stack" style="--gap:8px"></div>
         <div class="r-actions">
           <button class="btn" id="copy" disabled>확인서 복사</button>
           <button class="btn ghost" id="save" disabled>식판 저장</button>
+          <button class="btn ghost" id="print" disabled>인쇄</button>
           <button class="btn ghost" id="clear" disabled>비우기</button>
         </div>
         <p class="small" id="copied" role="status"></p>
@@ -152,7 +157,7 @@ const ld = JSON.stringify({ '@context': 'https://schema.org', '@type': 'WebAppli
       const LABEL_BOX: Record<string, string> = { bag: '36,24,34,52', box: '40,22,34,56', choco: '38,17,30,44', bar: '20,31,34,38', cone: '18,32,22,36', tub: '46,26,30,48', can: '34,31,34,38', bottle: '48,34,24,32' };
       function pack(it: Item) {
         const k = kind(it.n, cur.category), [t, l, h, w] = LABEL_BOX[k].split(',');
-        return `<span class="pack" data-k="${k}"><svg viewBox="0 0 100 100" aria-hidden="true">${SHAPE[k](hue(it.n))}${GLOSS[k]}</svg><span class="pk-name" style="top:${t}%;left:${l}%;height:${h}%;width:${w}%">${esc(it.n)}</span></span>`;
+        return `<span class="pack" data-k="${k}" aria-hidden="true"><svg viewBox="0 0 100 100" aria-hidden="true">${SHAPE[k](hue(it.n))}${GLOSS[k]}</svg><span class="pk-name" style="top:${t}%;left:${l}%;height:${h}%;width:${w}%">${esc(it.n)}</span></span>`;
       }
 
       function renderPicks() {
@@ -213,8 +218,11 @@ const ld = JSON.stringify({ '@context': 'https://schema.org', '@type': 'WebAppli
         document.body.append(ghost);
         syncDisabled();
         const dx = z.left + z.width / 2 - (a.left + a.width / 2), dy = z.top + z.height / 2 - (a.top + a.height / 2);
-        ghost.animate([{ transform: 'translate(0,0) rotate(0) scale(1)' }, { transform: `translate(${dx * 0.6}px,${dy - 46}px) rotate(-9deg) scale(1.12)`, offset: 0.6 }, { transform: `translate(${dx}px,${dy}px) rotate(-3deg) scale(${Math.min(1.3, (z.height * 0.8) / a.height)})` }], { duration: 430, easing: 'cubic-bezier(.3,.7,.3,1)' })
-          .finished.then(() => { ghost.remove(); renderTray(it.s); });
+        // 화면이 가려져 애니메이션이 멈춰도 식판은 반드시 그린다
+        let landed = false;
+        const land = () => { if (landed) return; landed = true; ghost.remove(); renderTray(it.s); };
+        ghost.animate([{ transform: 'translate(0,0) rotate(0) scale(1)' }, { transform: `translate(${dx * 0.6}px,${dy - 46}px) rotate(-9deg) scale(1.12)`, offset: 0.6 }, { transform: `translate(${dx}px,${dy}px) rotate(-3deg) scale(${Math.min(1.3, (z.height * 0.8) / a.height)})` }], { duration: 430, easing: 'cubic-bezier(.3,.7,.3,1)' }).finished.then(land, land);
+        setTimeout(land, 700);
       }
       function renderTray(justAdded = '') {
         const el = $('tray'); el.innerHTML = '';
@@ -232,7 +240,17 @@ const ld = JSON.stringify({ '@context': 'https://schema.org', '@type': 'WebAppli
         syncDisabled(); renderSum(); saveUrl();
       }
       // 식품 등의 표시기준의 1일 영양성분 기준치 (영양성분표의 % 계산에 쓰는 값)
-      const DAILY = { kcal: 2000, sugar: 100, satfat: 15, sodium: 2000 };
+      // 어른: 식품 표시 1일 영양성분 기준치. 3~5세: 2020 한국인 영양소 섭취기준의 에너지필요추정량 1,400kcal(열량만 비교).
+      const AGES: Record<string, { label: string; kcal: number; sugar: number | null; satfat: number | null; sodium: number | null }> = {
+        k3: { label: '3~5세 아이', kcal: 1400, sugar: null, satfat: null, sodium: null },
+        adult: { label: '어른', kcal: 2000, sugar: 100, satfat: 15, sodium: 2000 },
+      };
+      let age = 'adult';
+      try { const a = localStorage.getItem('snack-age'); if (a && AGES[a]) age = a; } catch { /* 저장소를 못 쓰면 어른 기준 */ }
+      const ageBtns = [...document.querySelectorAll<HTMLButtonElement>('#ages button')];
+      const syncAge = () => ageBtns.forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.age === age)));
+      ageBtns.forEach((b) => b.addEventListener('click', () => { age = b.dataset.age!; try { localStorage.setItem('snack-age', age); } catch { /* 무시 */ } syncAge(); renderSum(); }));
+      syncAge();
       function bar(label: string, val: number, daily: number, unit: string) {
         const pct = Math.round((val / daily) * 100);
         return `<div class="gauge"><span>${label}</span><span class="bar"><span class="${pct > 50 ? 'over' : ''}" style="width:${Math.min(100, pct)}%"></span></span><span class="val">${Math.round(val * 10) / 10}${unit} · ${pct}%</span></div>`;
@@ -243,6 +261,8 @@ const ld = JSON.stringify({ '@context': 'https://schema.org', '@type': 'WebAppli
         ($('copy') as HTMLButtonElement).disabled = !tray.length;
         ($('clear') as HTMLButtonElement).disabled = !tray.length;
         ($('save') as HTMLButtonElement).disabled = !tray.length;
+        ($('print') as HTMLButtonElement).disabled = !tray.length;
+        $('ages').hidden = !known.length;
         $('copied').textContent = '';
         $('sum-empty').hidden = tray.length > 0;
         $('result').dataset.state = !tray.length ? 'empty' : fails.length ? 'fail' : 'pass';
@@ -256,8 +276,9 @@ const ld = JSON.stringify({ '@context': 'https://schema.org', '@type': 'WebAppli
           lines.append(li);
         }
         const sum = (k: string) => known.reduce((a, t) => a + (t.per![k] ?? 0), 0);
-        $('sum-text').textContent = known.length ? `${known.length}가지를 한 번 먹는 양씩 다 먹으면 (하루 기준치 대비)${known.length < tray.length ? ` · 미확인 ${tray.length - known.length}칸은 합계에서 뺐습니다` : ''}` : '';
-        $('sum-bars').innerHTML = known.length ? bar('열량', sum('kcal'), DAILY.kcal, 'kcal') + bar('당류', sum('sugar'), DAILY.sugar, 'g') + bar('포화지방', sum('satfat'), DAILY.satfat, 'g') + bar('나트륨', sum('sodium'), DAILY.sodium, 'mg') : '';
+        const D = AGES[age];
+        $('sum-text').textContent = known.length ? `${known.length}가지를 한 번 먹는 양씩 다 먹으면, ${D.label} 하루 ${age === 'adult' ? '기준치' : '필요량'}의${known.length < tray.length ? ` (미확인 ${tray.length - known.length}칸 제외)` : ''}` : '';
+        $('sum-bars').innerHTML = known.length ? bar('열량', sum('kcal'), D.kcal, 'kcal') + (D.sugar ? bar('당류', sum('sugar'), D.sugar, 'g') : '') + (D.satfat ? bar('포화지방', sum('satfat'), D.satfat, 'g') : '') + (D.sodium ? bar('나트륨', sum('sodium'), D.sodium, 'mg') : '') + (age === 'k3' ? `<p class="small">아이 기준은 열량만 비교합니다. 당류 ${Math.round(sum('sugar') * 10) / 10}g, 포화지방 ${Math.round(sum('satfat') * 10) / 10}g이 들어 있습니다.</p>` : '') : '';
         const sw = $('swap'); sw.innerHTML = '';
         const used = new Set<string>();
         for (const f of fails) {
@@ -323,7 +344,7 @@ const ld = JSON.stringify({ '@context': 'https://schema.org', '@type': 'WebAppli
         const ul = $('saved-list'); ul.innerHTML = '';
         list.forEach((sv, i) => {
           const li = document.createElement('li');
-          li.innerHTML = `<a href="?q=${encodeURIComponent(sv.q)}&t=${encodeURIComponent(sv.t.join('|'))}"><b>${esc(sv.names)}</b><span>${esc(sv.title)} · ${esc(sv.at)} 저장</span></a><button aria-label="저장한 식판 지우기">지우기</button>`;
+          li.innerHTML = `<a href="${location.pathname}?q=${encodeURIComponent(sv.q)}&t=${encodeURIComponent(sv.t.join('|'))}"><b>${esc(sv.names)}</b><span>${esc(sv.title)} · ${esc(sv.at)} 저장</span></a><button aria-label="저장한 식판 지우기">지우기</button>`;
           li.querySelector('button')!.addEventListener('click', () => { const l = readSaved(); l.splice(i, 1); localStorage.setItem(KEY, JSON.stringify(l)); renderSaved(); });
           ul.append(li);
         });
@@ -336,6 +357,7 @@ const ld = JSON.stringify({ '@context': 'https://schema.org', '@type': 'WebAppli
           $('copied').textContent = '이 기기에 저장했습니다. 위쪽 "저장해 둔 식판"에서 다시 열 수 있습니다.';
         } catch { $('copied').textContent = '이 브라우저에서는 저장할 수 없습니다. 확인서 복사를 이용해 주세요.'; }
       });
+      $('print').addEventListener('click', () => window.print());
       renderSaved();
       // 첫 화면 미리보기: 처음 질문의 추천 다섯 개에 도장이 차례로 찍힌다
       const ht = document.getElementById('hero-tray');
