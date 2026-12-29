@@ -51,7 +51,7 @@ const ld = JSON.stringify({ '@context': 'https://schema.org', '@type': 'WebAppli
       <div class="tray hero-tray" id="hero-tray" aria-hidden="true">{[0, 1, 2, 3, 4].map(() => <div class="well" data-empty></div>)}</div>
       {judged.length > 0 && (
         <div class="hero-stat" aria-label={`${judged.length}종 중 ${fail}종 반려`}>
-          <span class="hs-txt">{top ? <>{topSteady ? 'AI가 최근 4주 내내 추천한' : '이번 주 AI가 추천한'} <a href={u(`/p/${pid(top.slug)}/`)}>{top.name}</a>, 식약처 기준으로는 <b>반려</b>입니다({topNum}, {top.verdict!.hits![0]}). AI가 추천한 {allRec.toLocaleString('ko-KR')}종 가운데 성분을 확인한 {judged.length}종에서 이런 <b>반려가 {fail}종</b>입니다.</> : <>AI가 추천한 간식 가운데 성분을 확인한 {judged.length}종에서 <b>{fail}종이 반려 도장</b>을 받았습니다</>}<small>출처: <a href={top ? gr.e(top.slug) : 'https://www.genrank.com/ko-kr'} rel="noopener">GenRank.com{top ? ` ${top.name} 원문` : ''}</a> {weekLabel(week)} 측정 · 식약처 영양성분DB</small></span>
+          <span class="hs-txt">{top ? <>{topSteady ? 'AI가 최근 4주 내내 추천한' : '이번 주 AI가 추천한'} <a href={u(`/p/${pid(top.slug)}/`)}>{top.name}</a>, 식약처 기준으로는 <b>반려</b>입니다({topNum}, {top.verdict!.hits![0]}). AI가 추천한 {allRec.toLocaleString('ko-KR')}종 가운데 성분을 확인한 {judged.length}종에서 이런 <a href={u('/weekly/#all')}><b>반려가 {fail}종</b></a>입니다.</> : <>AI가 추천한 간식 가운데 성분을 확인한 {judged.length}종에서 <b>{fail}종이 반려 도장</b>을 받았습니다</>}<small>출처: <a href={top ? gr.e(top.slug) : 'https://www.genrank.com/ko-kr'} rel="noopener">GenRank.com{top ? ` ${top.name} 원문` : ''}</a> {weekLabel(week)} 측정 · 식약처 영양성분DB</small></span>
         </div>
       )}
     </div>

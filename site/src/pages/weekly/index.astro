@@ -1,7 +1,13 @@
 ---
 import Base from '../../layouts/Base.astro';
 import Weekly from '../../components/Weekly.astro';
-import { judged, questions, week, weekLabel, u } from '../../lib/data';
+import Seal from '../../components/Seal.astro';
+import { pack } from '../../lib/pack';
+import { judged, questions, products, catOf, gr, pid, week, weekLabel, u } from '../../lib/data';
+// 질문 44개의 마지막 측정을 모두 합친 반려 전체(이번 주에 측정되지 않은 질문의 것도 들어간다)
+const allRec = Object.values(products).filter((p) => p.match !== 'not_product').length;
+const allFail = judged.filter((p) => p.verdict!.status === 'fail');
+const lastWeek = (p: (typeof judged)[number]) => p.asked.map((a) => questions.find((q) => q.slug === a.q)?.week || '').sort().pop() || week;
 const thisWeek = new Set(questions.filter((q) => q.week === week).flatMap((q) => q.answers.flatMap((a) => a.items)));
 const n = judged.filter((p) => p.verdict!.status === 'fail' && thisWeek.has(p.slug)).length;
 const title = `이번 주 반려 ${n}종 · ${weekLabel(week)} 측정 | AI 간식 검수일지`;
@@ -11,5 +17,18 @@ const crumb = JSON.stringify({ '@context': 'https://schema.org', '@type': 'Bread
 <Base title={title} description={description} path="/weekly/" og="/og/weekly.png">
   <script type="application/ld+json" slot="head" set:html={crumb} />
   <Weekly />
+  <section class="sheet stack" id="all" style="margin-top:18px">
+    <h2>지금까지 반려 {allFail.length}종 모두</h2>
+    <p>질문 {questions.length}개의 마지막 측정을 모두 합치면 AI가 추천한 간식은 {allRec.toLocaleString('ko-KR')}종입니다. 그 가운데 식약처 자료와 제품이 분명히 맞아 성분을 확인한 것이 {judged.length}종이고, 그중 {allFail.length}종이 반려입니다. 위의 「이번 주 반려 {n}종」은 {weekLabel(week)}에 측정된 질문에서 나온 것만 센 수라 더 적습니다.</p>
+    <ul class="list shelf-list">
+      {allFail.map((p) => { const cat = catOf(p.cats[0]).name; return (
+        <li>
+          <span class="pk-thumb" set:html={pack({ n: p.name }, cat)} />
+          <span class="grow"><a href={u(`/p/${pid(p.slug)}/`)}><b>{p.name}</b></a><br /><span class="who">{p.verdict!.hits![0]} · {cat} · {p.verdict!.serving}{p.verdict!.unit}에 {p.verdict!.per!.kcal}kcal, 당류 {p.verdict!.per!.sugar}g, 포화지방 {p.verdict!.per!.satfat}g · {weekLabel(lastWeek(p))} 측정 · <a href={gr.e(p.slug)} rel="noopener">GenRank 원문</a></span></span>
+          <Seal status="fail" size="sm" />
+        </li>
+      ); })}
+    </ul>
+  </section>
   <p style="margin-top:22px"><a class="btn" href={u('/')}>내 식판 검수하러 가기</a></p>
 </Base>
