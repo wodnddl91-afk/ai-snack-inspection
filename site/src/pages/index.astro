@@ -61,9 +61,9 @@ const ld = JSON.stringify({ '@context': 'https://schema.org', '@type': 'WebAppli
     <section id="desk" class="desk" data-api={u('/api/q/')} data-page={u('/p/')} data-week={week}>
       <ol class="steps" aria-label="쓰는 순서">
         <li class="steps-h">쓰는 순서</li>
-        <li><b>질문 고르기</b>AI에게 물었을 법한 질문을 누릅니다</li>
-        <li><b>식판에 담기</b>AI가 추천한 간식을 골라 올립니다</li>
-        <li><b>장보기 목록 받기</b>통과한 것만 남겨 마트에서 지워 갑니다</li>
+        <li><b>질문 고르기</b></li>
+        <li><b>식판에 담기</b></li>
+        <li><b>장보기 목록 받기</b></li>
       </ol>
       <div class="ask">
         <h2>무엇을 물어봤나요</h2>
@@ -130,7 +130,7 @@ const ld = JSON.stringify({ '@context': 'https://schema.org', '@type': 'WebAppli
           <button class="btn" id="copy" disabled>확인서 복사</button>
           <button class="btn ghost" id="clear" disabled>비우기</button>
         </div>
-        <details class="r-more-actions" id="more">
+        <details class="r-more-actions" id="more" open>
           <summary>저장·보내기</summary>
           <div class="r-actions">
             <button class="btn ghost" id="save" disabled>식판 저장</button>
