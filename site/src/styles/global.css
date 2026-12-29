@@ -348,3 +348,16 @@ footer { margin-top: 64px; padding: 0; background: var(--green-2); color: #bfe0d
 .foot-brand { color: #fff; font-size: 1.05rem; }
 footer a { color: #fff; }
 @media (max-width: 979px) { .pick .pack { width: 66px; } .picks { grid-template-columns: repeat(auto-fill, minmax(94px, 1fr)); } }
+
+.tags { display: flex; gap: 6px; flex: none; }
+.tag { font-size: 0.8rem; font-weight: 700; padding: 5px 11px; border-radius: 999px; background: #efe9da; color: var(--ink-2); white-space: nowrap; }
+.tag.fail { background: #fde3e0; color: var(--reject); } .tag.fail[data-zero] { background: #efe9da; color: var(--ink-2); }
+.tag.pass { background: #e1ebfb; color: var(--pass); }
+.list li { flex-wrap: wrap; }
+@media (max-width: 700px) {
+  .top { gap: 6px; } .brand { font-size: 0.92rem; gap: 7px; } .brand i { width: 24px; height: 24px; font-size: 12px; }
+  .top nav { gap: 2px; } .top nav a { padding: 6px 8px; font-size: 0.78rem; }
+  .hero-stat { right: 2px; top: 12px; width: 104px; box-shadow: 0 0 0 4px var(--green), 0 0 0 6px var(--reject); }
+  .hero .kicker { max-width: calc(100% - 116px); min-height: 3.2em; }
+  .hero h1 { font-size: clamp(2.1rem, 10.5vw, 3rem); }
+}

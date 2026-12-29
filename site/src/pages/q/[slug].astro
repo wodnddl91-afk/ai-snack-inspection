@@ -15,8 +15,10 @@ const title = `"${q.text}" AI 추천 간식 검수 결과 | AI 간식 검수일�
 const description = t.judged
   ? `AI ${q.answers.length}곳이 이 질문에 추천한 ${cat.name} ${t.all}개 중 영양성분을 확인한 ${t.judged}개를 검수했습니다. 반려 ${t.fail}개, 통과 ${t.pass}개. ${weekLabel(q.week)} 측정.`
   : `AI ${q.answers.length}곳이 이 질문에 추천한 ${cat.name} ${t.all}개 목록입니다. ${weekLabel(q.week)} 측정.`;
+const ld = JSON.stringify({ '@context': 'https://schema.org', '@type': 'ItemList', name: title, description, url: new URL(u(`/q/${q.slug}/`), Astro.site).href, dateModified: q.week, isBasedOn: gr.q(q.slug), numberOfItems: fail.length + pass.length, itemListElement: [...fail, ...pass].map((x, i) => ({ '@type': 'ListItem', position: i + 1, name: `${x.p.name} (${x.p.verdict?.status === 'fail' ? '반려' : '통과'})`, url: new URL(u(`/p/${pid(x.p.slug)}/`), Astro.site).href })) });
 ---
 <Base title={title} description={description} path={`/q/${q.slug}/`} og={`/og/q/${q.slug}.png`}>
+  <script slot="head" type="application/ld+json" set:html={ld} />
   <section class="stack" style="padding: 18px 0 8px">
     <p class="small"><a href={u('/q/')}>질문별</a> / <a href={u(`/c/${cat.key}/`)}>{cat.name}</a></p>
     <h1>“{q.text}”</h1>

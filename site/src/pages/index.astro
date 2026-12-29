@@ -10,8 +10,10 @@ const initial = first ? questionJson(first.q) : null;
 const fail = judged.filter((p) => p.verdict!.status === 'fail').length;
 const title = 'AI 간식 검수일지 | AI가 추천한 간식을 식약처 기준으로 검수';
 const description = `AI에게 물어 추천받은 과자·음료 ${judged.length}종을 식약처 「고열량·저영양 식품」 기준으로 계산했습니다. 식판에 담아 통과·반려 도장을 확인하고 장보기 메모로 가져가세요.`;
+const ld = JSON.stringify({ '@context': 'https://schema.org', '@type': 'WebApplication', name: 'AI 간식 검수일지', applicationCategory: 'HealthApplication', operatingSystem: 'Web', inLanguage: 'ko', description, url: new URL(u('/'), Astro.site).href, offers: { '@type': 'Offer', price: 0, priceCurrency: 'KRW' }, isBasedOn: ['https://www.genrank.com/ko-kr', 'https://www.foodsafetykorea.go.kr/'] });
 ---
 <Base title={title} description={description} path="/">
+  <script slot="head" type="application/ld+json" set:html={ld} />
   <section class="hero">
     <div class="hero-copy">
       <p class="kicker">아이 간식, AI한테 물어보고 사시죠?</p>
@@ -22,7 +24,7 @@ const description = `AI에게 물어 추천받은 과자·음료 ${judged.length
     {judged.length > 0 && (
       <div class="hero-stat" aria-label={`${judged.length}종 중 ${fail}종 반려`}>
         <span class="hs-num">{fail}<small>/{judged.length}</small></span>
-        <span class="hs-txt">{weekLabel(week)}<br />AI 추천 간식 중<br /><b>반려 도장</b></span>
+        <span class="hs-txt">성분을 확인한<br />AI 추천 간식 중<br /><b>반려 도장</b></span>
       </div>
     )}
   </section>
@@ -224,7 +226,7 @@ const description = `AI에게 물어 추천받은 과자·음료 ${judged.length
           lines.append(li);
         }
         const sum = (k: string) => known.reduce((a, t) => a + (t.per![k] ?? 0), 0);
-        $('sum-text').textContent = known.length ? `${known.length}가지를 한 번 먹는 양씩 다 먹으면 (하루 기준치 대비)` : '';
+        $('sum-text').textContent = known.length ? `${known.length}가지를 한 번 먹는 양씩 다 먹으면 (하루 기준치 대비)${known.length < tray.length ? ` · 미확인 ${tray.length - known.length}칸은 합계에서 뺐습니다` : ''}` : '';
         $('sum-bars').innerHTML = known.length ? bar('열량', sum('kcal'), DAILY.kcal, 'kcal') + bar('당류', sum('sugar'), DAILY.sugar, 'g') + bar('포화지방', sum('satfat'), DAILY.satfat, 'g') + bar('나트륨', sum('sodium'), DAILY.sodium, 'mg') : '';
         const sw = $('swap'); sw.innerHTML = '';
         const used = new Set<string>();
@@ -271,6 +273,8 @@ const description = `AI에게 물어 추천받은 과자·음료 ${judged.length
         const cat = chips.find((c) => c.dataset.slug === slug)?.dataset.cat;
         chips.forEach((c) => { c.setAttribute('aria-pressed', String(c.dataset.slug === slug)); c.hidden = c.dataset.cat !== cat; });
         tabs.forEach((t) => t.setAttribute('aria-selected', String(t.dataset.cat === cat)));
+        const on = chips.find((c) => c.dataset.slug === slug), box = on?.parentElement;
+        if (on && box && box.scrollWidth > box.clientWidth) box.scrollLeft += on.getBoundingClientRect().left - box.getBoundingClientRect().left - 18;
       }
       chips.forEach((c) => c.addEventListener('click', () => { sel.value = c.dataset.slug!; syncAsk(sel.value); load(sel.value); }));
       tabs.forEach((t) => t.addEventListener('click', () => { const f = chips.find((c) => c.dataset.cat === t.dataset.cat); if (f) f.click(); }));
@@ -283,7 +287,7 @@ const description = `AI에게 물어 추천받은 과자·음료 ${judged.length
       });
       const qs = new URLSearchParams(location.search);
       const q0 = qs.get('q'), t0 = (qs.get('t') || '').split('|').filter(Boolean);
-      if (q0 && [...sel.options].some((o) => o.value === q0)) { sel.value = q0; syncAsk(q0); load(q0, t0); } else { renderPicks(); renderTray(); }
+      if (q0 && [...sel.options].some((o) => o.value === q0)) { sel.value = q0; syncAsk(q0); load(q0, t0); } else { syncAsk(cur.slug); renderPicks(); renderTray(); }
     }
   </script>
 </Base>
