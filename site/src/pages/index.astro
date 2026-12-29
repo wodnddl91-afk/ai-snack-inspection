@@ -86,6 +86,7 @@ const ld = JSON.stringify({ '@context': 'https://schema.org', '@type': 'WebAppli
         </div>
         <noscript><style is:inline>.steps,.tabs,.chips,.chips-cue,#q-src,.ask h2,.stage > :not(noscript),.receipt,.peek,.btn.big,#hero-tray{display:none!important}.desk{margin-top:20px!important}.hero{grid-template-columns:1fr!important}.hero .hero-art{padding:0!important;min-height:0!important;margin:0!important}.hero .hero-art .hero-stat{position:static!important;width:auto!important;max-width:640px!important;transform:none!important;margin:0!important}.hero .hero-art .hs-txt{text-align:left!important;display:block!important}.desk .note{margin-top:0!important}.desk{gap:0!important;display:block!important}.desk .ask,.desk .shelf{display:none!important}.hero{padding-bottom:0!important}</style><p class="note">이 화면은 스크립트가 켜져 있어야 식판에 담을 수 있습니다. 꺼져 있다면 <a href={u('/q/')}>질문별 검수 결과</a>에서 같은 판정을 글로 볼 수 있습니다.</p></noscript>
         <p class="hint" id="hint">아래 매대에서 골라 식판에 올리세요. 다섯 칸까지.</p>
+        <p class="tray-src" id="tray-src" hidden></p>
         <p class="basis">한 번 먹는 양에 열량 250kcal·포화지방 4g·당류 17g 중 하나를 넘고 단백질이 2g 미만이면 <b>반려</b>입니다. 단백질과 상관없이 열량 500kcal·포화지방 8g·당류 34g을 넘어도 반려이고, 나머지는 <b>통과</b>입니다. <a href={u('/about/')}>식약처 기준 자세히</a></p>
         <div class="shelf">
           <div class="shelf-head"><h2>AI가 추천한 간식</h2><span id="q-count"></span></div>
@@ -276,6 +277,9 @@ const ld = JSON.stringify({ '@context': 'https://schema.org', '@type': 'WebAppli
           if (it.s === justAdded && !calm) { el.classList.remove('thud'); void el.offsetWidth; el.classList.add('thud'); }
         }
         $('hint').textContent = tray.length >= 5 ? '식판 다섯 칸이 다 찼습니다. 칸을 눌러 빼면 다른 간식을 올릴 수 있습니다.' : tray.length ? '식판의 칸을 누르면 뺄 수 있습니다.' : '아래 매대에서 골라 식판에 올리세요. 다섯 칸까지.';
+        // 식판에 올린 것마다 측정 주와 GenRank 원문(칸 자체는 빼기 버튼이라 링크를 칸 밖에 둔다)
+        const ts = $('tray-src'); ts.hidden = !tray.length;
+        if (tray.length) ts.innerHTML = `식판에 올린 간식 · ${weekShort(cur.week)} 측정 · GenRank 원문: ` + tray.map((t) => `<a href="https://www.genrank.com/ko-kr/e/${encodeURIComponent(t.s)}" target="_blank" rel="noopener">${esc(t.n)}</a>`).join(', ');
         syncDisabled(); renderSum(); saveUrl();
       }
       // 식품 등의 표시기준의 1일 영양성분 기준치 (영양성분표의 % 계산에 쓰는 값)

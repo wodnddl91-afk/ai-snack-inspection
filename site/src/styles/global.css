@@ -904,3 +904,7 @@ h1, .hero h1, main > section > h1, .p-hero h1, .weekly h1, .hero-art .hs-num { f
 .hero-btns .btn.big { margin: 0; }
 .hero-pick { background: #fff; color: var(--ink, #14181a); border: 1.5px solid currentColor; box-shadow: none; padding: 12px 18px; font-weight: 700; border-radius: 12px; text-decoration: none; }
 .hero-btns { margin-top: 22px; }
+
+.tray-src { margin: 6px 0 0; font-size: 0.75rem; line-height: 1.6; color: #55615f; text-align: center; }
+.tray-src a { color: inherit; text-decoration: underline; text-underline-offset: 2px; }
+.seal:not(.unknown) { font-size: max(12px, calc(var(--size, 76px) * 0.34)); }
