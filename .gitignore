@@ -1,0 +1,13 @@
+.env*
+cache/
+data_raw/
+data/matches.tmp.json
+node_modules/
+dist/
+.astro/
+__pycache__/
+*.tmp
+tools/_fetch_local.sh
+tools/_sync_cache.sh
+tools/tmp_matches.py
+tools/match_review.py

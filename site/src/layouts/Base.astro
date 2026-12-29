@@ -1,0 +1,54 @@
+---
+import '../styles/global.css';
+import { u, week, weekLabel } from '../lib/data';
+interface Props { title: string; description: string; og?: string; path: string }
+const { title, description, og = '/og/default.png', path } = Astro.props;
+const canonical = new URL(u(path), Astro.site).href;
+const ogUrl = new URL(u(og), Astro.site).href;
+const nav = [
+  { href: '/', label: '식판 검수' },
+  { href: '/q/', label: '질문별' },
+  { href: '/about/', label: '기준과 출처' },
+];
+---
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={canonical} />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="AI 간식 검수일지" />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:image" content={ogUrl} />
+    <meta property="og:locale" content="ko_KR" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="theme-color" content="#e8ede9" />
+    <link rel="icon" href={u('/favicon.svg')} type="image/svg+xml" />
+    <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin />
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@900&display=swap&text=통과반려미확인검수" />
+    <slot name="head" />
+  </head>
+  <body>
+    <header class="wrap top">
+      <a class="brand" href={u('/')}><i aria-hidden="true"></i>AI 간식 검수일지</a>
+      <nav aria-label="주 메뉴">
+        {nav.map((n) => <a href={u(n.href)} aria-current={path === n.href ? 'page' : undefined}>{n.label}</a>)}
+      </nav>
+    </header>
+    <main class="wrap"><slot /></main>
+    <footer class="wrap">
+      <p>
+        AI 추천 데이터 출처: <a href="https://www.genrank.com/ko-kr" rel="noopener">GenRank.com</a> ({weekLabel(week)} 측정) ·
+        영양성분 출처: 식품의약품안전처 식품영양성분 데이터베이스(공공데이터포털)
+      </p>
+      <p>판정은 식약처 고시 「고열량·저영양 식품 영양성분 기준」 간식용 기준을 그대로 계산한 것이며, 식약처의 공식 판정 결과가 아닙니다. 제품 포장의 영양성분표를 함께 확인하세요.</p>
+    </footer>
+  </body>
+</html>

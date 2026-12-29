@@ -1,0 +1,38 @@
+---
+import Base from '../../layouts/Base.astro';
+import Seal from '../../components/Seal.astro';
+import Source from '../../components/Source.astro';
+import { cats, questionsOf, products, tally, gr, u, pid, weekLabel, type Cat } from '../../lib/data';
+export const getStaticPaths = () => cats.map((c) => ({ params: { key: c.key }, props: { c } }));
+const { c } = Astro.props as { c: Cat };
+const qs = questionsOf(c.key);
+const ps = Object.values(products).filter((p) => p.cats.includes(c.key) && p.verdict && p.verdict.status !== 'unknown').sort((a, b) => b.mentions - a.mentions);
+const fail = ps.filter((p) => p.verdict!.status === 'fail');
+const title = `AI가 추천한 ${c.name} ${ps.length}종 검수 결과 | AI 간식 검수일지`;
+const description = `AI에게 ${c.name} 추천을 물은 질문 ${qs.length}개에서 나온 제품 가운데 영양성분을 확인한 ${ps.length}종을 식약처 기준으로 검수했습니다. 반려 ${fail.length}종. ${weekLabel(c.week)} 측정.`;
+---
+<Base title={title} description={description} path={`/c/${c.key}/`}>
+  <section class="stack" style="padding: 18px 0 8px">
+    <p class="small"><a href={u('/q/')}>질문별</a></p>
+    <h1>AI가 추천한 {c.name}</h1>
+    <p>질문 {qs.length}개에서 AI가 꺼낸 제품 중 영양성분을 확인한 {ps.length}종입니다. 그중 <b>{fail.length}종이 반려</b>입니다. 많이 추천된 순서로 적었습니다.</p>
+    <Source href={gr.c(c.key)} week={c.week} label={`GenRank.com ${c.name} 지수 보기`} />
+  </section>
+  <section class="sheet" style="margin-top:18px">
+    <ul class="list">
+      {ps.map((p) => (
+        <li>
+          <Seal status={p.verdict!.status} size="sm" />
+          <span class="grow"><a href={u(`/p/${pid(p.slug)}/`)}><b>{p.name}</b></a><br /><span class="who">{p.models.join(' · ')} · {p.verdict!.serving}{p.verdict!.unit}에 {p.verdict!.per!.kcal}kcal, 당류 {p.verdict!.per!.sugar}g</span></span>
+        </li>
+      ))}
+    </ul>
+    {ps.length === 0 && <p>이 분류는 아직 식약처 자료와 맞춰 본 제품이 없습니다.</p>}
+  </section>
+  <section class="sheet stack" style="margin-top:18px">
+    <h2>이 분류의 질문</h2>
+    <ul class="list">
+      {qs.map((q) => { const t = tally(q); return <li><span class="grow"><a href={u(`/q/${q.slug}/`)}>{q.text}</a></span><span class="small">{t.judged ? `반려 ${t.fail} / 통과 ${t.pass}` : '확인 중'}</span></li>; })}
+    </ul>
+  </section>
+</Base>

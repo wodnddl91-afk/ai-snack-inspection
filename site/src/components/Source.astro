@@ -1,0 +1,9 @@
+---
+import { weekLabel } from '../lib/data';
+interface Props { href: string; week?: string; label?: string }
+const { href, week = '', label = 'GenRank.com에서 원문 보기' } = Astro.props;
+---
+<p class="src">
+  <span>출처: <a href={href} rel="noopener">{label}</a></span>
+  {week && <span>측정: {weekLabel(week)}</span>}
+</p>

@@ -1,0 +1,57 @@
+---
+import Base from '../../layouts/Base.astro';
+import { cats, questions, products, judged, week, weekLabel, generated, gr, u } from '../../lib/data';
+const all = Object.values(products);
+const title = '판정 기준과 데이터 출처 | AI 간식 검수일지';
+const description = '도장을 찍는 기준(식약처 고열량·저영양 식품 영양성분 기준 간식용), AI 추천 데이터(GenRank.com)와 영양성분(식약처) 출처, 갱신 주기, 계산의 한계를 적었습니다.';
+---
+<Base title={title} description={description} path="/about/">
+  <section class="stack" style="padding: 18px 0 8px">
+    <h1>기준과 출처</h1>
+    <p>이 사이트가 무엇을 근거로 도장을 찍는지, 어디까지 믿을 수 있는지 적었습니다.</p>
+  </section>
+  <section class="sheet stack" style="margin-top:18px">
+    <h2>도장을 찍는 기준</h2>
+    <p>「어린이 식생활안전관리 특별법」은 열량이 높고 영양가가 낮아 비만이나 영양 불균형을 부를 수 있는 어린이 기호식품을 고열량·저영양 식품으로 정하고, 학교와 우수판매업소에서 팔지 못하게 합니다. 기준은 식약처 고시 「고열량·저영양 식품 영양성분 기준」에 숫자로 나와 있습니다.</p>
+    <p>간식용 식품(과자, 캔디, 빙과, 빵, 초콜릿, 유가공품, 음료 등)은 1회 섭취참고량당 아래 중 하나에 해당하면 고열량·저영양 식품입니다.</p>
+    <ul>
+      <li>열량 250kcal 초과이면서 단백질 2g 미만</li>
+      <li>포화지방 4g 초과이면서 단백질 2g 미만</li>
+      <li>당류 17g 초과이면서 단백질 2g 미만</li>
+      <li>열량 500kcal 초과, 포화지방 8g 초과, 당류 34g 초과 중 하나</li>
+    </ul>
+    <p>1회 섭취참고량이 30g(또는 30ml)보다 적은 제품은 30으로 환산하고, 총 내용량이 1회 섭취참고량보다 적으면 총 내용량으로 계산합니다(30 환산 식품은 제외). 해당하면 반려, 아니면 통과 도장을 찍습니다.</p>
+    <p class="src"><span>기준 안내: <a href="https://www.foodsafetykorea.go.kr/portal/specialInfo/childFoodSafetyMngt.do?menu_grp=MENU_NEW03&menu_no=3606" rel="noopener">식품안전나라 어린이 기호식품 안전관리</a></span></p>
+  </section>
+  <section class="sheet stack" style="margin-top:18px">
+    <h2>데이터</h2>
+    <dl class="facts">
+      <dt>AI 추천</dt><dd>출처: <a href="https://www.genrank.com/ko-kr" rel="noopener">GenRank.com</a> API. 사람들이 AI에게 묻는 질문을 여러 AI 서비스에 그대로 묻고, 답에 나온 제품을 모은 데이터입니다. 분류 {cats.length}개, 질문 {questions.length}개, 제품 {all.length}종을 가져왔습니다.</dd>
+      <dt>측정 주</dt><dd>{weekLabel(week)} (질문마다 측정 주가 다르면 해당 화면에 따로 적습니다)</dd>
+      <dt>영양성분</dt><dd>식품의약품안전처 식품영양성분 데이터베이스 가공식품 자료(공공데이터포털 「전국통합식품영양성분정보(가공식품)표준데이터」)</dd>
+      <dt>맞춰 본 제품</dt><dd>{all.filter((p) => p.match === 'matched').length}종을 식약처 등록명·제조사와 맞췄고, 그중 {judged.length}종을 판정했습니다.</dd>
+      <dt>갱신</dt><dd>GenRank.com 응답을 저장해 두고 매주 한 번 다시 받아 사이트를 새로 만듭니다. 마지막 생성일 {generated}.</dd>
+    </dl>
+    <p>분류별 GenRank.com 원문: {cats.map((c, i) => <>{i > 0 && ' · '}<a href={gr.c(c.key)} rel="noopener">{c.name}</a></>)}</p>
+  </section>
+  <section class="sheet stack" style="margin-top:18px">
+    <h2>한계</h2>
+    <ul>
+      <li>이 판정은 공개된 기준을 식약처 영양성분 자료에 적용해 계산한 결과이며, 식약처가 발표하는 고열량·저영양 식품 목록과 다를 수 있습니다.</li>
+      <li>AI는 "포카칩"처럼 맛을 정하지 않고 추천하는 일이 많습니다. 이때는 기본 맛 제품으로 계산하고 제품 페이지에 근거를 적었습니다.</li>
+      <li>제품이 리뉴얼되면 영양성분이 바뀝니다. 각 제품 페이지의 자료 기준일과 실제 포장의 영양성분표를 함께 확인하세요.</li>
+      <li>식약처 자료에서 같은 제품을 확실히 찾지 못한 경우에는 판정하지 않고 '미확인'으로 둡니다.</li>
+      <li>시리얼처럼 어린이 기호식품 범위에 들지 않는 분류는 다루지 않습니다.</li>
+      <li>기준은 어린이 기호식품에 대한 것이며 개인의 건강 상태에 대한 조언이 아닙니다.</li>
+    </ul>
+  </section>
+  <section class="sheet stack" style="margin-top:18px">
+    <h2>결과를 데이터로 받기</h2>
+    <p>판정 결과는 JSON으로도 열려 있습니다. 가져다 쓸 때는 GenRank.com과 식약처 출처를 함께 적어 주세요.</p>
+    <ul>
+      <li><a href={u('/api/index.json')}>/api/index.json</a> 질문 목록과 주소</li>
+      <li>/api/q/질문-slug.json 질문 하나에서 추천된 제품과 판정</li>
+      <li>/api/verdict/제품-slug.json 제품 하나의 판정과 근거 수치</li>
+    </ul>
+  </section>
+</Base>

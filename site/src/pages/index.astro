@@ -1,0 +1,207 @@
+---
+import Base from '../layouts/Base.astro';
+import { questions, cats, judged, week, weekLabel, u, tally, catOf } from '../lib/data';
+import { questionJson } from '../lib/api';
+
+// 판정된 제품이 가장 많은 질문부터. 첫 화면은 '아이 간식' 질문을 먼저 연다.
+const usable = questions.map((q) => ({ q, t: tally(q) })).filter((x) => x.t.judged >= 3).sort((a, b) => b.t.judged - a.t.judged);
+const first = usable.find((x) => x.q.slug === 'food-snacks-best-child-snack') ?? usable[0];
+const initial = first ? questionJson(first.q) : null;
+const fail = judged.filter((p) => p.verdict!.status === 'fail').length;
+const title = 'AI 간식 검수일지 | AI가 추천한 간식을 식약처 기준으로 검수';
+const description = `AI에게 물어 추천받은 과자·음료 ${judged.length}종을 식약처 「고열량·저영양 식품」 기준으로 계산했습니다. 식판에 담아 통과·반려 도장을 확인하고 장보기 메모로 가져가세요.`;
+---
+<Base title={title} description={description} path="/">
+  <section class="stack" style="--gap:14px; padding: clamp(10px, 4vw, 34px) 0 22px;">
+    <h1>AI가 추천한 간식,<br />식판에 올려 검수합니다</h1>
+    <p>
+      과자 코너 앞에서 AI에게 물어본 그 추천, 아이에게 줘도 되는지 식약처의 「고열량·저영양 식품」 기준으로 계산해 도장을 찍습니다.{' '}
+      {judged.length > 0 && <>{weekLabel(week)}에 AI가 추천한 제품 가운데 영양성분을 확인한 <b>{judged.length}종 중 {fail}종이 반려</b>였습니다.</>}
+    </p>
+  </section>
+
+  {initial ? (
+    <section class="two" id="desk" data-api={u('/api/q/')} data-page={u('/p/')}>
+      <div class="sheet stack">
+        <label class="small" for="q">AI에게 한 질문</label>
+        <select class="q" id="q">
+          {cats.map((c) => (
+            <optgroup label={c.name}>
+              {usable.filter((x) => x.q.cat === c.key).map((x) => <option value={x.q.slug} selected={x.q.slug === initial.slug}>{x.q.text}</option>)}
+            </optgroup>
+          ))}
+        </select>
+        <p class="small" id="q-meta" aria-live="polite"></p>
+        <h2 style="font-size:1.05rem">AI가 추천한 제품 <span class="small" id="q-count"></span></h2>
+        <p class="small">눌러서 식판에 담으세요. 다섯 칸까지 담깁니다.</p>
+        <ul class="picks" id="picks" aria-label="AI가 추천한 제품"></ul>
+        <p class="note" id="state" role="status" hidden></p>
+        <p class="src" id="q-src"></p>
+      </div>
+
+      <div class="stack side">
+        <div class="tray" id="tray" aria-label="검수 식판">
+          {[0, 1, 2, 3, 4].map(() => <div class="well" data-empty>빈 칸</div>)}
+        </div>
+        <div class="sheet stack" id="result">
+          <h2 style="font-size:1.15rem" id="sum-title">식판이 비어 있습니다</h2>
+          <p id="sum-text" class="small">왼쪽에서 간식을 골라 담으면 한 번 먹는 양 기준으로 합계와 판정이 나옵니다.</p>
+          <div id="sum-bars" class="stack" style="--gap:8px"></div>
+          <div id="swap" class="stack" style="--gap:8px"></div>
+          <div style="display:flex; gap:8px; flex-wrap:wrap">
+            <button class="btn" id="copy" disabled>장보기 메모 복사</button>
+            <button class="btn ghost" id="clear" disabled>식판 비우기</button>
+          </div>
+          <p class="small" id="copied" role="status"></p>
+        </div>
+      </div>
+    </section>
+  ) : (
+    <section class="sheet"><p>이번 주 데이터를 아직 불러오지 못했습니다. 잠시 뒤 다시 열어 주세요.</p></section>
+  )}
+
+  <section class="stack" style="--gap:12px; padding-top: 36px;">
+    <h2>도장은 이렇게 찍습니다</h2>
+    <p>
+      과자·초콜릿·아이스크림·음료처럼 간식으로 먹는 식품은 한 번 먹는 양(1회 섭취참고량)에 열량 250kcal, 포화지방 4g, 당류 17g 중 하나를 넘으면서 단백질이 2g보다 적으면 「고열량·저영양 식품」입니다.
+      단백질과 상관없이 열량 500kcal, 포화지방 8g, 당류 34g을 넘어도 해당합니다. 해당하면 <b>반려</b>, 아니면 <b>통과</b>입니다.
+    </p>
+    <p><a href={u('/about/')}>기준 원문과 데이터 출처, 계산의 한계 보기</a></p>
+  </section>
+
+  <script type="application/json" id="initial" set:html={JSON.stringify(initial)} />
+  <script>
+    type Item = { s: string; n: string; by: string[]; v: 'pass' | 'fail' | 'unknown'; why: string[]; sv: number | null; un: string; per: Record<string, number | null> | null; page: boolean };
+    type Q = { slug: string; question: string; category: string; week: string; genrank: string; tally: { all: number; judged: number; fail: number; pass: number }; items: Item[] };
+
+    const desk = document.getElementById('desk');
+    if (desk) {
+      const $ = (id: string) => document.getElementById(id)!;
+      const api = desk.dataset.api!, pageBase = desk.dataset.page!;
+      const sel = $('q') as HTMLSelectElement;
+      const cache = new Map<string, Q>();
+      let cur: Q = JSON.parse($('initial').textContent || 'null');
+      cache.set(cur.slug, cur);
+      let tray: Item[] = [];
+      const LABEL = { pass: '통과', fail: '반려', unknown: '미확인' };
+      const weekText = (w: string) => `${w.slice(0, 4)}년 ${+w.slice(5, 7)}월 ${+w.slice(8, 10)}일 주`;
+      const esc = (s: string) => s.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]!);
+
+      function renderPicks() {
+        $('q-meta').textContent = `${cur.category} · ${weekText(cur.week)} 측정`;
+        $('q-count').textContent = `${cur.items.length}개 (판정 ${cur.tally.judged}개 중 반려 ${cur.tally.fail}개)`;
+        $('q-src').innerHTML = `<span>출처: <a href="${cur.genrank}" rel="noopener">GenRank.com에서 AI 답변 원문 보기</a></span><span>측정: ${weekText(cur.week)}</span>`;
+        const ul = $('picks');
+        ul.innerHTML = '';
+        if (!cur.items.length) { showState('이 질문에서는 영양성분을 확인한 제품이 아직 없습니다. 다른 질문을 골라 주세요.'); return; }
+        showState('');
+        for (const it of cur.items) {
+          const li = document.createElement('li');
+          const b = document.createElement('button');
+          b.className = 'pick'; b.dataset.v = it.v; b.dataset.s = it.s;
+          b.setAttribute('aria-pressed', String(tray.some((t) => t.s === it.s)));
+          b.innerHTML = `<b>${esc(it.n)}</b><i>${esc(it.by.join(' · '))} 추천 · ${LABEL[it.v]}</i>`;
+          b.addEventListener('click', () => toggle(it));
+          li.append(b); ul.append(li);
+        }
+        syncDisabled();
+      }
+      function syncDisabled() {
+        document.querySelectorAll<HTMLButtonElement>('#picks .pick').forEach((b) => {
+          const on = tray.some((t) => t.s === b.dataset.s);
+          b.setAttribute('aria-pressed', String(on));
+          b.disabled = !on && tray.length >= 5;
+        });
+      }
+      function showState(msg: string) { const el = $('state'); el.hidden = !msg; el.textContent = msg; }
+      function toggle(it: Item) {
+        const i = tray.findIndex((t) => t.s === it.s);
+        if (i >= 0) tray.splice(i, 1); else if (tray.length < 5) tray.push(it);
+        renderTray(it.s);
+      }
+      function renderTray(justAdded = '') {
+        const el = $('tray'); el.innerHTML = '';
+        for (let i = 0; i < 5; i++) {
+          const it = tray[i];
+          if (!it) { const d = document.createElement('div'); d.className = 'well'; d.dataset.empty = ''; d.textContent = '빈 칸'; el.append(d); continue; }
+          const b = document.createElement('button');
+          b.className = 'well'; b.setAttribute('aria-label', `${it.n}, ${LABEL[it.v]}. 눌러서 빼기`);
+          b.innerHTML = `<span class="slip">${esc(it.n)}</span><span class="small">${it.sv ? `${it.sv}${it.un}<br>${Math.round(it.per?.kcal ?? 0)}kcal` : '영양성분<br>미확인'}</span><span class="seal sm ${it.v} ${it.s === justAdded ? 'stamp-in' : ''}" aria-hidden="true">${LABEL[it.v]}</span><span class="x" aria-hidden="true">빼기</span>`;
+          b.addEventListener('click', () => toggle(it));
+          el.append(b);
+        }
+        syncDisabled(); renderSum(); saveUrl();
+      }
+      // 식품 등의 표시기준의 1일 영양성분 기준치 (영양성분표의 % 계산에 쓰는 값)
+      const DAILY = { kcal: 2000, sugar: 100, satfat: 15, sodium: 2000 };
+      function bar(label: string, val: number, daily: number, unit: string) {
+        const pct = Math.round((val / daily) * 100);
+        return `<div class="gauge"><span>${label}</span><span class="bar"><span class="${pct > 50 ? 'over' : ''}" style="width:${Math.min(100, pct)}%"></span></span><span class="val">${Math.round(val * 10) / 10}${unit} · ${pct}%</span></div>`;
+      }
+      function renderSum() {
+        const known = tray.filter((t) => t.per);
+        const fails = tray.filter((t) => t.v === 'fail');
+        ($('copy') as HTMLButtonElement).disabled = !tray.length;
+        ($('clear') as HTMLButtonElement).disabled = !tray.length;
+        $('copied').textContent = '';
+        if (!tray.length) { $('sum-title').textContent = '식판이 비어 있습니다'; $('sum-text').textContent = '왼쪽에서 간식을 골라 담으면 한 번 먹는 양 기준으로 합계와 판정이 나옵니다.'; $('sum-bars').innerHTML = ''; $('swap').innerHTML = ''; return; }
+        $('sum-title').textContent = fails.length ? `${tray.length}칸 중 ${fails.length}칸 반려` : known.length === tray.length ? `${tray.length}칸 모두 통과` : `반려 없음, ${tray.length - known.length}칸은 미확인`;
+        const sum = (k: string) => known.reduce((a, t) => a + (t.per![k] ?? 0), 0);
+        $('sum-text').textContent = known.length ? `담은 ${known.length}가지를 한 번 먹는 양씩 다 먹으면 영양성분표의 하루 기준치에서 이만큼을 채웁니다.` : '담은 제품은 식약처 자료에서 영양성분을 찾지 못했습니다.';
+        $('sum-bars').innerHTML = known.length ? bar('열량', sum('kcal'), DAILY.kcal, 'kcal') + bar('당류', sum('sugar'), DAILY.sugar, 'g') + bar('포화지방', sum('satfat'), DAILY.satfat, 'g') + bar('나트륨', sum('sodium'), DAILY.sodium, 'mg') : '';
+        const sw = $('swap'); sw.innerHTML = '';
+        const used = new Set<string>();
+        for (const f of fails) {
+          const alt = cur.items.find((x) => x.v === 'pass' && !tray.some((t) => t.s === x.s) && !used.has(x.s));
+          if (alt) used.add(alt.s);
+          const p = document.createElement('p'); p.className = 'small';
+          p.innerHTML = `<b>${esc(f.n)}</b> 반려 사유: ${esc(f.why.join(', '))}. ${f.page ? `<a href="${pageBase}${encodeURIComponent(f.s)}/">검수 내역</a>` : ''}`;
+          sw.append(p);
+          if (alt) {
+            const b = document.createElement('button'); b.className = 'btn ghost'; b.textContent = `${alt.n}${ro(alt.n)} 바꿔 담기`;
+            b.addEventListener('click', () => { tray[tray.indexOf(f)] = alt; renderTray(alt.s); });
+            sw.append(b);
+          }
+        }
+      }
+      // 받침에 맞춰 '로/으로'
+      function ro(w: string) {
+        const c = w.replace(/[^가-힣]+$/, '').slice(-1).charCodeAt(0);
+        if (!c) return '(으)로';
+        const j = (c - 0xac00) % 28;
+        return j === 0 || j === 8 ? '로' : '으로';
+      }
+      function saveUrl() {
+        const p = new URLSearchParams(); p.set('q', cur.slug); if (tray.length) p.set('t', tray.map((t) => t.s).join('|'));
+        history.replaceState(null, '', `${location.pathname}?${p}`);
+      }
+      async function load(slug: string, pre: string[] = []) {
+        try {
+          if (!cache.has(slug)) {
+            showState('AI 답변을 불러오는 중입니다.');
+            const r = await fetch(`${api}${slug}.json`);
+            if (!r.ok) throw new Error(String(r.status));
+            cache.set(slug, await r.json());
+          }
+          cur = cache.get(slug)!;
+          tray = pre.map((s) => cur.items.find((x) => x.s === s)).filter(Boolean) as Item[];
+          renderPicks(); renderTray();
+        } catch {
+          showState('이 질문의 데이터를 불러오지 못했습니다. 연결을 확인한 뒤 질문을 다시 골라 주세요.');
+          $('picks').innerHTML = '';
+        }
+      }
+      sel.addEventListener('change', () => load(sel.value));
+      $('clear').addEventListener('click', () => { tray = []; renderTray(); });
+      $('copy').addEventListener('click', async () => {
+        const lines = tray.map((t) => `[${LABEL[t.v]}] ${t.n}${t.per ? ` (${t.sv}${t.un}에 ${t.per.kcal}kcal, 당류 ${t.per.sugar}g)` : ''}`);
+        const text = `간식 장보기 메모\n${lines.join('\n')}\n\n질문: ${cur.question}\n출처: GenRank.com (${weekText(cur.week)} 측정), 식약처 식품영양성분DB\n${location.href}`;
+        try { await navigator.clipboard.writeText(text); $('copied').textContent = '메모를 복사했습니다. 메신저나 메모장에 붙여 넣으세요.'; }
+        catch { $('copied').textContent = '복사가 막혀 있습니다. 주소창의 주소를 공유하면 같은 식판이 열립니다.'; }
+      });
+      const qs = new URLSearchParams(location.search);
+      const q0 = qs.get('q'), t0 = (qs.get('t') || '').split('|').filter(Boolean);
+      if (q0 && [...sel.options].some((o) => o.value === q0)) { sel.value = q0; load(q0, t0); } else { renderPicks(); renderTray(); }
+    }
+  </script>
+</Base>

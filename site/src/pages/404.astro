@@ -1,0 +1,11 @@
+---
+import Base from '../layouts/Base.astro';
+import { u } from '../lib/data';
+---
+<Base title="찾는 페이지가 없습니다 | AI 간식 검수일지" description="주소가 바뀌었거나 이번 주 데이터에서 빠진 제품입니다." path="/404/">
+  <section class="sheet stack" style="margin-top:24px">
+    <h1>이 주소에는 검수 내역이 없습니다</h1>
+    <p>주소가 바뀌었거나, 이번 주 AI 추천에서 빠진 제품일 수 있습니다.</p>
+    <p><a class="btn" href={u('/')}>식판 검수로 가기</a> <a class="btn ghost" href={u('/q/')}>질문별 결과 보기</a></p>
+  </section>
+</Base>

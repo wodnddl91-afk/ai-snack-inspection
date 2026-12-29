@@ -1,0 +1,7 @@
+---
+interface Props { status?: string; size?: 'sm' | 'lg' | ''; }
+const { status = 'unknown', size = '' } = Astro.props;
+const label = status === 'pass' ? '통과' : status === 'fail' ? '반려' : '미확인';
+const aria = status === 'pass' ? '고열량·저영양 식품 기준에 해당하지 않음' : status === 'fail' ? '고열량·저영양 식품 기준에 해당' : '영양성분 미확인';
+---
+<span class:list={['seal', status, size]} role="img" aria-label={aria}>{label}</span>

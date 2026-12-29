@@ -1,0 +1,25 @@
+---
+import Base from '../../layouts/Base.astro';
+import { cats, questionsOf, tally, u, week, weekLabel } from '../../lib/data';
+const title = 'AI에게 한 간식 질문별 검수 결과 | AI 간식 검수일지';
+const description = `과자, 초콜릿, 아이스크림, 음료를 추천해 달라는 질문마다 AI가 고른 제품이 식약처 고열량·저영양 식품 기준을 통과했는지 정리했습니다. ${weekLabel(week)} 측정.`;
+---
+<Base title={title} description={description} path="/q/">
+  <section class="stack" style="padding: 18px 0 8px">
+    <h1>질문마다 달랐습니다</h1>
+    <p>같은 과자 코너라도 무엇을 물었느냐에 따라 AI가 고른 제품과 반려 수가 달라집니다. 질문을 누르면 제품별 도장을 볼 수 있습니다.</p>
+  </section>
+  {cats.map((c) => (
+    <section class="sheet stack" style="margin-top:18px">
+      <h2><a href={u(`/c/${c.key}/`)}>{c.name}</a></h2>
+      <ul class="list">
+        {questionsOf(c.key).map((q) => { const t = tally(q); return (
+          <li>
+            <span class="grow"><a href={u(`/q/${q.slug}/`)}><b>{q.text}</b></a><br /><span class="who">추천 {t.all}개 · 영양성분 확인 {t.judged}개 · {weekLabel(q.week)} 측정</span></span>
+            <span class="small" style="white-space:nowrap">{t.judged ? `반려 ${t.fail} / 통과 ${t.pass}` : '확인 중'}</span>
+          </li>
+        ); })}
+      </ul>
+    </section>
+  ))}
+</Base>

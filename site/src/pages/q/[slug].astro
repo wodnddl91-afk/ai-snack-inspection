@@ -1,0 +1,64 @@
+---
+import Base from '../../layouts/Base.astro';
+import Seal from '../../components/Seal.astro';
+import Source from '../../components/Source.astro';
+import { questions, itemsOf, tally, catOf, gr, u, pid, weekLabel, type Question } from '../../lib/data';
+export const getStaticPaths = () => questions.map((q) => ({ params: { slug: q.slug }, props: { q } }));
+const { q } = Astro.props as { q: Question };
+const items = itemsOf(q).filter((x) => x.p.match !== 'not_product');
+const t = tally(q);
+const fail = items.filter((x) => x.p.verdict?.status === 'fail');
+const pass = items.filter((x) => x.p.verdict?.status === 'pass');
+const rest = items.filter((x) => !x.p.verdict || x.p.verdict.status === 'unknown');
+const cat = catOf(q.cat);
+const title = `"${q.text}" AI 추천 간식 검수 결과 | AI 간식 검수일지`;
+const description = t.judged
+  ? `AI ${q.answers.length}곳이 이 질문에 추천한 ${cat.name} ${t.all}개 중 영양성분을 확인한 ${t.judged}개를 검수했습니다. 반려 ${t.fail}개, 통과 ${t.pass}개. ${weekLabel(q.week)} 측정.`
+  : `AI ${q.answers.length}곳이 이 질문에 추천한 ${cat.name} ${t.all}개 목록입니다. ${weekLabel(q.week)} 측정.`;
+---
+<Base title={title} description={description} path={`/q/${q.slug}/`} og={`/og/q/${q.slug}.png`}>
+  <section class="stack" style="padding: 18px 0 8px">
+    <p class="small"><a href={u('/q/')}>질문별</a> / <a href={u(`/c/${cat.key}/`)}>{cat.name}</a></p>
+    <h1>“{q.text}”</h1>
+    <p>
+      AI {q.answers.length}곳({q.answers.map((a) => a.name).join(', ')})에 그대로 물었더니 제품 {t.all}개가 나왔습니다.{' '}
+      {t.judged > 0 ? <>식약처 자료에서 영양성분을 확인한 <b>{t.judged}개 중 {t.fail}개가 반려</b>입니다.</> : <>아직 식약처 자료와 맞춰 본 제품이 없습니다.</>}
+    </p>
+    <Source href={gr.q(q.slug)} week={q.week} label="GenRank.com에서 AI 답변 원문 보기" />
+    <p><a class="btn" href={u(`/?q=${q.slug}`)}>이 질문으로 식판에 담아 보기</a></p>
+  </section>
+
+  {fail.length > 0 && (
+    <section class="sheet stack" style="margin-top:18px">
+      <h2>반려 {fail.length}개</h2>
+      <ul class="list">
+        {fail.map((x) => (
+          <li>
+            <Seal status="fail" size="sm" />
+            <span class="grow"><a href={u(`/p/${pid(x.p.slug)}/`)}><b>{x.p.name}</b></a><br /><span class="who">{x.by.join(' · ')} 추천 · {x.p.verdict!.hits!.join(', ')}</span></span>
+          </li>
+        ))}
+      </ul>
+    </section>
+  )}
+  {pass.length > 0 && (
+    <section class="sheet stack" style="margin-top:18px">
+      <h2>통과 {pass.length}개</h2>
+      <ul class="list">
+        {pass.map((x) => (
+          <li>
+            <Seal status="pass" size="sm" />
+            <span class="grow"><a href={u(`/p/${pid(x.p.slug)}/`)}><b>{x.p.name}</b></a><br /><span class="who">{x.by.join(' · ')} 추천 · {x.p.verdict!.serving}{x.p.verdict!.unit}에 {x.p.verdict!.per!.kcal}kcal, 당류 {x.p.verdict!.per!.sugar}g</span></span>
+          </li>
+        ))}
+      </ul>
+    </section>
+  )}
+  {rest.length > 0 && (
+    <section class="sheet stack" style="margin-top:18px">
+      <h2>영양성분 미확인 {rest.length}개</h2>
+      <p class="small">식약처 자료에서 같은 제품을 확실히 찾지 못해 판정하지 않았습니다. 이름은 GenRank.com 페이지로 연결됩니다.</p>
+      <p class="small" style="max-width:none">{rest.map((x, i) => <>{i > 0 && ' · '}<a href={gr.e(x.p.slug)} rel="noopener">{x.p.name}</a></>)}</p>
+    </section>
+  )}
+</Base>
