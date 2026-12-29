@@ -17,6 +17,6 @@ export function questionJson(q: Question) {
   const items = itemsOf(q)
     .filter((x) => x.p.match !== 'not_product')
     .filter((x) => (x.p.verdict && x.p.verdict.status !== 'unknown') || x.by.length >= 2)
-    .map((x) => ({ s: x.p.slug, n: x.p.name, by: x.by, v: x.p.verdict?.status ?? 'unknown', why: x.p.verdict?.hits ?? [], sv: x.p.verdict?.serving ?? null, un: x.p.verdict?.unit ?? 'g', per: x.p.verdict?.per ?? null, page: !!x.p.verdict }));
+    .map((x) => ({ s: x.p.slug, n: x.p.name, by: x.by, v: x.p.verdict?.status ?? 'unknown', why: x.p.verdict?.hits ?? [], sv: x.p.verdict?.serving ?? null, un: x.p.verdict?.unit ?? 'g', per: x.p.verdict?.per ?? null, page: !!x.p.verdict, w4: q.w4?.tag[x.p.slug] ?? null }));
   return { slug: q.slug, question: q.text, category: catOf(q.cat).name, week: q.week, genrank: gr.q(q.slug), source: SOURCE, tally: tally(q), items };
 }

@@ -16,7 +16,7 @@ export type Product = {
   mfds?: Record<string, string>; why?: string; verdict?: Verdict;
 };
 export type Answer = { model: string; name: string; measured: string; items: string[] };
-export type Question = { slug: string; text: string; cat: string; week: string; active: boolean; answers: Answer[] };
+export type Question = { slug: string; text: string; cat: string; week: string; active: boolean; answers: Answer[]; w4?: { from: string; to: string; tag: Record<string, 'steady' | 'new' | 'some'>; gone: string[] } | null };
 export type Cat = { key: string; name: string; week: string };
 
 const data = raw as unknown as { generated: string; cats: Cat[]; questions: Question[]; products: Record<string, Product> };

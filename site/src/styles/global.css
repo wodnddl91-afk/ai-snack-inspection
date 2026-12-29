@@ -596,3 +596,5 @@ html { scroll-padding-top: 12px; }
 .p-hero[data-v='fail'] { --bg: #8a2f27; } .p-hero[data-v='pass'] { --bg: #1d4a8f; }
 .saved-undo { margin: 8px 0 0; font-size: 0.875rem; color: var(--ink-2); }
 .saved-undo button { background: none; border: 0; padding: 10px 6px; font: inherit; font-weight: 700; color: var(--green); text-decoration: underline; cursor: pointer; }
+
+.r-w4 { color: var(--green); font-weight: 700; white-space: nowrap; }

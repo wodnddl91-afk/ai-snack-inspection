@@ -124,7 +124,32 @@ def main():
                         p['cats'].append(cat)
                     p['asked'].append({'q': q['slug'], 'm': resp['model_id']})
                 answers.append({'model': resp['model_id'], 'name': model_name(resp['model_id']), 'measured': (resp.get('measured_at') or '')[:10], 'items': items})
-            questions.append({'slug': q['slug'], 'text': q['text'], 'cat': cat, 'week': r.get('week_start'), 'active': q.get('status') == 'active', 'answers': answers})
+            # 최근 4주 기록(cells_4w): 제품마다 '4주 내내 / 이번 주 처음 / 가끔'과, 4주 안에 나왔다가 이번 주 빠진 제품
+            c4 = r.get('cells_4w') or {}
+            w4 = None
+            if c4.get('cells'):
+                id2slug = {e['id']: e['slug'] for e in r.get('entities', [])}
+                now = {s_ for a in answers for s_ in a['items']}
+                now_by = {a['model']: set(a['items']) for a in answers}
+                agg = {}
+                for c in c4['cells']:
+                    sl = id2slug.get(c['entity_id'])
+                    if not sl or not c.get('mentions'):
+                        continue
+                    a = agg.setdefault(sl, {'full': False, 'by': {}})
+                    a['by'][c['model_id']] = c['mentions']
+                    if c.get('trials') and c['mentions'] >= c['trials']:
+                        a['full'] = True
+                tag = {}
+                for sl in now:
+                    a = agg.get(sl)
+                    if not a:
+                        continue
+                    # 이번 주 처음: 최근 4주에 이 제품을 꺼낸 AI가 모두 이번 주에, 딱 한 번씩만 꺼냈을 때
+                    first = all(n_ == 1 and sl in now_by.get(m_, ()) for m_, n_ in a['by'].items())
+                    tag[sl] = 'steady' if a['full'] else 'new' if first else 'some'
+                w4 = {'from': c4.get('from_week'), 'to': c4.get('to_week'), 'tag': tag, 'gone': sorted(sl for sl in agg if sl not in now)}
+            questions.append({'slug': q['slug'], 'text': q['text'], 'cat': cat, 'week': r.get('week_start'), 'active': q.get('status') == 'active', 'answers': answers, 'w4': w4})
     for slug, p in products.items():
         m = matches.get(slug) or {}
         p['match'] = m.get('status', 'not_found')
