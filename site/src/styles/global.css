@@ -405,3 +405,12 @@ footer a { color: #fff; }
   .hero-art .hero-stat { right: auto; top: auto; left: -6px; bottom: 0; width: 92px; }
   .hero-art .hs-num { font-size: 2rem; } .hero-art .hs-txt { font-size: 0.54rem; }
 }
+.hero-art { padding: 6px 0 60px 70px; }
+.hero-art .hero-stat { left: -6px; bottom: -6px; width: clamp(112px, 12vw, 150px); }
+.hero-tray .pack { margin-right: 34%; }
+.hero-tray .well:nth-child(n + 4) .pack { margin-right: 26%; }
+.hero-tray .seal { right: 7%; bottom: 10%; }
+@media (max-width: 860px) {
+  .hero-art { padding: 0 6px 64px; }
+  .hero-art .hero-stat { left: 2px; bottom: 0; width: 88px; }
+}
