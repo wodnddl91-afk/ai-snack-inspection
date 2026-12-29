@@ -550,3 +550,4 @@ html { scroll-padding-top: 12px; }
 .pick:hover:not([disabled]) { background: #fff7df; }
 .pick[aria-pressed='true'] { background: var(--mint); }
 .shelf { background: #fff; }
+.picks { gap: 6px 10px; }
