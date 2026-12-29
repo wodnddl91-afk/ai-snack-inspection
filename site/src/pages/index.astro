@@ -76,7 +76,7 @@ const ld = JSON.stringify({ '@context': 'https://schema.org', '@type': 'WebAppli
         <div class="tray" id="tray" aria-label="검수 식판">
           {[0, 1, 2, 3, 4].map(() => <div class="well" data-empty></div>)}
         </div>
-        <noscript><p class="note">이 화면은 스크립트가 켜져 있어야 식판에 담을 수 있습니다. 꺼져 있다면 <a href={u('/q/')}>질문별 검수 결과</a>에서 같은 판정을 글로 볼 수 있습니다.</p></noscript>
+        <noscript><style is:inline>.steps,.tabs,.chips,.chips-cue,#q-src,.ask h2,.stage > :not(noscript),.receipt,.peek,.btn.big{display:none!important}</style><p class="note">이 화면은 스크립트가 켜져 있어야 식판에 담을 수 있습니다. 꺼져 있다면 <a href={u('/q/')}>질문별 검수 결과</a>에서 같은 판정을 글로 볼 수 있습니다.</p></noscript>
         <p class="hint" id="hint">아래 매대에서 골라 식판에 올리세요. 다섯 칸까지.</p>
         <p class="basis">도장 기준: 식약처가 어린이 기호식품에 쓰는 「고열량·저영양 식품」 간식용 기준</p>
         <div class="shelf">
@@ -216,9 +216,11 @@ const ld = JSON.stringify({ '@context': 'https://schema.org', '@type': 'WebAppli
         bottle: '<path d="M37 38v46" stroke="#fff" stroke-width="4" opacity=".6" stroke-linecap="round"/>',
       };
       const LABEL_BOX: Record<string, string> = { bag: '36,24,34,52', box: '40,22,34,56', choco: '38,17,30,44', bar: '20,31,34,38', cone: '18,32,22,36', tub: '46,26,30,48', can: '34,31,34,38', bottle: '48,34,24,32' };
+      // 이름표 글자는 가장 긴 낱말이 한 줄에 들어가게 줄인다(낱말 중간에서 끊기지 않게)
+      function pkFit(n: string) { const m = Math.max(...n.split(/\s+/).map((w) => w.length)), rows = n.split(/\s+/).length; return Math.max(0.56, Math.min(1, 3.6 / m, 3.2 / rows)).toFixed(2); }
       function pack(it: Item) {
         const k = kind(it.n, cur.category), [t, l, h, w] = LABEL_BOX[k].split(',');
-        return `<span class="pack" data-k="${k}" aria-hidden="true"><svg viewBox="0 0 100 100" aria-hidden="true">${SHAPE[k](hue(it.n))}${GLOSS[k]}</svg><span class="pk-name" style="top:${t}%;left:${l}%;height:${h}%;width:${w}%">${esc(it.n)}</span></span>`;
+        return `<span class="pack" data-k="${k}" aria-hidden="true"><svg viewBox="0 0 100 100" aria-hidden="true">${SHAPE[k](hue(it.n))}${GLOSS[k]}</svg><span class="pk-name" style="top:${t}%;left:${l}%;height:${h}%;width:${w}%"><span style="font-size:${pkFit(it.n)}em">${esc(it.n)}</span></span></span>`;
       }
 
       function renderPicks() {
@@ -469,7 +471,11 @@ const ld = JSON.stringify({ '@context': 'https://schema.org', '@type': 'WebAppli
       }
       chips.forEach((c) => c.addEventListener('click', () => { sel.value = c.dataset.slug!; syncAsk(sel.value); load(sel.value); }));
       tabs.forEach((t) => t.addEventListener('click', () => { const f = chips.find((c) => c.dataset.cat === t.dataset.cat); if (f) f.click(); }));
-      $('clear').addEventListener('click', () => { tray = []; renderTray(); });
+      $('clear').addEventListener('click', () => {
+        const prev = tray; tray = []; renderTray();
+        const c = $('copied'); c.innerHTML = '식판을 비웠습니다. <button type="button" class="undo">되돌리기</button>';
+        c.querySelector('button')!.addEventListener('click', () => { tray = prev; renderTray(); });
+      });
       $('copy').addEventListener('click', async () => {
         const lines = tray.map((t) => `[${LABEL[t.v]}] ${t.n}${t.per ? ` (${t.sv}${t.un}에 ${t.per.kcal}kcal, 당류 ${t.per.sugar}g${(t as Item & { self?: boolean }).self ? ', 직접 넣은 숫자' : ''})` : ''}`);
         const text = `간식 검수 확인서\n${lines.join('\n')}\n\n질문: ${cur.question}\n출처: GenRank.com (${weekText(cur.week)} 측정${cur.week !== desk.dataset.week ? ', 지난 측정' : ''}), 식약처 식품영양성분DB\n${location.href}`;

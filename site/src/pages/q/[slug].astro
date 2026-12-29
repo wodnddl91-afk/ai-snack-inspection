@@ -56,7 +56,7 @@ const crumb = JSON.stringify({ '@context': 'https://schema.org', '@type': 'Bread
         {fail.map((x) => (
           <li>
             <Seal status="fail" size="sm" />
-            <span class="grow"><a href={u(`/p/${pid(x.p.slug)}/`)}><b>{x.p.name}</b></a><br /><span class="who">{x.by.join(' · ')} 추천 · {x.p.verdict!.hits!.join(', ')}</span></span>
+            <span class="grow"><a href={u(`/p/${pid(x.p.slug)}/`)}><b>{x.p.name}</b></a><br /><span class="who">{x.by.join(' · ')} 추천 · {x.p.verdict!.hits!.join(', ')} · <a href={gr.e(x.p.slug)} rel="noopener">GenRank 원문</a></span></span>
           </li>
         ))}
       </ul>
@@ -69,7 +69,7 @@ const crumb = JSON.stringify({ '@context': 'https://schema.org', '@type': 'Bread
         {pass.map((x) => (
           <li>
             <Seal status="pass" size="sm" />
-            <span class="grow"><a href={u(`/p/${pid(x.p.slug)}/`)}><b>{x.p.name}</b></a><br /><span class="who">{x.by.join(' · ')} 추천 · {x.p.verdict!.serving}{x.p.verdict!.unit}에 {x.p.verdict!.per!.kcal}kcal, 당류 {x.p.verdict!.per!.sugar}g</span></span>
+            <span class="grow"><a href={u(`/p/${pid(x.p.slug)}/`)}><b>{x.p.name}</b></a><br /><span class="who">{x.by.join(' · ')} 추천 · {x.p.verdict!.serving}{x.p.verdict!.unit}에 {x.p.verdict!.per!.kcal}kcal, 당류 {x.p.verdict!.per!.sugar}g · <a href={gr.e(x.p.slug)} rel="noopener">GenRank 원문</a></span></span>
           </li>
         ))}
       </ul>

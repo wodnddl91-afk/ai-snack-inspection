@@ -26,7 +26,7 @@ const ld = JSON.stringify({ '@context': 'https://schema.org', '@type': 'ItemList
       {ps.map((p) => (
         <li>
           <Seal status={p.verdict!.status} size="sm" />
-          <span class="grow"><a href={u(`/p/${pid(p.slug)}/`)}><b>{p.name}</b></a><br /><span class="who">{p.verdict!.status === 'fail' ? `${p.verdict!.hits![0]} · ` : ''}{w4(p.slug) ? `${w4(p.slug)} · ` : ''}{p.verdict!.serving}{p.verdict!.unit}에 {p.verdict!.per!.kcal}kcal, 당류 {p.verdict!.per!.sugar}g</span></span>
+          <span class="grow"><a href={u(`/p/${pid(p.slug)}/`)}><b>{p.name}</b></a><br /><span class="who">{p.verdict!.status === 'fail' ? `${p.verdict!.hits![0]} · ` : ''}{w4(p.slug) ? `${w4(p.slug)} · ` : ''}{p.verdict!.serving}{p.verdict!.unit}에 {p.verdict!.per!.kcal}kcal, 당류 {p.verdict!.per!.sugar}g · <a href={gr.e(p.slug)} rel="noopener">GenRank 원문</a></span></span>
         </li>
       ))}
     </ul>

@@ -17,8 +17,8 @@ const crumb = JSON.stringify({ '@context': 'https://schema.org', '@type': 'Bread
       <ul class="list">
         {[...questionsOf(c.key)].sort((a, b) => a.text.localeCompare(b.text, 'ko')).map((q) => { const t = tally(q); return (
           <li>
-            <span class="grow"><a href={u(`/q/${q.slug}/`)}><b>{q.text}</b></a><br /><span class="who">추천 {t.all}개 · 영양성분 확인 {t.judged}개 · {weekLabel(q.week)} 측정</span></span>
-            <span class="tags">{t.judged ? <><span class="tag fail" data-zero={t.fail === 0 ? '' : undefined}>반려 {t.fail}</span><span class="tag pass">통과 {t.pass}</span></> : <span class="tag">성분 미확인</span>}</span>
+            <span class="grow"><a href={u(`/q/${q.slug}/`)}><b>{q.text}</b></a><br /><span class="who">{t.judged ? (t.fail ? `성분을 확인한 ${t.judged}개 가운데 ${t.fail}개가 반려 도장을 받았습니다` : `성분을 확인한 ${t.judged}개가 모두 통과했습니다`) : '식약처 자료와 맞는 제품이 아직 없습니다'} · {weekLabel(q.week)} 측정</span></span>
+            
           </li>
         ); })}
       </ul>
