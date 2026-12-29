@@ -277,7 +277,7 @@ h1, h2 { font-weight: 700; letter-spacing: -0.035em; }
 .hs-num { font-size: clamp(3rem, 8vw, 5.4rem); line-height: 0.95; font-weight: 700; }
 .hs-num small { font-size: 0.36em; color: #ffd9d4; }
 .hs-txt { font-size: clamp(0.75rem, 1.5vw, 0.875rem); line-height: 1.35; color: #ffe7e3; }
-.hs-txt b { color: #fff; font-size: 1.15em; }
+.hs-txt b { color: #fff; font-size: 1em; }
 @media (max-width: 700px) {
   .hero { grid-template-columns: 1fr; }
   .hero-stat { position: absolute; right: -4px; top: 6px; width: 112px; }
@@ -554,7 +554,7 @@ html { scroll-padding-top: 12px; }
 
 /* 10판 */
 .pick:hover:not([disabled]), .pick[aria-pressed='true'] { background: none; }
-.r-src { color: var(--ink-2); font-size: 0.86em; white-space: nowrap; }
+.r-src { color: var(--ink-2); font-size: 0.75rem; white-space: nowrap; }
 .chips-cue { display: none; }
 @media (max-width: 700px) { .chips-cue { display: block; margin: 0; font-size: 0.875rem; color: var(--ink-2); text-align: right; } }
 
@@ -820,7 +820,7 @@ footer { background: none; color: var(--ink-2); border-top: 2px solid var(--ink)
 
 .r-actions > .btn { width: 100%; min-width: 0; flex: none; }
 @media (max-width: 700px) { .top nav { gap: 2px; } .top nav a { padding-inline: 8px; font-size: 0.875rem; white-space: nowrap; } .brand { font-size: 0.875rem; } }
-@media (max-width: 480px) { .top { gap: 4px; } .top nav a { padding-inline: 6px; font-size: 0.8125rem; } .brand { gap: 5px; letter-spacing: -0.02em; } .brand i { width: 22px; height: 22px; } }
+@media (max-width: 480px) { .top { gap: 4px; } .top nav a { padding-inline: 6px; font-size: 0.875rem; } .brand { gap: 5px; letter-spacing: -0.02em; } .brand i { width: 22px; height: 22px; } }
 @media (max-width: 380px) { .brand span, .brand b { display: none; } }
 .weekly-list li { display: grid !important; grid-template-columns: 46px minmax(0, 1fr) auto; column-gap: 14px; row-gap: 0; align-items: center; padding: 12px 0; }
 .weekly-list li .pk-thumb { grid-row: 1 / span 2; margin: 0; }
@@ -831,3 +831,13 @@ footer { background: none; color: var(--ink-2); border-top: 2px solid var(--ink)
 .weekly-list li .mini-seal { grid-column: 3; grid-row: 1 / span 2; }
 @media (max-width: 700px) { #hero-tray .pk-name { display: none; } }
 .weekly-list li > a { border: 0 !important; }
+@media (max-width: 480px) {
+  .top { flex-wrap: wrap; row-gap: 6px; padding-block: 10px; }
+  .top .brand { flex: 1 0 100%; }
+  .top nav { flex: 1 0 100%; display: flex; justify-content: flex-start; gap: 4px; margin-left: -6px; }
+  .top nav a { padding: 7px 10px; }
+  .brand span, .brand b { display: inline !important; }
+}
+@media (max-width: 700px) { .chip { white-space: nowrap; max-width: none; } }
+.r-actions #copy { background: var(--pickle); color: var(--ink); border-color: var(--ink); }
+.follow-btn.pass-only { background: #fff; color: var(--ink); box-shadow: inset 0 0 0 2px var(--ink); }
