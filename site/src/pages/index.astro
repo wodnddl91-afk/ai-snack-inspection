@@ -393,8 +393,11 @@ const ld = JSON.stringify({ '@context': 'https://schema.org', '@type': 'WebAppli
         if (mine.length) p.set('n', mine.join('|'));
         history.replaceState(null, '', `${location.pathname}?${p}`);
       }
+      let loadSeq = 0;
       async function load(slug: string, pre: string[] = []) {
         // 질문을 바꾸면 식판이 비워진다: 알리고, 이전 식판으로 되돌릴 수 있게 한다
+        // 빠르게 연달아 고르면 늦게 온 답이 화면을 덮지 않게, 마지막 요청만 그린다
+        const mine = ++loadSeq;
         const prev = !pre.length && tray.length && slug !== cur.slug ? { slug: cur.slug, t: tray.map((t) => t.s) } : null;
         try {
           if (!cache.has(slug)) {
@@ -403,6 +406,7 @@ const ld = JSON.stringify({ '@context': 'https://schema.org', '@type': 'WebAppli
             if (!r.ok) throw new Error(String(r.status));
             cache.set(slug, await r.json());
           }
+          if (mine !== loadSeq) return;
           cur = cache.get(slug)!;
           age = /아이|어린이|유아/.test(cur.question) ? 'k3' : 'adult'; syncAge();
           applySelf();
@@ -413,6 +417,7 @@ const ld = JSON.stringify({ '@context': 'https://schema.org', '@type': 'WebAppli
             h.querySelector('button')!.addEventListener('click', () => { sel.value = prev.slug; syncAsk(prev.slug); load(prev.slug, prev.t); });
           }
         } catch {
+          if (mine !== loadSeq) return;
           showState('이 질문의 데이터를 불러오지 못했습니다. 연결을 확인한 뒤 질문을 다시 골라 주세요.');
           $('picks').innerHTML = '';
         }
