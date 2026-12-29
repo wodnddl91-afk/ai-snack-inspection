@@ -402,7 +402,7 @@ const ld = JSON.stringify({ '@context': 'https://schema.org', '@type': 'WebAppli
             sw.append(d); continue;
           }
           used.add(alt.s);
-          const b = document.createElement('button'); b.className = 'btn swap'; b.innerHTML = `<span>${esc(f.n)} 대신</span> ${esc(alt.n)}${ro(alt.n)} 바꿔 담기`;
+          const b = document.createElement('button'); b.className = 'btn swap'; b.innerHTML = `<span>${esc(f.n)} 대신</span> ${esc(alt.n)}${ro(alt.n)} 바꿔 담기<small class="swap-why">같은 질문에 AI ${alt.by}곳이 꼽았고 식약처 기준을 통과한 간식</small>`;
           b.addEventListener('click', () => { tray[tray.indexOf(f)] = alt; renderTray(alt.s); });
           sw.append(b);
         }
