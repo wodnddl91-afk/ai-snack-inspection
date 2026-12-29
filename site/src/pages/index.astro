@@ -45,7 +45,7 @@ const ld = JSON.stringify({ '@context': 'https://schema.org', '@type': 'WebAppli
       <div class="tray hero-tray" id="hero-tray" aria-hidden="true">{[0, 1, 2, 3, 4].map(() => <div class="well" data-empty></div>)}</div>
       {judged.length > 0 && (
         <div class="hero-stat" aria-label={`${judged.length}종 중 ${fail}종 반려`}>
-          <span class="hs-txt">질문 {qCount}개의 마지막 측정을 모두 합치면, AI가 추천한 간식 가운데 성분을 확인한 {judged.length}종에서 <b>{fail}종이 반려 도장</b>을 받았습니다<small>출처: GenRank.com {weekLabel(week)} 측정 · 식약처 영양성분DB</small></span>
+          <span class="hs-txt">질문 {qCount}개의 마지막 측정을 모두 합치면, AI가 추천한 간식 가운데 성분을 확인한 {judged.length}종에서 <b>{fail}종이 반려 도장</b>을 받았습니다<small>출처: <a href="https://www.genrank.com/ko-kr" rel="noopener">GenRank.com</a> {weekLabel(week)} 측정 · 식약처 영양성분DB</small></span>
         </div>
       )}
     </div>
@@ -133,7 +133,7 @@ const ld = JSON.stringify({ '@context': 'https://schema.org', '@type': 'WebAppli
         </details>
         <p class="small" id="copied" role="status"></p>
         <p class="small r-remind">AI 답은 매주 월요일에 다시 측정됩니다. <a href={u('/weekly.ics')}>월요일 달력 알림 받기</a></p>
-        <p class="r-foot">출처: GenRank.com · 식약처 식품영양성분DB<br />공식 판정이 아닌 기준 계산 결과입니다.</p>
+        <p class="r-foot">출처: <a href="https://www.genrank.com/ko-kr" rel="noopener">GenRank.com</a> · 식약처 식품영양성분DB<br />공식 판정이 아닌 기준 계산 결과입니다.</p>
       </aside>
     </section>
   ) : (
@@ -175,7 +175,7 @@ const ld = JSON.stringify({ '@context': 'https://schema.org', '@type': 'WebAppli
         $('q-meta').textContent = `${weekText(cur.week)} 측정${cur.week !== ($('desk').dataset.week || cur.week) ? '(지난 측정)' : ''} · ${cur.category}`;
         // 매대에 실제로 놓인 수를 적고, 싣지 않은 것은 어디서 볼 수 있는지 알린다
         const rest = cur.tally.all - cur.items.length;
-        $('q-count').innerHTML = `매대 ${cur.items.length}개 · 성분 확인 ${cur.tally.judged}개` + (rest > 0 ? ` · <a href="${pageBase.replace(/p\/$/, 'q/')}${encodeURIComponent(cur.slug)}/">AI 한 곳만 꼽은 미확인 ${rest}개 보기</a>` : '');
+        $('q-count').innerHTML = `매대 ${cur.items.length}개 · 성분 확인 ${cur.tally.judged}개` + (rest > 0 ? ` · <a href="${pageBase.replace(/p\/$/, 'q/')}${encodeURIComponent(cur.slug)}/">이 밖에 AI 한 곳만 꼽은 미확인 ${rest}개</a>` : '');
         const old = cur.week !== desk!.dataset.week;
         $('q-src').innerHTML = `<span>출처: <a href="${cur.genrank}" rel="noopener">GenRank.com에서 AI 답변 원문 보기</a></span><span>측정: ${weekText(cur.week)}</span>${old ? '<span class="stale">이 질문은 이 주 이후 다시 측정되지 않아 마지막 답을 보여 줍니다</span>' : ''}`;
         const ul = $('picks');
@@ -232,6 +232,7 @@ const ld = JSON.stringify({ '@context': 'https://schema.org', '@type': 'WebAppli
           b.disabled = !on && tray.length >= 5;
         });
       }
+      const weekShort = (w: string) => { const [, m, d] = w.split('-'); return `${Number(m)}월 ${Number(d)}일 주`; };
       function showState(msg: string) { const el = $('state'); el.hidden = !msg; el.textContent = msg; }
       function toggle(it: Item, from?: HTMLElement) {
         const i = tray.findIndex((t) => t.s === it.s);
@@ -356,7 +357,7 @@ const ld = JSON.stringify({ '@context': 'https://schema.org', '@type': 'WebAppli
         $('sum-title').textContent = head + (fails.length ? `${tray.length}칸 중 ${fails.length}칸 반려` : known.length === tray.length ? `${tray.length}칸 모두 통과` : `반려 없음, ${tray.length - known.length}칸은 미확인`);
         for (const t of tray) {
           const li = document.createElement('li');
-          li.innerHTML = `<span class="r-row"><span>${t.page ? `<a href="${pageBase}${encodeURIComponent(t.s)}/">${esc(t.n)}</a>` : esc(t.n)}</span><b class="r-v ${t.v}">${LABEL[t.v]}</b></span><span class="r-sub">${t.per ? `${t.sv}${t.un} · ${t.per.kcal}kcal · 당류 ${t.per.sugar}g · 포화지방 ${t.per.satfat}g` : '식약처 자료에서 같은 제품을 찾지 못함'}${t.v === 'fail' ? `<em>${esc(t.why.join(', '))}</em>` : ''}${t.fl ? `<span class="r-fl">AI가 맛을 말하지 않아 기본 맛(${esc(t.fl)}) 자료로 계산</span>` : ''}<span class="r-more">${t.w4 === 'steady' ? '<span class="r-w4">최근 4주 내내 추천됨</span> · ' : t.w4 === 'new' ? '<span class="r-w4">이번 주 처음 추천됨</span> · ' : ''}<a class="r-src" href="https://www.genrank.com/ko-kr/e/${encodeURIComponent(t.s)}" target="_blank" rel="noopener">GenRank 원문</a></span></span>`;
+          li.innerHTML = `<span class="r-row"><span>${t.page ? `<a href="${pageBase}${encodeURIComponent(t.s)}/">${esc(t.n)}</a>` : esc(t.n)}</span><b class="r-v ${t.v}">${LABEL[t.v]}</b></span><span class="r-sub">${t.per ? `${t.sv}${t.un} · ${t.per.kcal}kcal · 당류 ${t.per.sugar}g · 포화지방 ${t.per.satfat}g` : '식약처 자료에서 같은 제품을 찾지 못함'}${t.v === 'fail' ? `<em>${esc(t.why.join(', '))}</em>` : ''}${t.fl ? `<span class="r-fl">AI가 맛을 말하지 않아 기본 맛(${esc(t.fl)}) 자료로 계산</span>` : ''}<span class="r-more">${t.w4 === 'steady' ? '<span class="r-w4">최근 4주 내내 추천됨</span> · ' : t.w4 === 'new' ? '<span class="r-w4">이번 주 처음 추천됨</span> · ' : ''}<a class="r-src" href="https://www.genrank.com/ko-kr/e/${encodeURIComponent(t.s)}" target="_blank" rel="noopener">GenRank 원문</a> · ${weekShort(cur.week)} 측정</span></span>`;
           if ((t as Item & { self?: boolean }).self) { const n = document.createElement('span'); n.className = 'r-self'; n.innerHTML = '직접 넣은 숫자로 계산했습니다. <button type="button">다시 적기</button>'; n.querySelector('button')!.addEventListener('click', () => { n.remove(); selfForm(li, t); }); li.append(n); }
           else if (t.v === 'unknown') { const b = document.createElement('button'); b.type = 'button'; b.className = 'self-open'; b.textContent = '포장 뒷면 숫자로 직접 찍기'; b.addEventListener('click', () => { b.remove(); selfForm(li, t); }); li.append(b); }
           lines.append(li);
@@ -378,7 +379,7 @@ const ld = JSON.stringify({ '@context': 'https://schema.org', '@type': 'WebAppli
         $('sum-text').textContent = known.length ? `${known.length}가지를 한 번 먹는 양씩 다 먹었을 때, ${D.label} 하루 ${age === 'adult' ? '기준치' : '필요량'} 대비${known.length < tray.length ? ` (미확인 ${tray.length - known.length}칸 제외)` : ''}` : '';
         $('sum-bars').innerHTML = known.length ? bar('열량', sum('kcal'), D.kcal, 'kcal') + (D.sugar ? bar('당류', sum('sugar'), D.sugar, 'g') : '') + (D.satfat ? bar('포화지방', sum('satfat'), D.satfat, 'g') : '') + (D.sodium ? (known.every((t) => t.per?.sodium != null) ? bar('나트륨', sum('sodium'), D.sodium, 'mg') : '<p class="small">나트륨은 직접 넣은 간식에 숫자가 없어 더하지 않았습니다.</p>') : '') + (age === 'k3' ? `<p class="small">아이 기준은 열량만 비교합니다. 당류 ${Math.round(sum('sugar') * 10) / 10}g, 포화지방 ${Math.round(sum('satfat') * 10) / 10}g이 들어 있습니다.</p>` : '') : '';
         renderShop();
-        const sw = $('swap'); sw.innerHTML = '';
+        const sw = $('swap'); sw.innerHTML = tray.length && !fails.length && known.length === tray.length ? '<p class="all-pass"><b>모두 통과입니다.</b> 아래 장보기 목록을 들고 가서, 카트에 담을 때마다 눌러 지우세요.</p>' : '';
         const used = new Set<string>();
         for (const f of fails) {
           const alt = cur.items.find((x) => x.v === 'pass' && !tray.some((t) => t.s === x.s) && !used.has(x.s));

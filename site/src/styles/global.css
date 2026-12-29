@@ -887,3 +887,6 @@ h1, .hero h1, main > section > h1, .p-hero h1, .weekly h1, .hero-art .hs-num { f
 .maker-links { display: flex; flex-wrap: wrap; gap: 8px 16px; font-size: 0.875rem; }
 .maker-links a { text-decoration: underline; text-underline-offset: 3px; padding: 6px 0; }
 .r-fl { display: block; font-size: 0.75rem; color: #55615f; }
+
+.all-pass { font-size: 0.875rem; border: 1.5px solid var(--ink); border-radius: 6px; padding: 10px 14px; background: #fff; }
+.hs-txt small a, .r-foot a { color: inherit; text-decoration: underline; text-underline-offset: 2px; }
