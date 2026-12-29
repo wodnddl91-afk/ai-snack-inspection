@@ -912,3 +912,11 @@ h1, .hero h1, main > section > h1, .p-hero h1, .weekly h1, .hero-art .hs-num { f
 .swap-why { display: block; width: 100%; font-size: 0.75rem; font-weight: 500; color: inherit; opacity: 0.8; margin-top: 2px; }
 /* 휴대폰 첫 화면: 데이터에서 찾은 사실 한 줄을 식판 그림보다 먼저 */
 @media (max-width: 760px) { .hero-art { display: flex; flex-direction: column-reverse; gap: 14px; } }
+
+.hs-flow { display: block; font-size: 0.9375rem; font-weight: 500; margin-bottom: 6px; padding-bottom: 6px; border-bottom: 1px dashed #c9cfce; }
+.hs-flow b { font-weight: 800; } .hs-flow a { color: var(--reject); text-decoration: underline; text-underline-offset: 2px; }
+
+.hero .hero-art .hero-stat { flex-direction: column; align-items: stretch; gap: 0; }
+.hs-flow { white-space: normal; word-break: keep-all; }
+
+.hero .hero-art .hs-flow { color: var(--ink); text-align: left; }
