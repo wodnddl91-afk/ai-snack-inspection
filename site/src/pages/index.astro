@@ -150,7 +150,7 @@ const ld = JSON.stringify({ '@context': 'https://schema.org', '@type': 'WebAppli
   <script type="application/json" id="initial" set:html={JSON.stringify(initial)} />
   <script>
     import { pack } from '../lib/pack';
-    type Item = { s: string; n: string; by: string[]; v: 'pass' | 'fail' | 'unknown'; why: string[]; sv: number | null; un: string; per: Record<string, number | null> | null; page: boolean; w4?: 'steady' | 'new' | 'some' | null };
+    type Item = { s: string; n: string; by: number; v: 'pass' | 'fail' | 'unknown'; why: string[]; sv: number | null; un: string; per: Record<string, number | null> | null; page: boolean; w4?: 'steady' | 'new' | 'some' | null };
     type Q = { slug: string; question: string; category: string; week: string; genrank: string; tally: { all: number; judged: number; fail: number; pass: number }; items: Item[] };
 
     const desk = document.getElementById('desk');
@@ -185,20 +185,19 @@ const ld = JSON.stringify({ '@context': 'https://schema.org', '@type': 'WebAppli
           const b = document.createElement('button');
           b.className = 'pick'; b.dataset.s = it.s; b.dataset.known = String(it.v !== 'unknown');
           b.setAttribute('aria-pressed', 'false');
-          b.setAttribute('aria-label', `${it.n}, ${it.by.join(', ')} 추천. 식판에 올리기`);
-          b.innerHTML = `${pack(it, cur.category)}<b>${esc(it.n)}</b><i>${it.v === 'unknown' ? `AI ${it.by.length}곳 · 미확인` : `AI ${it.by.length}곳 추천`}</i>`;
+          b.setAttribute('aria-label', `${it.n}, AI ${it.by}곳 추천. 식판에 올리기`);
+          b.innerHTML = `${pack(it, cur.category)}<b>${esc(it.n)}</b><i>${it.v === 'unknown' ? `AI ${it.by}곳 · 미확인` : `AI ${it.by}곳 추천`}</i>`;
           b.addEventListener('click', () => toggle(it, b));
           li.append(b); ul.append(li);
         }
         syncDisabled();
         const fw = $('follow'); fw.innerHTML = '';
-        const models = [...new Set(cur.items.flatMap((x) => x.by))].filter((m) => cur.items.filter((x) => x.by.includes(m)).length >= 2);
         const passes = cur.items.filter((x) => x.v === 'pass');
         if (passes.length) {
           const pb = document.createElement('button'); pb.className = 'follow-btn pass-only'; pb.innerHTML = '<b>통과한 간식만</b> 담기';
           pb.addEventListener('click', () => {
             // 여러 AI가 함께 추천한 순서대로, 통과한 것만 다섯 칸
-            const mine = [...passes].sort((a, z) => z.by.length - a.by.length).slice(0, 5);
+            const mine = [...passes].sort((a, z) => z.by - a.by).slice(0, 5);
             tray = mine; renderTray(mine[mine.length - 1]?.s); followed = ''; renderSum();
             if (passes.length > 5) $('hint').textContent = `통과한 ${passes.length}개 가운데 여러 AI가 함께 꼽은 순서로 다섯 개만 올렸습니다. 나머지 ${passes.length - 5}개는 매대에 있습니다.`;
             $('tray').scrollIntoView({ behavior: calm ? 'auto' : 'smooth', block: 'center' });
@@ -209,7 +208,7 @@ const ld = JSON.stringify({ '@context': 'https://schema.org', '@type': 'WebAppli
           // AI 이름을 견주지 않는다: 여러 AI가 함께 꼽은 순서대로 다섯 개를 그대로 올린다
           const b = document.createElement('button'); b.className = 'follow-btn'; b.innerHTML = '<b>AI가 많이 꼽은 다섯 개</b> 담기';
           b.addEventListener('click', () => {
-            const mine = [...cur.items].sort((a, z) => z.by.length - a.by.length).slice(0, 5);
+            const mine = [...cur.items].sort((a, z) => z.by - a.by).slice(0, 5);
             tray = mine; renderTray(mine[mine.length - 1]?.s);
             followed = 'AI'; renderSum();
             if (cur.items.length > 5) $('hint').textContent = `매대 ${cur.items.length}개 가운데 여러 AI가 함께 꼽은 순서로 다섯 개만 올렸습니다. 나머지 ${cur.items.length - 5}개는 매대에 있습니다.`;
