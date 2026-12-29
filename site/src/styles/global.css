@@ -479,3 +479,23 @@ small, .small, .src, .hint, .r-sub, .r-meta, .r-foot, .pick i, .who, .shelf-head
 .r-actions .btn { justify-content: center; text-align: center; padding: 11px 6px; }
 
 .stage > .saved { margin-top: 18px; }
+
+
+/* 6판: 히어로 숫자는 식판을 가리지 않게 아래 한 줄로, 버튼 반응, 폰 잘림 */
+.hero .hero-art { padding: 6px 0 0 !important; }
+.hero .hero-art .hero-stat {
+  position: static !important; width: auto !important; aspect-ratio: auto; border-radius: 14px; transform: none !important;
+  display: flex; align-items: center; gap: 14px; text-align: left; margin-top: 20px; padding: 12px 18px;
+  background: rgb(255 255 255 / 0.08); box-shadow: none; border: 1.5px dashed rgb(255 255 255 / 0.35);
+}
+.hero .hero-art .hs-num { font-size: 2.3rem !important; color: var(--pickle); line-height: 1; white-space: nowrap; }
+.hero .hero-art .hs-num small { color: #cfe6dc; }
+.hero .hero-art .hs-txt { font-size: 0.9rem !important; line-height: 1.45; color: #e6f4ee; }
+.hero .hero-art .hs-txt br { display: none; }
+.hero .hero-art .hs-txt b { color: var(--pickle); }
+.btn.done { background: var(--green) !important; color: #fff !important; border-color: var(--green) !important; }
+.pack text { font-size: 11px; }
+@media (max-width: 600px) {
+  .p-hero { gap: 12px; } .p-hero > :first-child { min-width: 0; }
+  .p-hero .seal { --size: 68px; flex: none; margin-right: 4px; }
+}

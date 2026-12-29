@@ -28,7 +28,7 @@ const ld = JSON.stringify({ '@context': 'https://schema.org', '@type': 'WebAppli
       {judged.length > 0 && (
         <div class="hero-stat" aria-label={`${judged.length}종 중 ${fail}종 반려`}>
           <span class="hs-num">{fail}<small>/{judged.length}</small></span>
-          <span class="hs-txt">질문 {qCount}개 전체에서<br />성분 확인한 {judged.length}종 중<br /><b>반려 {fail}종</b></span>
+          <span class="hs-txt">질문 {qCount}개 전체에서 성분 확인한 {judged.length}종 중 <b>반려 {fail}종</b></span>
         </div>
       )}
     </div>
@@ -161,7 +161,7 @@ const ld = JSON.stringify({ '@context': 'https://schema.org', '@type': 'WebAppli
       }
 
       function renderPicks() {
-        $('q-meta').textContent = `${weekText(cur.week)} 측정 · ${cur.category}`;
+        $('q-meta').textContent = `${weekText(cur.week)} 측정${cur.week !== ($('desk').dataset.week || cur.week) ? '(지난 측정)' : ''} · ${cur.category}`;
         $('q-count').textContent = `${cur.items.length}개 중 ${cur.tally.judged}개 성분 확인`;
         const old = cur.week !== desk!.dataset.week;
         $('q-src').innerHTML = `<span>출처: <a href="${cur.genrank}" rel="noopener">GenRank.com에서 AI 답변 원문 보기</a></span><span>측정: ${weekText(cur.week)}</span>${old ? '<span class="stale">이 질문은 이 주 이후 다시 측정되지 않아 마지막 답을 보여 줍니다</span>' : ''}`;
@@ -333,9 +333,10 @@ const ld = JSON.stringify({ '@context': 'https://schema.org', '@type': 'WebAppli
       $('copy').addEventListener('click', async () => {
         const lines = tray.map((t) => `[${LABEL[t.v]}] ${t.n}${t.per ? ` (${t.sv}${t.un}에 ${t.per.kcal}kcal, 당류 ${t.per.sugar}g)` : ''}`);
         const text = `간식 검수 확인서\n${lines.join('\n')}\n\n질문: ${cur.question}\n출처: GenRank.com (${weekText(cur.week)} 측정), 식약처 식품영양성분DB\n${location.href}`;
-        try { await navigator.clipboard.writeText(text); $('copied').textContent = '확인서를 복사했습니다. 메신저나 메모장에 붙여 넣으세요.'; }
+        try { await navigator.clipboard.writeText(text); $('copied').textContent = '확인서를 복사했습니다. 메신저나 메모장에 붙여 넣으세요.'; flash('copy', '복사했습니다'); }
         catch { $('copied').textContent = '복사가 막혀 있습니다. 주소창의 주소를 공유하면 같은 식판이 열립니다.'; }
       });
+      const flash = (id: string, msg: string) => { const b = $(id) as HTMLButtonElement; const o = b.dataset.label || (b.dataset.label = b.textContent || ''); b.textContent = msg; b.classList.add('done'); setTimeout(() => { b.textContent = o; b.classList.remove('done'); }, 1600); };
       type Saved = { q: string; t: string[]; title: string; names: string; at: string };
       const KEY = 'snack-trays';
       const readSaved = (): Saved[] => { try { return JSON.parse(localStorage.getItem(KEY) || '[]'); } catch { return []; } };
@@ -351,10 +352,11 @@ const ld = JSON.stringify({ '@context': 'https://schema.org', '@type': 'WebAppli
       }
       $('save').addEventListener('click', () => {
         try {
+          const key = tray.map((t) => t.s).join('|'); const dup = readSaved().some((x) => x.t.join('|') === key);
           const d = new Date(), l = readSaved().filter((x) => x.t.join('|') !== tray.map((t) => t.s).join('|'));
           l.unshift({ q: cur.slug, t: tray.map((t) => t.s), title: $('sum-title').textContent || '', names: tray.map((t) => t.n).join(', '), at: `${d.getMonth() + 1}월 ${d.getDate()}일` });
           localStorage.setItem(KEY, JSON.stringify(l.slice(0, 6))); renderSaved();
-          $('copied').textContent = '이 기기에 저장했습니다. 위쪽 "저장해 둔 식판"에서 다시 열 수 있습니다.';
+          $('copied').textContent = dup ? '이미 저장한 식판이라 오늘 판정으로 고쳐 저장했습니다.' : '이 기기에 저장했습니다. 매대 아래 "저장해 둔 식판"에서 다시 열 수 있습니다.'; flash('save', dup ? '고쳐 저장했습니다' : '저장했습니다');
         } catch { $('copied').textContent = '이 브라우저에서는 저장할 수 없습니다. 확인서 복사를 이용해 주세요.'; }
       });
       $('print').addEventListener('click', () => window.print());
