@@ -289,7 +289,10 @@ const ld = JSON.stringify({ '@context': 'https://schema.org', '@type': 'WebAppli
         t.per = { kcal: v.kcal, sugar: v.sugar, satfat: v.satfat, protein: v.protein, sodium: null };
         t.sv = 1; t.un = '회 분량'; t.v = hits.length ? 'fail' : 'pass'; t.why = hits; (t as Item & { self?: boolean }).self = true;
       }
-      function applySelf() { const all = readSelf(); for (const it of cur.items) if (it.v === 'unknown' && all[it.s]) judgeSelf(it, all[it.s]); }
+      // 주소로 받은 식판에는 보낸 사람이 직접 넣은 숫자가 함께 온다
+      const urlSelf: Record<string, Self> = {};
+      for (const part of (new URLSearchParams(location.search).get('n') || '').split('|')) { const [k, v] = part.split('~'); const a = (v || '').split(',').map(Number); if (k && a.length === 4 && a.every((x) => Number.isFinite(x) && x >= 0)) urlSelf[k] = { kcal: a[0], sugar: a[1], satfat: a[2], protein: a[3] }; }
+      function applySelf() { const all = { ...readSelf(), ...urlSelf }; for (const it of cur.items) if (it.v === 'unknown' && all[it.s]) judgeSelf(it, all[it.s]); }
       function selfForm(li: HTMLLIElement, t: Item) {
         const f = document.createElement('form'); f.className = 'self'; f.noValidate = true;
         f.innerHTML = `<p>포장 뒷면 영양정보에서 <b>한 번 먹는 양</b> 기준 숫자를 옮겨 적으면 같은 기준으로 찍어 드립니다.</p>` +
@@ -385,6 +388,8 @@ const ld = JSON.stringify({ '@context': 'https://schema.org', '@type': 'WebAppli
       }
       function saveUrl() {
         const p = new URLSearchParams(); p.set('q', cur.slug); if (tray.length) p.set('t', tray.map((t) => t.s).join('|'));
+        const mine = tray.filter((t) => (t as Item & { self?: boolean }).self && t.per).map((t) => `${t.s}~${[t.per!.kcal, t.per!.sugar, t.per!.satfat, t.per!.protein].join(',')}`);
+        if (mine.length) p.set('n', mine.join('|'));
         history.replaceState(null, '', `${location.pathname}?${p}`);
       }
       async function load(slug: string, pre: string[] = []) {
