@@ -150,6 +150,23 @@ def main():
     tmp = OUT + '.tmp'
     json.dump(data, open(tmp, 'w', encoding='utf-8'), ensure_ascii=False)
     os.replace(tmp, OUT)
+    # 주별 판정 기록: 질문마다 그 주에 반려된 제품을 남겨, 다음 측정에서 달라진 점을 보여 준다
+    HIST = os.path.join(os.path.dirname(OUT), 'history.json')
+    try:
+        hist = json.load(open(HIST, encoding='utf-8'))
+    except Exception:
+        hist = {}
+    for q in questions:
+        seen = []
+        for a in q['answers']:
+            for s in a['items']:
+                if s not in seen:
+                    seen.append(s)
+        st = [(s, (products.get(s, {}).get('verdict') or {}).get('status')) for s in seen]
+        if not q.get('week') or not any(v in ('pass', 'fail') for _, v in st):
+            continue
+        hist.setdefault(q['slug'], {})[q['week']] = {'fail': sorted(s for s, v in st if v == 'fail'), 'pass': sum(1 for _, v in st if v == 'pass')}
+    json.dump(hist, open(HIST, 'w', encoding='utf-8'), ensure_ascii=False, sort_keys=True)
     st = {}
     for p in products.values():
         k = p.get('verdict', {}).get('status', p['match'])

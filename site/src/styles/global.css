@@ -499,3 +499,7 @@ small, .small, .src, .hint, .r-sub, .r-meta, .r-foot, .pick i, .who, .shelf-head
   .p-hero { gap: 12px; } .p-hero > :first-child { min-width: 0; }
   .p-hero .seal { --size: 68px; flex: none; margin-right: 4px; }
 }
+
+.recheck { margin-top: 8px; font-size: 0.875rem; font-weight: 700; color: var(--green); background: var(--mint); border-radius: 10px; padding: 8px 10px; }
+.change { margin-top: 12px; font-size: 0.95rem; color: var(--ink-2); border-left: 4px solid var(--pickle); padding: 4px 0 4px 12px; }
+.change b { color: var(--reject); }

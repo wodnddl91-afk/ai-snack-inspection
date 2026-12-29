@@ -70,3 +70,15 @@ export const gr = {
 const base = import.meta.env.BASE_URL.replace(/\/$/, '');
 export const u = (path: string) => `${base}${path}`;
 export const pid = (slug: string) => encodeURIComponent(slug);
+
+import historyJson from '../data/history.json';
+const history = historyJson as Record<string, Record<string, { fail: string[]; pass: number }>>;
+// 직전 측정 주와 견주어 달라진 반려 제품. 기록이 한 주뿐이면 since만 돌려준다.
+export function changeOf(q: Question) {
+  const weeks = Object.keys(history[q.slug] || {}).sort();
+  const cur = history[q.slug]?.[q.week];
+  const prevWeek = weeks.filter((w) => w < q.week).pop();
+  if (!cur || !prevWeek) return { since: weeks[0] || q.week, prevWeek: '', added: [] as string[], removed: [] as string[] };
+  const prev = history[q.slug][prevWeek];
+  return { since: weeks[0], prevWeek, added: cur.fail.filter((s) => !prev.fail.includes(s)), removed: prev.fail.filter((s) => !cur.fail.includes(s)) };
+}

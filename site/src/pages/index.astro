@@ -73,6 +73,7 @@ const ld = JSON.stringify({ '@context': 'https://schema.org', '@type': 'WebAppli
         <p class="r-head">간식 검수 확인서</p>
         <p class="r-meta" id="q-meta"></p>
         <h2 id="sum-title">식판이 비어 있습니다</h2>
+        <p class="recheck" id="recheck" hidden></p>
         <p id="sum-empty" class="small">매대에서 간식을 골라 올리면 한 번 먹는 양 기준으로 판정과 합계가 찍혀 나옵니다.</p>
         <ol id="r-lines" class="r-lines"></ol>
         <div class="ages" id="ages" role="group" aria-label="누가 먹나요" hidden>
@@ -267,6 +268,7 @@ const ld = JSON.stringify({ '@context': 'https://schema.org', '@type': 'WebAppli
         $('sum-empty').hidden = tray.length > 0;
         $('result').dataset.state = !tray.length ? 'empty' : fails.length ? 'fail' : 'pass';
         const lines = $('r-lines'); lines.innerHTML = '';
+        $('recheck').hidden = true;
         if (!tray.length) { $('sum-title').textContent = '식판이 비어 있습니다'; $('sum-text').textContent = ''; $('sum-bars').innerHTML = ''; $('swap').innerHTML = ''; return; }
         const head = followed ? `${followed} 답대로면 ` : '';
         $('sum-title').textContent = head + (fails.length ? `${tray.length}칸 중 ${fails.length}칸 반려` : known.length === tray.length ? `${tray.length}칸 모두 통과` : `반려 없음, ${tray.length - known.length}칸은 미확인`);
@@ -276,6 +278,17 @@ const ld = JSON.stringify({ '@context': 'https://schema.org', '@type': 'WebAppli
           lines.append(li);
         }
         const sum = (k: string) => known.reduce((a, t) => a + (t.per![k] ?? 0), 0);
+        // 저장해 둔 식판과 같은 구성이면 저장 때 판정과 견준다
+        try {
+          const key = tray.map((t) => t.s).join('|');
+          const sv = (JSON.parse(localStorage.getItem('snack-trays') || '[]') as { q: string; t: string[]; title: string; at: string }[]).find((x) => x.q === cur.slug && x.t.join('|') === key);
+          if (sv) {
+            const tail = (x: string) => (x.match(/(\d+칸 중 \d+칸 반려|\d+칸 모두 통과|반려 없음.*)$/) || [x])[0];
+            const was = tail(sv.title), now = tail($('sum-title').textContent || '');
+            $('recheck').textContent = was === now ? `${sv.at}에 저장한 식판입니다. 그때와 판정이 같습니다.` : `${sv.at}에 저장했을 때는 “${was}”였는데, 지금은 달라졌습니다.`;
+            $('recheck').hidden = false;
+          }
+        } catch { /* 저장소를 못 쓰면 건너뜀 */ }
         const D = AGES[age];
         $('sum-text').textContent = known.length ? `${known.length}가지를 한 번 먹는 양씩 다 먹었을 때, ${D.label} 하루 ${age === 'adult' ? '기준치' : '필요량'} 대비${known.length < tray.length ? ` (미확인 ${tray.length - known.length}칸 제외)` : ''}` : '';
         $('sum-bars').innerHTML = known.length ? bar('열량', sum('kcal'), D.kcal, 'kcal') + (D.sugar ? bar('당류', sum('sugar'), D.sugar, 'g') : '') + (D.satfat ? bar('포화지방', sum('satfat'), D.satfat, 'g') : '') + (D.sodium ? bar('나트륨', sum('sodium'), D.sodium, 'mg') : '') + (age === 'k3' ? `<p class="small">아이 기준은 열량만 비교합니다. 당류 ${Math.round(sum('sugar') * 10) / 10}g, 포화지방 ${Math.round(sum('satfat') * 10) / 10}g이 들어 있습니다.</p>` : '') : '';

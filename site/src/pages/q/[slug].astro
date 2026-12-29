@@ -2,11 +2,13 @@
 import Base from '../../layouts/Base.astro';
 import Seal from '../../components/Seal.astro';
 import Source from '../../components/Source.astro';
-import { week as latest, questions, itemsOf, tally, catOf, gr, u, pid, weekLabel, type Question } from '../../lib/data';
+import { changeOf, products, week as latest, questions, itemsOf, tally, catOf, gr, u, pid, weekLabel, type Question } from '../../lib/data';
 export const getStaticPaths = () => questions.map((q) => ({ params: { slug: q.slug }, props: { q } }));
 const { q } = Astro.props as { q: Question };
 const items = itemsOf(q).filter((x) => x.p.match !== 'not_product');
 const t = tally(q);
+const ch = changeOf(q);
+const nm = (s: string) => products[s]?.name ?? s;
 const fail = items.filter((x) => x.p.verdict?.status === 'fail');
 const pass = items.filter((x) => x.p.verdict?.status === 'pass');
 const rest = items.filter((x) => !x.p.verdict || x.p.verdict.status === 'unknown');
@@ -30,6 +32,7 @@ const crumb = JSON.stringify({ '@context': 'https://schema.org', '@type': 'Bread
       {t.judged > 0 ? <>식약처 자료에서 영양성분을 확인한 <b>{t.judged}개 중 {t.fail}개가 반려</b>입니다.</> : <>아직 식약처 자료와 맞춰 본 제품이 없습니다.</>}
     </p>
     <Source href={gr.q(q.slug)} week={q.week} label="GenRank.com에서 AI 답변 원문 보기" />
+    <p class="change">{ch.prevWeek ? (ch.added.length || ch.removed.length ? <>지난 측정({weekLabel(ch.prevWeek)})과 달라진 점: {ch.added.length > 0 && <b>새로 반려 {ch.added.map(nm).join(', ')}</b>}{ch.added.length > 0 && ch.removed.length > 0 && ' · '}{ch.removed.length > 0 && <span>반려에서 빠짐 {ch.removed.map(nm).join(', ')}</span>}</> : <>지난 측정({weekLabel(ch.prevWeek)})과 반려 제품이 같습니다.</>) : <>판정 기록은 {weekLabel(ch.since)}부터 쌓고 있습니다. 다음 측정에서 반려 제품이 바뀌면 이 자리에 표시됩니다.</>}</p>
     {q.week !== latest && <p class="note">이 질문은 {weekLabel(q.week)} 이후 다시 측정되지 않아 마지막 답을 보여 줍니다.</p>}
     <p><a class="btn" href={u(`/?q=${q.slug}`)}>이 질문으로 식판에 담아 보기</a></p>
   </section>

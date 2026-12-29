@@ -72,6 +72,8 @@ site/                    Astro 정적 사이트
 - `/api/verdict/{제품 slug}.json` 제품 하나의 판정과 근거 수치
 - `/feed.xml` 질문별 주간 검수 결과(Atom 피드)
 
+매주 판정을 만들 때 질문별 반려 제품을 `site/src/data/history.json`에 주 단위로 남깁니다. 질문 페이지는 직전 측정과 달라진 반려 제품을 보여 주고, 저장해 둔 식판은 다시 열면 저장 때 판정과 견줍니다.
+
 ## 안정성
 
 - API 키는 수집 스크립트에서만 쓰며 브라우저로 나가지 않습니다(정적 사이트). 배포에서는 GitHub Secrets의 `GENRANK_API_KEY`를 씁니다.
