@@ -40,7 +40,7 @@ const ld = JSON.stringify({ '@context': 'https://schema.org', '@type': 'WebAppli
   <script slot="head" type="application/ld+json" set:html={ds} />
   <section class="hero">
     <div class="hero-copy">
-      <p class="kicker">아이 간식, AI한테 물어보고 사시죠?</p>
+      <p class="kicker">마트 과자 코너 앞, 아이 간식을 AI한테 물어보셨나요?</p>
       <h1>AI가 추천한 간식, <br />식판에 올려 <br />식약처 기준으로 검수</h1>
       <p class="lead">AI가 골라 준 과자·아이스크림·음료를 식판에 담으면 「고열량·저영양 식품」 기준으로 통과·반려 도장이 찍힙니다.<span class="lead-more"> 담은 간식과 나이 기준(3~5세·어른)에 따라 합계가 달라집니다.</span></p>
       <div class="hero-btns"><button type="button" class="btn big" id="hero-go">AI가 많이 꼽은 5개 바로 검수</button><a class="btn hero-pick" href="#desk">직접 골라 담기</a></div>
@@ -51,7 +51,7 @@ const ld = JSON.stringify({ '@context': 'https://schema.org', '@type': 'WebAppli
       <div class="tray hero-tray" id="hero-tray" aria-hidden="true">{[0, 1, 2, 3, 4].map(() => <div class="well" data-empty></div>)}</div>
       {judged.length > 0 && (
         <div class="hero-stat" aria-label={`${judged.length}종 중 ${fail}종 반려`}>
-          <span class="hs-flow">AI 추천 <b>{allRec.toLocaleString('ko-KR')}종</b> → 성분 확인 <b>{judged.length}종</b> → <a href={u('/weekly/#all')}>반려 <b>{fail}종</b></a></span>
+          <span class="hs-flow">AI 추천 <b>{allRec.toLocaleString('ko-KR')}종</b> → 성분 확인 <b>{judged.length}종</b> → <a href={u('/weekly/#all')}>그중 반려 <b>{fail}종</b></a></span>
           <span class="hs-txt">{top ? <>{topSteady ? 'AI가 최근 4주 내내 추천한' : '이번 주 AI가 추천한'} <a href={u(`/p/${pid(top.slug)}/`)}>{top.name}</a>, 식약처 기준으로는 <b>반려</b>입니다({topNum}, {top.verdict!.hits![0]}).</> : <>AI가 추천한 간식 가운데 성분을 확인한 {judged.length}종에서 <b>{fail}종이 반려 도장</b>을 받았습니다</>}<small>출처: <a href={top ? gr.e(top.slug) : 'https://www.genrank.com/ko-kr'} rel="noopener">GenRank.com{top ? ` ${top.name} 원문` : ''}</a> {weekLabel(week)} 측정 · 식약처 영양성분DB</small></span>
         </div>
       )}
@@ -406,6 +406,7 @@ const ld = JSON.stringify({ '@context': 'https://schema.org', '@type': 'WebAppli
           const b = document.createElement('button'); b.className = 'btn swap'; b.innerHTML = `<span>${esc(f.n)} 대신</span> ${esc(alt.n)}${ro(alt.n)} 바꿔 담기<small class="swap-why">같은 질문에 AI ${alt.by}곳이 꼽았고 식약처 기준을 통과한 간식</small>`;
           b.addEventListener('click', () => { tray[tray.indexOf(f)] = alt; renderTray(alt.s); });
           sw.append(b);
+          const sl = document.createElement('p'); sl.className = 'tray-src swap-src'; sl.innerHTML = `${esc(alt.n)} · ${weekShort(cur.week)} 측정 · <a href="https://www.genrank.com/ko-kr/e/${encodeURIComponent(alt.s)}" target="_blank" rel="noopener">GenRank 원문</a>`; sw.append(sl);
         }
       }
       // 받침에 맞춰 '로/으로'

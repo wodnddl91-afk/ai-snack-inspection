@@ -79,7 +79,7 @@ const ld = JSON.stringify({ '@context': 'https://schema.org', '@type': 'ItemPage
         <h2>AI는 어디서 이 제품을 꺼냈나</h2>
         <ul class="list">
           {asked.map((q) => (
-            <li><span class="grow"><a href={u(`/q/${q.slug}/`)}>{q.text}</a><br /><span class="who">AI {q.answers.filter((a) => a.items.includes(p.slug)).length}곳 추천 · {weekLabel(q.week)} 측정</span></span></li>
+            <li><span class="grow"><a href={u(`/q/${q.slug}/`)}>{q.text}</a><br /><span class="who">AI {q.answers.filter((a) => a.items.includes(p.slug)).length}곳 추천 · {weekLabel(q.week)} 측정 · <a href={gr.q(q.slug)} rel="noopener">GenRank 원문</a></span></span></li>
           ))}
         </ul>
         <Source href={gr.e(p.slug)} week={pWeek} label={`GenRank.com의 ${p.name} 페이지`} />

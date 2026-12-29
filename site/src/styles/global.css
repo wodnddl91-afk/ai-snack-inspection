@@ -920,3 +920,5 @@ h1, .hero h1, main > section > h1, .p-hero h1, .weekly h1, .hero-art .hs-num { f
 .hs-flow { white-space: normal; word-break: keep-all; }
 
 .hero .hero-art .hs-flow { color: var(--ink); text-align: left; }
+
+.swap-src { margin: -2px 0 4px; text-align: center; }
