@@ -432,12 +432,12 @@ const ld = JSON.stringify({ '@context': 'https://schema.org', '@type': 'WebAppli
       const KEY = 'snack-trays';
       const readSaved = (): Saved[] => { try { return JSON.parse(localStorage.getItem(KEY) || '[]'); } catch { return []; } };
       function renderSaved() {
-        const list = readSaved(); $('saved').hidden = !list.length;
+        const list = readSaved(); $('saved').hidden = !list.length && $('saved-undo').hidden;
         const ul = $('saved-list'); ul.innerHTML = '';
         list.forEach((sv, i) => {
           const li = document.createElement('li');
           li.innerHTML = `<a href="${location.pathname}?q=${encodeURIComponent(sv.q)}&t=${encodeURIComponent(sv.t.join('|'))}"><b>${esc(sv.names)}</b><span>${esc(sv.title)} · ${esc(sv.at)} 저장</span></a><button aria-label="저장한 식판 지우기">지우기</button>`;
-          li.querySelector('button')!.addEventListener('click', () => { const l = readSaved(); const [gone] = l.splice(i, 1); localStorage.setItem(KEY, JSON.stringify(l)); renderSaved(); const u = $('saved-undo'); u.hidden = false; u.innerHTML = `“${esc(gone.names)}” 식판을 지웠습니다. <button type="button">되돌리기</button>`; u.querySelector('button')!.addEventListener('click', () => { const b = readSaved(); b.splice(i, 0, gone); localStorage.setItem(KEY, JSON.stringify(b)); u.hidden = true; renderSaved(); }); });
+          li.querySelector('button')!.addEventListener('click', () => { const l = readSaved(); const [gone] = l.splice(i, 1); localStorage.setItem(KEY, JSON.stringify(l)); const u = $('saved-undo'); u.hidden = false; renderSaved(); u.innerHTML = `“${esc(gone.names)}” 식판을 지웠습니다. <button type="button">되돌리기</button>`; u.querySelector('button')!.addEventListener('click', () => { const b = readSaved(); b.splice(i, 0, gone); localStorage.setItem(KEY, JSON.stringify(b)); u.hidden = true; renderSaved(); }); });
           ul.append(li);
           // 저장해 둔 식판을 지금 자료로 다시 찍어, 달라졌으면 목록에서 바로 알린다
           (async () => {
