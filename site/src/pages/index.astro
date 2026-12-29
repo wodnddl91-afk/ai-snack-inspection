@@ -1,6 +1,6 @@
 ---
 import Base from '../layouts/Base.astro';
-import { gr, questions, cats, judged, week, weekLabel, u, tally, catOf, changeOf, products, pid, generated } from '../lib/data';
+import { byAI, gr, questions, cats, judged, week, weekLabel, u, tally, catOf, changeOf, products, pid, generated } from '../lib/data';
 import { questionJson } from '../lib/api';
 
 // 판정된 제품이 가장 많은 질문부터. 첫 화면은 '아이 간식' 질문을 먼저 연다.
@@ -57,6 +57,16 @@ const ld = JSON.stringify({ '@context': 'https://schema.org', '@type': 'WebAppli
       )}
     </div>
   </section>
+
+  {byAI.length > 0 && (
+    <section class="ai-strip" aria-labelledby="ai-h">
+      <h2 id="ai-h">어느 AI가 반려 간식을 추천했나</h2>
+      <ul>
+        {byAI.map((a) => <li><b>{a.name}</b> {a.judged}종 중 <em class={a.fail ? 'ai-f' : ''}>{a.fail}종</em></li>)}
+      </ul>
+      <p class="small">각 AI가 추천한 간식 중 성분을 확인한 수와 그중 반려 수 · {weekLabel(week)} 측정까지 · <a href={u('/weekly/#ai')}>어떤 간식인지 보기</a> · 출처: <a href="https://www.genrank.com/ko-kr" rel="noopener">GenRank.com</a></p>
+    </section>
+  )}
 
   {initial ? (
     <section id="desk" class="desk" data-api={u('/api/q/')} data-page={u('/p/')} data-week={week}>

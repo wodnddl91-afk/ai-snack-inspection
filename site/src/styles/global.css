@@ -922,3 +922,23 @@ h1, .hero h1, main > section > h1, .p-hero h1, .weekly h1, .hero-art .hs-num { f
 .hero .hero-art .hs-flow { color: var(--ink); text-align: left; }
 
 .swap-src { margin: -2px 0 4px; text-align: center; }
+
+/* AI별 반려 추천 */
+.ai-strip { margin: 26px 0 6px; }
+.ai-strip h2 { font-size: 1.0625rem; margin: 0 0 10px; }
+.ai-strip ul { list-style: none; padding: 0; margin: 0 0 8px; display: flex; flex-wrap: wrap; gap: 6px 8px; }
+.ai-strip li { background: #fff; border: 1px solid var(--line); border-radius: 4px; padding: 6px 10px; font-size: 0.875rem; white-space: nowrap; }
+.ai-strip li b { font-weight: 800; margin-right: 4px; }
+.ai-strip em, .ai-n b { font-style: normal; font-weight: 700; }
+.ai-f { color: var(--reject); }
+.ai-n { margin-left: 6px; }
+/* 휴대폰 첫 화면: 숫자 한 줄 → 도장 찍힌 식판 → 구구바 문장 */
+@media (max-width: 760px) {
+  .hero .hero-art { display: flex; flex-direction: column; gap: 10px; margin-top: 14px; }
+  .hero .hero-art .hero-stat { display: contents !important; }
+  .hero .hero-art .hs-flow { order: 1; border: 0; padding: 0; margin: 0; font-size: 0.9375rem; }
+  .hero .hero-art .hero-tray { order: 2; }
+  .hero .hero-art .hs-txt { order: 3; background: #fff; border: 1px solid var(--line); border-radius: 4px; padding: 12px 14px; }
+  .hero .hero-btns { margin-top: 16px; gap: 8px; }
+  .hero .hero-btns .btn { flex: 1 1 0; padding-left: 10px; padding-right: 10px; }
+}

@@ -99,3 +99,23 @@ export const makers = (() => {
   for (const p of judged) { const k = makerOf(p); if (k) m.set(k, [...(m.get(k) || []), p]); }
   return [...m.entries()].map(([name, ps]) => ({ name, slug: makerSlug(name), ps: ps.sort((a, b) => Number(b.verdict!.status === 'fail') - Number(a.verdict!.status === 'fail') || a.name.localeCompare(b.name, 'ko')) })).sort((a, b) => b.ps.length - a.ps.length || a.name.localeCompare(b.name, 'ko'));
 })();
+
+// AI별: 그 AI가 한 번이라도 추천한 간식 가운데 성분을 확인한 수와 반려 수 (질문마다 마지막 측정, 같은 이름의 모델은 합침)
+export const byAI = (() => {
+  const m = new Map<string, { name: string; rec: Set<string>; judged: Set<string>; fail: Set<string> }>();
+  for (const q of questions) for (const a of q.answers) {
+    const s = m.get(a.name) ?? { name: a.name, rec: new Set<string>(), judged: new Set<string>(), fail: new Set<string>() };
+    m.set(a.name, s);
+    for (const it of a.items) {
+      const p = products[it];
+      if (!p || p.match === 'not_product') continue;
+      s.rec.add(it);
+      const v = p.verdict?.status;
+      if (v === 'pass' || v === 'fail') s.judged.add(it);
+      if (v === 'fail') s.fail.add(it);
+    }
+  }
+  return [...m.values()].filter((s) => s.judged.size >= 10)
+    .map((s) => ({ name: s.name, rec: s.rec.size, judged: s.judged.size, fail: s.fail.size, fails: [...s.fail].map((x) => products[x]) }))
+    .sort((a, z) => z.judged - a.judged);
+})();
