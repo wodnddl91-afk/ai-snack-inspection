@@ -19,13 +19,18 @@ const rows = per ? [
   { k: '당류', val: per.sugar, lim: 17, unit: 'g' },
   { k: '포화지방', val: per.satfat, lim: 4, unit: 'g' },
 ] : [];
+const answer = v.status === 'fail' ? `${v.hits!.join(', ')}이라 반려입니다` : v.status === 'pass' ? '기준 안쪽이라 통과입니다' : '자료가 부족해 판정을 미뤘습니다';
+const ld = JSON.stringify({ '@context': 'https://schema.org', '@type': 'WebPage', name: title, description, url: new URL(u(`/p/${pid(p.slug)}/`), Astro.site).href, dateModified: week, about: { '@type': 'Product', name: p.name, brand: p.mfds?.maker || undefined }, isBasedOn: [gr.e(p.slug), 'https://www.foodsafetykorea.go.kr/'] });
 ---
 <Base title={title} description={description} path={`/p/${pid(p.slug)}/`} og={`/og/p/${pid(p.slug)}.png`}>
-  <section style="padding: 18px 0 8px; display:flex; gap:18px; align-items:center; justify-content:space-between">
-    <div class="stack" style="--gap:10px">
-      <p class="small"><a href={u('/q/')}>질문별</a> / 검수 내역</p>
-      <h1>{p.name}</h1>
-      <p>{p.models.join(', ')} 등 AI {p.models.length}곳이 질문 {asked.length}개에서 추천했습니다.</p>
+  <script slot="head" type="application/ld+json" set:html={ld} />
+  <section class="p-hero" data-v={v.status}>
+    <div>
+      <p class="crumb"><a href={u('/q/')}>질문별</a> / 검수 내역</p>
+      <p class="p-q">AI가 추천한 {p.name}, 간식으로 괜찮을까요?</p>
+      <h1>{answer}</h1>
+      <p class="p-sub">{p.models.join(', ')} 등 AI {p.models.length}곳이 질문 {asked.length}개에서 추천했습니다.</p>
+      <a class="btn big" href={u(`/?q=${asked[0]?.slug}&t=${pid(p.slug)}`)}>식판에 올려 함께 보기</a>
     </div>
     <Seal status={v.status} size="lg" />
   </section>
@@ -81,7 +86,6 @@ const rows = per ? [
           </ul>
         </section>
       )}
-      <p><a class="btn ghost" href={u(`/?q=${asked[0]?.slug}&t=${pid(p.slug)}`)}>식판에 올려 다른 간식과 함께 보기</a></p>
     </div>
   </div>
 </Base>

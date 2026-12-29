@@ -414,3 +414,23 @@ footer a { color: #fff; }
   .hero-art { padding: 0 6px 64px; }
   .hero-art .hero-stat { left: 2px; bottom: 0; width: 88px; }
 }
+
+
+/* 제품 상세 첫머리: 답부터 */
+.p-hero { --bg: var(--green); background: var(--bg); color: #fff; box-shadow: 0 0 0 100vmax var(--bg); clip-path: inset(0 -100vmax); display: flex; gap: 24px; align-items: center; justify-content: space-between; padding: clamp(16px, 3vw, 30px) 0 clamp(30px, 5vw, 52px); margin-bottom: 30px; }
+.p-hero[data-v='fail'] { --bg: #b3261b; } .p-hero[data-v='pass'] { --bg: #1a4fae; } .p-hero[data-v='unknown'] { --bg: #55635d; }
+.p-hero .crumb { font-size: 0.82rem; opacity: 0.8; } .p-hero .crumb a { color: #fff; }
+.p-hero .p-q { margin-top: 16px; font-weight: 700; color: var(--pickle); }
+.p-hero h1 { margin-top: 8px; font-size: clamp(1.7rem, 5.6vw, 3rem); line-height: 1.2; color: #fff; }
+.p-hero .p-sub { margin-top: 14px; opacity: 0.88; }
+.p-hero .seal { --c: #fff; background: rgb(255 255 255 / 0.1); --size: clamp(88px, 15vw, 150px); }
+.p-hero .seal.fail, .p-hero .seal.pass, .p-hero .seal.unknown { --c: #fff; }
+@media (max-width: 600px) { .p-hero { align-items: flex-start; } .p-hero .seal { --size: 76px; margin-top: 30px; } }
+.gauge { display: grid; grid-template-columns: 4.2em 1fr 8.4em; gap: 10px; align-items: center; font-size: 0.9rem; }
+.gauge .val { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.gauge .bar { position: relative; display: block; overflow: visible; }
+.gauge .bar > span { display: block; height: 100%; }
+.gauge .bar em { position: absolute; top: -4px; bottom: -4px; width: 2px; background: var(--reject); }
+.facts { display: grid; grid-template-columns: 7em 1fr; gap: 8px 12px; margin: 0; font-size: 0.92rem; }
+.facts dt { color: var(--ink-2); } .facts dd { margin: 0; }
+main > section:first-child:not(.hero):not(.p-hero) { padding-top: clamp(26px, 5vw, 48px) !important; }
