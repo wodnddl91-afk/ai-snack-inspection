@@ -697,3 +697,22 @@ footer { background: none; color: var(--ink-2); border-top: 2px solid var(--ink)
   .pick { grid-template-rows: 84px auto auto; }
   .hero-tray .pack { width: 58px; } .hero-tray .pk-name { font-size: 9px; }
 }
+/* 장보기 목록 */
+.shop { margin-top: 16px; padding-top: 14px; border-top: 1px dashed #9aa5a0; }
+.shop h3 { font-family: var(--disp); }
+.shop ul { list-style: none; margin: 8px 0 6px; padding: 0; }
+.shop label { display: flex; align-items: center; gap: 12px; min-height: 44px; cursor: pointer; font-weight: 600; border-bottom: 1px solid var(--line); }
+.shop input { width: 22px; height: 22px; accent-color: var(--pass); flex: none; }
+.shop input:checked + span { text-decoration: line-through; color: var(--ink-2); font-weight: 400; }
+@media print { .shop { display: none !important; } }
+/* 이번 주 달라진 것 */
+.moved { margin: 18px 0 4px; padding: 14px 0 6px; border-top: 2px solid var(--ink); display: grid; gap: 8px; }
+.moved h3 { font-family: var(--disp); }
+.moved p { display: flex; flex-wrap: wrap; gap: 6px 14px; align-items: baseline; max-width: none; }
+.moved p > b { flex: 0 0 100%; font-size: 0.9rem; color: var(--ink-2); }
+.moved a { text-decoration: none; font-weight: 700; }
+.moved a i { font: 700 0.78rem var(--seal); margin-left: 5px; color: var(--pass); }
+.moved a[data-v='fail'] i { color: var(--reject); }
+.moved a:hover { text-decoration: underline; }
+.list .who { color: #3d464e; font-size: 0.9rem; }
+@media (max-width: 700px) { .pick .pk-name { font-size: 11px; } .pick .pack { width: 68px; } }

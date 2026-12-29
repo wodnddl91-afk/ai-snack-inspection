@@ -1,6 +1,6 @@
 ---
 import Base from '../layouts/Base.astro';
-import { questions, cats, judged, week, weekLabel, u, tally, catOf, changeOf, products, pid } from '../lib/data';
+import { questions, cats, judged, week, weekLabel, u, tally, catOf, changeOf, products, pid, generated } from '../lib/data';
 import { questionJson } from '../lib/api';
 
 // 판정된 제품이 가장 많은 질문부터. 첫 화면은 '아이 간식' 질문을 먼저 연다.
@@ -17,6 +17,11 @@ const newFail = [...new Set(questions.flatMap((q) => changeOf(q).added))].map((s
 const hasPrev = questions.some((q) => changeOf(q).prevWeek);
 const cur4 = questions.filter((q) => q.week === week && q.w4);
 const tagOf = (slug: string, t: string) => cur4.some((q) => q.w4!.tag[slug] === t);
+const curQs = questions.filter((q) => q.week === week);
+const bySlug = new Map(judged.map((p) => [p.slug, p]));
+const pickBy = (slugs: string[]) => [...new Set(slugs)].map((s) => bySlug.get(s)).filter((p): p is NonNullable<typeof p> => !!p).sort((a, b) => a.name.localeCompare(b.name, 'ko'));
+const cameIn = pickBy(curQs.flatMap((q) => Object.entries(q.w4?.tag ?? {}).filter(([, t]) => t === 'new').map(([s]) => s)));
+const wentOut = pickBy(curQs.flatMap((q) => q.w4?.gone ?? [])).filter((p) => !thisWeek.has(p.slug));
 const steadyFail = fails.filter((p) => tagOf(p.slug, 'steady'));
 const firstFail = fails.filter((p) => !tagOf(p.slug, 'steady') && tagOf(p.slug, 'new'));
 const w4from = cur4[0]?.w4?.from || '';
@@ -100,6 +105,12 @@ const ld = JSON.stringify({ '@context': 'https://schema.org', '@type': 'WebAppli
         <p id="sum-text" class="small"></p>
         <div id="sum-bars" class="stack" style="--gap:7px"></div>
         <div id="swap" class="stack" style="--gap:8px"></div>
+        <div id="shop" class="shop" hidden>
+          <h3>장보기 목록</h3>
+          <p class="small">마트에서 카트에 담을 때마다 눌러 지워 가세요. 반려된 간식은 목록에서 빠져 있습니다.</p>
+          <ul id="shop-list"></ul>
+          <p class="small" id="shop-out"></p>
+        </div>
         <div class="r-actions">
           <button class="btn" id="copy" disabled>확인서 복사</button>
           <button class="btn ghost" id="save" disabled>식판 저장</button>
@@ -123,8 +134,16 @@ const ld = JSON.stringify({ '@context': 'https://schema.org', '@type': 'WebAppli
           : <>매주 월요일 새 측정으로 다시 찍습니다.</>}
         {steadyFail.length > 0 && <> 최근 4주({weekLabel(w4from)}부터) 측정에서 AI가 <b>한 주도 빠짐없이 추천한 반려 제품이 {steadyFail.length}종</b>입니다.</>}
         {firstFail.length > 0 && <> 이번 주에 처음 추천된 반려 제품은 {firstFail.map((p) => p.name).join(', ')}입니다.</>}
-        {' '}순위가 아니라 가나다순입니다. <a href={u('/feed.xml')}>주간 결과 구독</a>
+        {' '}순위가 아니라 가나다순입니다. <a href={u('/feed.xml')}>주간 결과 구독</a> · <a href={u('/weekly.ics')}>월요일마다 달력 알림 받기</a>
       </p>
+      {(cameIn.length > 0 || wentOut.length > 0) && (
+        <div class="moved">
+          <h3>이번 주 AI 답에서 달라진 것</h3>
+          {cameIn.length > 0 && <p><b>새로 들어온 간식</b>{cameIn.map((p) => <a href={u(`/p/${pid(p.slug)}/`)} data-v={p.verdict!.status}>{p.name}<i>{p.verdict!.status === 'fail' ? '반려' : '통과'}</i></a>)}</p>}
+          {wentOut.length > 0 && <p><b>이번 주에 빠진 간식</b>{wentOut.map((p) => <a href={u(`/p/${pid(p.slug)}/`)} data-v={p.verdict!.status}>{p.name}<i>{p.verdict!.status === 'fail' ? '반려' : '통과'}</i></a>)}</p>}
+          <p class="small">최근 4주 측정과 견준 것입니다. 출처: GenRank.com · 자료 받은 날 {generated}</p>
+        </div>
+      )}
       <ul class="weekly-list">
         {fails.map((p) => (
           <li><a href={u(`/p/${pid(p.slug)}/`)}><span class="mini-seal">반려</span><b>{p.name}</b><i>{p.verdict!.hits[0]}{tagOf(p.slug, 'steady') ? ' · 4주 내내 추천됨' : tagOf(p.slug, 'new') ? ' · 이번 주 처음 추천됨' : ''}</i></a></li>
@@ -336,6 +355,23 @@ const ld = JSON.stringify({ '@context': 'https://schema.org', '@type': 'WebAppli
         f.addEventListener('input', () => { f.querySelector('.self-msg')!.textContent = ''; });
         li.append(f); (f.elements.namedItem('kcal') as HTMLInputElement).focus();
       }
+      function shopGot(): string[] { try { return JSON.parse(localStorage.getItem('snack-shop') || '[]'); } catch { return []; } }
+      function renderShop() {
+        const buy = tray.filter((t) => t.v === 'pass'), out = tray.filter((t) => t.v === 'fail'), ask = tray.filter((t) => !t.per);
+        $('shop').hidden = !buy.length;
+        const got = shopGot(), ul = $('shop-list'); ul.innerHTML = '';
+        for (const t of buy) {
+          const li = document.createElement('li'), id = 'shop-' + t.s;
+          li.innerHTML = `<label for="${esc(id)}"><input type="checkbox" id="${esc(id)}"${got.includes(t.s) ? ' checked' : ''}><span>${esc(t.n)}</span></label>`;
+          li.querySelector('input')!.addEventListener('change', (e) => {
+            const on = (e.target as HTMLInputElement).checked, g = shopGot().filter((x) => x !== t.s);
+            if (on) g.push(t.s);
+            try { localStorage.setItem('snack-shop', JSON.stringify(g)); } catch { /* 저장이 막힌 브라우저에서는 이번 화면에서만 유지 */ }
+          });
+          ul.append(li);
+        }
+        $('shop-out').textContent = [out.length ? `빼는 것: ${out.map((t) => t.n).join(', ')}` : '', ask.length ? `포장 뒷면을 확인할 것: ${ask.map((t) => t.n).join(', ')}` : ''].filter(Boolean).join(' · ');
+      }
       function renderSum() {
         const known = tray.filter((t) => t.per);
         const fails = tray.filter((t) => t.v === 'fail');
@@ -376,6 +412,7 @@ const ld = JSON.stringify({ '@context': 'https://schema.org', '@type': 'WebAppli
         const D = AGES[age];
         $('sum-text').textContent = known.length ? `${known.length}가지를 한 번 먹는 양씩 다 먹었을 때, ${D.label} 하루 ${age === 'adult' ? '기준치' : '필요량'} 대비${known.length < tray.length ? ` (미확인 ${tray.length - known.length}칸 제외)` : ''}` : '';
         $('sum-bars').innerHTML = known.length ? bar('열량', sum('kcal'), D.kcal, 'kcal') + (D.sugar ? bar('당류', sum('sugar'), D.sugar, 'g') : '') + (D.satfat ? bar('포화지방', sum('satfat'), D.satfat, 'g') : '') + (D.sodium ? bar('나트륨', sum('sodium'), D.sodium, 'mg') : '') + (age === 'k3' ? `<p class="small">아이 기준은 열량만 비교합니다. 당류 ${Math.round(sum('sugar') * 10) / 10}g, 포화지방 ${Math.round(sum('satfat') * 10) / 10}g이 들어 있습니다.</p>` : '') : '';
+        renderShop();
         const sw = $('swap'); sw.innerHTML = '';
         const used = new Set<string>();
         for (const f of fails) {
