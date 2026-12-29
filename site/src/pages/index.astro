@@ -394,8 +394,9 @@ const ld = JSON.stringify({ '@context': 'https://schema.org', '@type': 'WebAppli
         if (mine.length) p.set('n', mine.join('|'));
         history.replaceState(null, '', `${location.pathname}?${p}`);
       }
-      let loadSeq = 0;
+      let loadSeq = 0, lastReq = '';
       async function load(slug: string, pre: string[] = []) {
+        lastReq = slug;
         // 질문을 바꾸면 식판이 비워진다: 알리고, 이전 식판으로 되돌릴 수 있게 한다
         // 빠르게 연달아 고르면 늦게 온 답이 화면을 덮지 않게, 마지막 요청만 그린다
         const mine = ++loadSeq;
@@ -420,7 +421,7 @@ const ld = JSON.stringify({ '@context': 'https://schema.org', '@type': 'WebAppli
         } catch {
           if (mine !== loadSeq) return;
           // 못 불러오면 화면을 이전 질문으로 되돌린다(빈 매대에 담기 버튼만 남지 않게)
-          sel.value = cur.slug; syncAsk(cur.slug); renderPicks();
+          sel.value = cur.slug; lastReq = cur.slug; syncAsk(cur.slug); renderPicks();
           showState('이 질문의 데이터를 불러오지 못했습니다. 이전 질문을 그대로 보여 줍니다. 연결을 확인한 뒤 다시 골라 주세요.');
         }
       }
@@ -434,7 +435,7 @@ const ld = JSON.stringify({ '@context': 'https://schema.org', '@type': 'WebAppli
         const on = chips.find((c) => c.dataset.slug === slug), box = on?.parentElement;
         if (on && box && box.scrollWidth > box.clientWidth) box.scrollLeft += on.getBoundingClientRect().left - box.getBoundingClientRect().left - 18;
       }
-      chips.forEach((c) => c.addEventListener('click', () => { sel.value = c.dataset.slug!; syncAsk(sel.value); load(sel.value); }));
+      chips.forEach((c) => c.addEventListener('click', () => { if (c.dataset.slug === lastReq) return; /* 이미 보고 있는 질문: 다시 그려 안내를 지우지 않는다 */ sel.value = c.dataset.slug!; syncAsk(sel.value); load(sel.value); }));
       tabs.forEach((t) => t.addEventListener('click', () => { const f = chips.find((c) => c.dataset.cat === t.dataset.cat); if (f) f.click(); }));
       $('link').addEventListener('click', async () => {
         try { await navigator.clipboard.writeText(location.href); $('copied').textContent = '식판 주소를 복사했습니다. 다른 기기에서 열면 같은 식판이 그대로 나옵니다.'; flash('link', '주소 복사됨'); }

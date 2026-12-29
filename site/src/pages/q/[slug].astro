@@ -30,7 +30,7 @@ const catName = cat.name;
     <p class="small"><a href={u('/q/')}>질문별</a> / <a href={u(`/c/${cat.key}/`)}>{cat.name}</a></p>
     <h1>“{q.text}”</h1>
     <p>
-      AI {q.answers.length}곳({q.answers.map((a) => a.name).join(', ')})에 그대로 물었더니 제품 {t.all}개가 나왔습니다.{' '}
+      AI {q.answers.length}곳에 그대로 물었더니 제품 {t.all}개가 나왔습니다.{' '}
       {t.judged > 0 ? <>식약처 자료에서 영양성분을 확인한 <b>{t.judged}개 중 {t.fail}개가 반려</b>입니다.</> : <>아직 식약처 자료와 맞춰 본 제품이 없습니다.</>}
     </p>
     <Source href={gr.q(q.slug)} week={q.week} label="GenRank.com에서 AI 답변 원문 보기" />
