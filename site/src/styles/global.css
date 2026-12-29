@@ -581,3 +581,9 @@ html { scroll-padding-top: 12px; }
 .r-self { display: block; margin-top: 6px; font-size: 0.82rem; color: var(--ink-2); }
 .r-self button { background: none; border: 0; padding: 0 0 0 4px; font: inherit; color: var(--green); text-decoration: underline; cursor: pointer; }
 @media print { .self, .self-open, .r-self button { display: none; } }
+
+.self .btn { justify-content: center; text-align: center; width: 100%; }
+.self label { grid-template-columns: 4.2em minmax(0, 1fr) 2.2em; }
+.self input { -moz-appearance: textfield; appearance: textfield; }
+.self input::-webkit-outer-spin-button, .self input::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
+@media (max-width: 700px) { .self { grid-template-columns: 1fr; } }

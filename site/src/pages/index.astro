@@ -327,6 +327,7 @@ const ld = JSON.stringify({ '@context': 'https://schema.org', '@type': 'WebAppli
           try { const all = readSelf(); all[t.s] = v; localStorage.setItem('snack-self', JSON.stringify(all)); } catch { /* 저장소를 못 쓰면 이번 화면에서만 */ }
           renderPicks(); renderTray(t.s); renderSum();
         });
+        f.addEventListener('input', () => { f.querySelector('.self-msg')!.textContent = ''; });
         li.append(f); (f.elements.namedItem('kcal') as HTMLInputElement).focus();
       }
       function renderSum() {
