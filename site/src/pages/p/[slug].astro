@@ -15,10 +15,12 @@ const title = `${p.name} 검수 결과: ${word} | AI 간식 검수일지`;
 const description = v.status === 'unknown'
   ? `AI ${p.models.length}곳이 추천한 ${p.name}: 식약처 자료만으로는 판정하지 못했습니다.`
   : `AI ${p.models.length}곳이 추천한 ${p.name} 검수 결과. ${v.serving}${v.unit} 기준 열량 ${per!.kcal}kcal, 당류 ${per!.sugar}g, 포화지방 ${per!.satfat}g, 단백질 ${per!.protein}g으로 고열량·저영양 식품 기준 ${v.status === 'fail' ? '해당(반려)' : '비해당(통과)'}.`;
+// 단백질 2g 미만이면 250kcal·17g·4g, 2g 이상이면 단독 기준 500kcal·34g·8g이 적용된다(판정 문장과 같은 선을 긋는다)
+const lowP = (per?.protein ?? 0) < 2;
 const rows = per ? [
-  { k: '열량', val: per.kcal, lim: 250, unit: 'kcal' },
-  { k: '당류', val: per.sugar, lim: 17, unit: 'g' },
-  { k: '포화지방', val: per.satfat, lim: 4, unit: 'g' },
+  { k: '열량', val: per.kcal, lim: lowP ? 250 : 500, unit: 'kcal' },
+  { k: '당류', val: per.sugar, lim: lowP ? 17 : 34, unit: 'g' },
+  { k: '포화지방', val: per.satfat, lim: lowP ? 4 : 8, unit: 'g' },
 ] : [];
 // 받침이 있으면 '이라', 없으면 '라'
 const ira = (w: string) => { const c = w.charCodeAt(w.length - 1) - 0xac00; return c >= 0 && c <= 11171 && c % 28 === 0 ? '라' : '이라'; };
@@ -57,7 +59,7 @@ const ld = JSON.stringify({ '@context': 'https://schema.org', '@type': 'ItemPage
             </div>
           ))}
           <div class="gauge"><span>단백질</span><span class="bar"><span style={`width:${Math.min(100, (per!.protein! / 4) * 100)}%`}></span><em style="left:50%; background: var(--pass)"></em></span><span class="val">{per!.protein}g / 기준 2g</span></div>
-          <p class="small">빨간 선이 기준선입니다. 단백질은 파란 선(2g)보다 적을 때 열량·포화지방·당류 기준이 함께 적용됩니다. 계산 단위: {v.basis}.</p>
+          <p class="small">빨간 선이 기준선입니다.{lowP ? '' : ' 이 제품은 단백질이 2g 이상이라 단백질과 상관없이 적용되는 기준(500kcal·34g·8g)에 선을 그었습니다.'} 단백질은 파란 선(2g)보다 적을 때 열량·포화지방·당류 기준이 함께 적용됩니다. 계산 단위: {v.basis}.</p>
         </div>
       )}
       <hr class="rule" />
