@@ -537,3 +537,6 @@ html { scroll-padding-top: 12px; }
   .picks li b, .pick b { font-size: 1rem; } .pick i { font-size: 0.9rem; }
   .well-info b, .well b { font-size: 0.95rem; }
 }
+
+.follow-btn.pass-only { background: var(--pass); color: #fff; border-color: var(--pass); }
+.follow-btn.pass-only b { color: #fff; }

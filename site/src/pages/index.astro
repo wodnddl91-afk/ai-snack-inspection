@@ -62,7 +62,7 @@ const ld = JSON.stringify({ '@context': 'https://schema.org', '@type': 'WebAppli
         <p class="basis">도장 기준: 식약처가 어린이 기호식품에 쓰는 「고열량·저영양 식품」 간식용 기준</p>
         <div class="shelf">
           <div class="shelf-head"><h2>AI가 추천한 간식</h2><span id="q-count"></span></div>
-          <p class="follow-label">고르기 번거로우면, 한 곳의 답을 통째로 올려 보세요</p>
+          <p class="follow-label">고르기 번거로우면, 통과한 것만 담거나 한 곳의 답을 통째로 올려 보세요</p>
           <div class="follow" id="follow" aria-label="한 곳의 답을 통째로 식판에 올리기"></div>
           <ul class="picks" id="picks" aria-label="AI가 추천한 제품"></ul>
           <p class="note" id="state" role="status" hidden></p>
@@ -208,6 +208,17 @@ const ld = JSON.stringify({ '@context': 'https://schema.org', '@type': 'WebAppli
         syncDisabled();
         const fw = $('follow'); fw.innerHTML = '';
         const models = [...new Set(cur.items.flatMap((x) => x.by))].filter((m) => cur.items.filter((x) => x.by.includes(m)).length >= 2);
+        const passes = cur.items.filter((x) => x.v === 'pass');
+        if (passes.length) {
+          const pb = document.createElement('button'); pb.className = 'follow-btn pass-only'; pb.innerHTML = '<b>통과한 간식만</b> 담기';
+          pb.addEventListener('click', () => {
+            // 여러 AI가 함께 추천한 순서대로, 통과한 것만 다섯 칸
+            const mine = [...passes].sort((a, z) => z.by.length - a.by.length).slice(0, 5);
+            tray = mine; renderTray(mine[mine.length - 1]?.s); followed = ''; renderSum();
+            $('tray').scrollIntoView({ behavior: calm ? 'auto' : 'smooth', block: 'center' });
+          });
+          fw.append(pb);
+        }
         for (const m of models) {
           const b = document.createElement('button'); b.className = 'follow-btn'; b.innerHTML = `<b>${esc(m)}</b> 답 통째로`;
           b.addEventListener('click', () => {
@@ -256,7 +267,7 @@ const ld = JSON.stringify({ '@context': 'https://schema.org', '@type': 'WebAppli
           if (!it) { const d = document.createElement('div'); d.className = 'well'; d.dataset.empty = ''; el.append(d); continue; }
           const b = document.createElement('button');
           b.className = 'well'; b.dataset.v = it.v; b.setAttribute('aria-label', `${it.n}, ${LABEL[it.v]}. 눌러서 빼기`);
-          b.innerHTML = `${pack(it)}<span class="well-info"><b>${esc(it.n)}</b><span>${it.sv ? `${it.sv}${it.un} · ${Math.round(it.per?.kcal ?? 0)}kcal` : '영양성분 미확인'}</span></span><span class="seal ${it.v} ${it.s === justAdded ? 'stamp-in' : ''}" aria-hidden="true">${LABEL[it.v]}</span>`;
+          b.innerHTML = `${pack(it)}<span class="well-info"><b>${esc(it.n)}</b><span>${it.sv ? `${it.sv}${it.un} · ${Math.round(it.per?.kcal ?? 0)}kcal` : '식약처 자료 없음'}</span></span><span class="seal ${it.v} ${it.s === justAdded ? 'stamp-in' : ''}" aria-hidden="true">${LABEL[it.v]}</span>`;
           b.addEventListener('click', () => toggle(it));
           el.append(b);
           if (it.s === justAdded && !calm) { el.classList.remove('thud'); void el.offsetWidth; el.classList.add('thud'); }

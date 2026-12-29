@@ -21,7 +21,7 @@ const rows = per ? [
   { k: '포화지방', val: per.satfat, lim: 4, unit: 'g' },
 ] : [];
 const answer = v.status === 'fail' ? `${v.hits!.join(', ')}이라 반려입니다` : v.status === 'pass' ? '기준 안쪽이라 통과입니다' : '자료가 부족해 판정을 미뤘습니다';
-const ld = JSON.stringify({ '@context': 'https://schema.org', '@type': 'WebPage', name: title, description, url: new URL(u(`/p/${pid(p.slug)}/`), Astro.site).href, dateModified: pWeek, about: { '@type': 'Product', name: p.name, brand: p.mfds?.maker || undefined }, isBasedOn: [gr.e(p.slug), 'https://www.foodsafetykorea.go.kr/'], breadcrumb: { '@type': 'BreadcrumbList', itemListElement: [{ '@type': 'ListItem', position: 1, name: 'AI 간식 검수일지', item: new URL(u('/'), Astro.site).href }, { '@type': 'ListItem', position: 2, name: '질문별 검수 결과', item: new URL(u('/q/'), Astro.site).href }, { '@type': 'ListItem', position: 3, name: p.name }] } });
+const ld = JSON.stringify({ '@context': 'https://schema.org', '@type': 'ItemPage', name: title, description, url: new URL(u(`/p/${pid(p.slug)}/`), Astro.site).href, dateModified: pWeek, about: { '@type': 'Product', name: p.name, brand: p.mfds?.maker || undefined }, isBasedOn: [gr.e(p.slug), 'https://www.foodsafetykorea.go.kr/'], breadcrumb: { '@type': 'BreadcrumbList', itemListElement: [{ '@type': 'ListItem', position: 1, name: 'AI 간식 검수일지', item: new URL(u('/'), Astro.site).href }, { '@type': 'ListItem', position: 2, name: '질문별 검수 결과', item: new URL(u('/q/'), Astro.site).href }, { '@type': 'ListItem', position: 3, name: p.name }] } });
 ---
 <Base title={title} description={description} path={`/p/${pid(p.slug)}/`} og={`/og/p/${pid(p.slug)}.png`}>
   <script slot="head" type="application/ld+json" set:html={ld} />
@@ -48,10 +48,10 @@ const ld = JSON.stringify({ '@context': 'https://schema.org', '@type': 'WebPage'
             <div class="gauge">
               <span>{r.k}</span>
               <span class="bar"><span class={r.val! > r.lim ? 'over' : ''} style={`width:${Math.min(100, (r.val! / (r.lim * 2)) * 100)}%`}></span><em style="left:50%"></em></span>
-              <span class="val">{r.val}{r.unit} / {r.lim}</span>
+              <span class="val">{r.val}{r.unit} / 기준 {r.lim}{r.unit}</span>
             </div>
           ))}
-          <div class="gauge"><span>단백질</span><span class="bar"><span style={`width:${Math.min(100, (per!.protein! / 4) * 100)}%`}></span><em style="left:50%; background: var(--pass)"></em></span><span class="val">{per!.protein}g / 2</span></div>
+          <div class="gauge"><span>단백질</span><span class="bar"><span style={`width:${Math.min(100, (per!.protein! / 4) * 100)}%`}></span><em style="left:50%; background: var(--pass)"></em></span><span class="val">{per!.protein}g / 기준 2g</span></div>
           <p class="small">빨간 선이 기준선입니다. 단백질은 파란 선(2g)보다 적을 때 열량·포화지방·당류 기준이 함께 적용됩니다. 계산 단위: {v.basis}.</p>
         </div>
       )}
