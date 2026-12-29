@@ -897,3 +897,5 @@ h1, .hero h1, main > section > h1, .p-hero h1, .weekly h1, .hero-art .hs-num { f
 
 /* 휴대폰 첫 화면: 글을 줄여 식판 그림이 한 화면에 들어오게 */
 @media (max-width: 760px) { .lead-more { display: none; } .hero .lead { margin-bottom: 0; } }
+
+.pick-src small { display: inline-block; width: 100%; font-size: 0.75rem; text-decoration: none; color: #55615f; }

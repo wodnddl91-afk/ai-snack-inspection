@@ -43,7 +43,7 @@ const ld = JSON.stringify({ '@context': 'https://schema.org', '@type': 'WebAppli
       <h1>AI가 추천한 간식, <br />식판에 올려 <br />식약처 기준으로 검수</h1>
       <p class="lead">AI가 골라 준 과자·아이스크림·음료를 식판에 담으면 「고열량·저영양 식품」 기준으로 통과·반려 도장이 찍힙니다.<span class="lead-more"> 담은 간식과 나이 기준(3~5세·어른)에 따라 합계가 달라집니다.</span></p>
       <a class="btn big" href="#desk">식판에 담아 보기</a>
-      {fails.length > 0 && <p class="hero-week"><a href={u('/weekly/')}>이번 주 측정분만 보면 반려 {fails.length}종</a><span class="lead-more"> · 매주 월요일 새 측정으로 다시 찍습니다</span> · <a href={u('/weekly.ics')}>월요일 알림 받기</a></p>}
+      {fails.length > 0 && <p class="hero-week"><a href={u('/weekly/')}>이번 주 측정분만 보면 반려 {fails.length}종{hasPrev && newFail.length > 0 ? ` (지난 측정보다 새로 ${newFail.length}종)` : ''}</a><span class="lead-more"> · 매주 월요일 새 측정으로 다시 찍습니다</span> · <a href={u('/weekly.ics')}>월요일 알림 받기</a></p>}
       <p class="hero-week" id="hero-saved" hidden></p>
     </div>
     <div class="hero-art">
@@ -85,7 +85,7 @@ const ld = JSON.stringify({ '@context': 'https://schema.org', '@type': 'WebAppli
         </div>
         <noscript><style is:inline>.steps,.tabs,.chips,.chips-cue,#q-src,.ask h2,.stage > :not(noscript),.receipt,.peek,.btn.big,#hero-tray{display:none!important}.desk{margin-top:20px!important}.hero{grid-template-columns:1fr!important}.hero .hero-art{padding:0!important;min-height:0!important;margin:0!important}.hero .hero-art .hero-stat{position:static!important;width:auto!important;max-width:640px!important;transform:none!important;margin:0!important}.hero .hero-art .hs-txt{text-align:left!important;display:block!important}.desk .note{margin-top:0!important}.desk{gap:0!important;display:block!important}.desk .ask,.desk .shelf{display:none!important}.hero{padding-bottom:0!important}</style><p class="note">이 화면은 스크립트가 켜져 있어야 식판에 담을 수 있습니다. 꺼져 있다면 <a href={u('/q/')}>질문별 검수 결과</a>에서 같은 판정을 글로 볼 수 있습니다.</p></noscript>
         <p class="hint" id="hint">아래 매대에서 골라 식판에 올리세요. 다섯 칸까지.</p>
-        <p class="basis">한 번 먹는 양에 열량 250kcal·포화지방 4g·당류 17g 중 하나를 넘고 단백질이 2g 미만이면 <b>반려</b>, 아니면 <b>통과</b>입니다. <a href={u('/about/')}>식약처 기준 자세히</a></p>
+        <p class="basis">한 번 먹는 양에 열량 250kcal·포화지방 4g·당류 17g 중 하나를 넘고 단백질이 2g 미만이면 <b>반려</b>입니다. 단백질과 상관없이 열량 500kcal·포화지방 8g·당류 34g을 넘어도 반려이고, 나머지는 <b>통과</b>입니다. <a href={u('/about/')}>식약처 기준 자세히</a></p>
         <div class="shelf">
           <div class="shelf-head"><h2>AI가 추천한 간식</h2><span id="q-count"></span></div>
           <p class="follow-label">고르기 번거로우면, 통과한 것만 담거나 AI가 많이 꼽은 다섯 개를 올려 보세요</p>
@@ -199,7 +199,7 @@ const ld = JSON.stringify({ '@context': 'https://schema.org', '@type': 'WebAppli
           // 매대의 제품마다 그 제품의 GenRank.com 원문으로 가는 링크
           const src = document.createElement('a');
           src.className = 'pick-src'; src.href = `https://www.genrank.com/ko-kr/e/${encodeURIComponent(it.s)}`; src.target = '_blank'; src.rel = 'noopener';
-          src.textContent = 'GenRank 원문'; src.setAttribute('aria-label', `${it.n} GenRank.com 원문`);
+          src.innerHTML = `GenRank 원문<small>${weekShort(cur.week)} 측정</small>`; src.setAttribute('aria-label', `${it.n} GenRank.com 원문`);
           li.append(b, src); ul.append(li);
         }
         syncDisabled();
