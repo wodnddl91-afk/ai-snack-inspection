@@ -11,7 +11,7 @@ const qCount = questions.length;
 const initial = first ? questionJson(first.q) : null;
 const fail = judged.filter((p) => p.verdict!.status === 'fail').length;
 // 이번 주 반려 제품(추천 많이 받은 순)과, 지난 측정 대비 새로 반려된 제품
-const fails = judged.filter((p) => p.verdict!.status === 'fail').sort((a, b) => b.mentions - a.mentions);
+const fails = judged.filter((p) => p.verdict!.status === 'fail').sort((a, b) => a.name.localeCompare(b.name, 'ko'));
 const newFail = [...new Set(questions.flatMap((q) => changeOf(q).added))].map((s) => products[s]).filter(Boolean);
 const hasPrev = questions.some((q) => changeOf(q).prevWeek);
 const title = 'AI 간식 검수일지 | AI가 추천한 간식을 식약처 기준으로 검수';
@@ -109,12 +109,12 @@ const ld = JSON.stringify({ '@context': 'https://schema.org', '@type': 'WebAppli
 
   {fails.length > 0 && (
     <section class="weekly">
-      <h2>이번 주, AI가 추천했지만 반려된 간식 {fails.length}종</h2>
+      <h2>이번 주 반려 소식: AI가 추천했지만 도장을 못 받은 간식 {fails.length}종</h2>
       <p class="weekly-lead">
         {hasPrev
           ? (newFail.length > 0 ? <>지난 측정과 견주어 <b>새로 반려된 것은 {newFail.map((p) => p.name).join(', ')}</b>입니다.</> : <>지난 측정과 견주어 새로 반려된 제품은 없습니다.</>)
           : <>매주 월요일 새 측정으로 다시 찍습니다. 다음 주부터는 새로 반려된 제품을 이 자리에 먼저 알려 드립니다.</>}
-        {' '}<a href={u('/feed.xml')}>주간 결과 구독</a>
+        {' '}순위가 아니라 가나다순입니다. <a href={u('/feed.xml')}>주간 결과 구독</a>
       </p>
       <ul class="weekly-list">
         {fails.map((p) => (
@@ -362,7 +362,7 @@ const ld = JSON.stringify({ '@context': 'https://schema.org', '@type': 'WebAppli
           if (sv) {
             const tail = (x: string) => (x.match(/(\d+칸 중 \d+칸 반려|\d+칸 모두 통과|반려 없음.*)$/) || [x])[0];
             const was = tail(sv.title), now = tail($('sum-title').textContent || '');
-            $('recheck').textContent = was === now ? `${sv.at}에 저장한 식판입니다. 그때와 판정이 같습니다.` : `${sv.at}에 저장했을 때는 “${was}”였는데, 지금은 달라졌습니다.`;
+            $('recheck').textContent = was === now ? `${sv.at}에 저장한 식판입니다. 그때와 판정이 같습니다.` : `${sv.at}에 저장했을 때는 “${was}”였는데, ${tray.some((t) => (t as Item & { self?: boolean }).self) ? '직접 넣은 숫자가 반영돼 지금은 달라졌습니다.' : '이번 측정에서는 달라졌습니다.'}`;
             $('recheck').hidden = false;
           }
         } catch { /* 저장소를 못 쓰면 건너뜀 */ }
@@ -424,7 +424,7 @@ const ld = JSON.stringify({ '@context': 'https://schema.org', '@type': 'WebAppli
       tabs.forEach((t) => t.addEventListener('click', () => { const f = chips.find((c) => c.dataset.cat === t.dataset.cat); if (f) f.click(); }));
       $('clear').addEventListener('click', () => { tray = []; renderTray(); });
       $('copy').addEventListener('click', async () => {
-        const lines = tray.map((t) => `[${LABEL[t.v]}] ${t.n}${t.per ? ` (${t.sv}${t.un}에 ${t.per.kcal}kcal, 당류 ${t.per.sugar}g)` : ''}`);
+        const lines = tray.map((t) => `[${LABEL[t.v]}] ${t.n}${t.per ? ` (${t.sv}${t.un}에 ${t.per.kcal}kcal, 당류 ${t.per.sugar}g${(t as Item & { self?: boolean }).self ? ', 직접 넣은 숫자' : ''})` : ''}`);
         const text = `간식 검수 확인서\n${lines.join('\n')}\n\n질문: ${cur.question}\n출처: GenRank.com (${weekText(cur.week)} 측정), 식약처 식품영양성분DB\n${location.href}`;
         try { await navigator.clipboard.writeText(text); $('copied').textContent = '확인서를 복사했습니다. 메신저나 메모장에 붙여 넣으세요.'; flash('copy', '복사했습니다'); }
         catch { $('copied').textContent = '복사가 막혀 있습니다. 주소창의 주소를 공유하면 같은 식판이 열립니다.'; }
@@ -441,6 +441,22 @@ const ld = JSON.stringify({ '@context': 'https://schema.org', '@type': 'WebAppli
           li.innerHTML = `<a href="${location.pathname}?q=${encodeURIComponent(sv.q)}&t=${encodeURIComponent(sv.t.join('|'))}"><b>${esc(sv.names)}</b><span>${esc(sv.title)} · ${esc(sv.at)} 저장</span></a><button aria-label="저장한 식판 지우기">지우기</button>`;
           li.querySelector('button')!.addEventListener('click', () => { const l = readSaved(); l.splice(i, 1); localStorage.setItem(KEY, JSON.stringify(l)); renderSaved(); });
           ul.append(li);
+          // 저장해 둔 식판을 지금 자료로 다시 찍어, 달라졌으면 목록에서 바로 알린다
+          (async () => {
+            try {
+              if (!cache.has(sv.q)) { const r = await fetch(`${api}${sv.q}.json`); if (!r.ok) return; cache.set(sv.q, await r.json()); }
+              const qd = cache.get(sv.q)!; const self = readSelf();
+              const its = sv.t.map((x) => qd.items.find((y) => y.s === x)).filter(Boolean) as Item[];
+              const st = (it: Item) => (it.v !== 'unknown' ? it.v : self[it.s] ? 'self' : 'unknown');
+              const f = its.filter((it) => it.v === 'fail').length, unk = its.filter((it) => st(it) === 'unknown').length;
+              const now = f ? `${its.length}칸 중 ${f}칸 반려` : unk ? `반려 없음, ${unk}칸은 미확인` : `${its.length}칸 모두 통과`;
+              const tail = (x: string) => (x.match(/(\d+칸 중 \d+칸 반려|\d+칸 모두 통과|반려 없음.*)$/) || [x])[0];
+              if (its.some((it) => st(it) === 'self')) return;
+              const tag = document.createElement('em'); tag.className = tail(sv.title) === now ? 'same' : 'diff';
+              tag.textContent = tail(sv.title) === now ? '이번 측정에서도 같음' : `이번 측정: ${now}`;
+              li.querySelector('a span')!.append(' · ', tag);
+            } catch { /* 표시만 생략 */ }
+          })();
         });
       }
       $('save').addEventListener('click', () => {
@@ -449,7 +465,7 @@ const ld = JSON.stringify({ '@context': 'https://schema.org', '@type': 'WebAppli
           const d = new Date(), l = readSaved().filter((x) => x.t.join('|') !== tray.map((t) => t.s).join('|'));
           l.unshift({ q: cur.slug, t: tray.map((t) => t.s), title: $('sum-title').textContent || '', names: tray.map((t) => t.n).join(', '), at: `${d.getMonth() + 1}월 ${d.getDate()}일` });
           localStorage.setItem(KEY, JSON.stringify(l.slice(0, 6))); renderSaved(); renderSum();
-          $('copied').textContent = dup ? '이미 저장한 식판이라 오늘 판정으로 고쳐 저장했습니다.' : '이 기기에 저장했습니다. 매대 아래 "저장해 둔 식판"에서 다시 열 수 있습니다.'; flash('save', dup ? '고쳐 저장했습니다' : '저장했습니다');
+          $('copied').textContent = dup ? '이미 저장한 식판이라 오늘 판정으로 고쳐 저장했습니다.' : '이 기기에 저장했습니다. 매대 아래 "저장해 둔 식판"에서 다시 열 수 있습니다.'; flash('save', dup ? '고쳐 저장됨' : '식판 저장됨');
         } catch { $('copied').textContent = '이 브라우저에서는 저장할 수 없습니다. 확인서 복사를 이용해 주세요.'; }
       });
       // 확인서를 그림 한 장으로 저장한다 (메신저로 보내기 쉽게)
@@ -477,7 +493,7 @@ const ld = JSON.stringify({ '@context': 'https://schema.org', '@type': 'WebAppli
             g.font = F(700, 24); g.fillStyle = '#17231f'; g.textAlign = 'left'; g.fillText(t.n.length > 20 ? t.n.slice(0, 19) + '…' : t.n, pad + 12, y + 18);
             g.textAlign = 'right'; g.fillStyle = t.v === 'fail' ? '#e5372a' : t.v === 'pass' ? '#1f5fd0' : '#7a857f'; g.fillText(LABEL[t.v], W - pad - 12, y + 18);
             g.textAlign = 'left'; g.font = F(500, 17); g.fillStyle = '#5b6661';
-            g.fillText(t.per ? `${t.sv}${t.un} · ${t.per.kcal}kcal · 당류 ${t.per.sugar}g · 포화지방 ${t.per.satfat}g` : '식약처 자료에서 같은 제품을 찾지 못했습니다', pad + 12, y + 54);
+            g.fillText(t.per ? `${(t as Item & { self?: boolean }).self ? '직접 넣은 숫자 · ' : ''}${t.sv}${t.un} · ${t.per.kcal}kcal · 당류 ${t.per.sugar}g · 포화지방 ${t.per.satfat}g` : '식약처 자료에서 같은 제품을 찾지 못했습니다', pad + 12, y + 54);
             if (t.why.length) { g.font = F(700, 16); g.fillStyle = '#e5372a'; g.fillText(t.why[0], pad + 12, y + 80); }
             y += 112;
           });
@@ -485,7 +501,7 @@ const ld = JSON.stringify({ '@context': 'https://schema.org', '@type': 'WebAppli
           g.font = F(500, 15); g.fillStyle = '#5b6661';
           ['기준: 식약처 「고열량·저영양 식품」 간식용, 한 번 먹는 양으로 계산', `출처: GenRank.com AI 답변(${weekText(cur.week)} 측정) · 식약처 식품영양성분DB`, `공식 판정이 아닌 기준 계산 결과입니다 · AI 간식 검수일지 ${location.host}${location.pathname}`].forEach((l, i) => { let fs = 15; g.font = F(500, fs); while (g.measureText(l).width > W - (pad + 12) * 2 && fs > 11) { fs -= 1; g.font = F(500, fs); } g.fillText(l, pad + 12, y + 20 + i * 26); });
           const a = document.createElement('a'); a.download = '간식-검수-확인서.png'; a.href = c.toDataURL('image/png'); a.click();
-          $('copied').textContent = '확인서 그림을 저장했습니다. 사진첩이나 내려받기 폴더에서 찾을 수 있습니다.'; flash('image', '저장했습니다');
+          $('copied').textContent = '확인서 그림을 저장했습니다. 사진첩이나 내려받기 폴더에서 찾을 수 있습니다.'; flash('image', '그림 저장됨');
         } catch { $('copied').textContent = '이 브라우저에서는 그림으로 저장할 수 없습니다. 확인서 복사를 이용해 주세요.'; }
       });
       renderSaved();
