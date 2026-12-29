@@ -4,7 +4,7 @@ export const SOURCE = { ai: '출처: GenRank.com', nutrition: '식품의약품�
 
 export function productJson(p: Product) {
   return {
-    slug: p.slug, name: p.name, genrank: gr.e(p.slug), recommendedBy: p.models, mentions: p.mentions,
+    slug: p.slug, name: p.name, genrank: gr.e(p.slug), recommendedBy: p.models,
     verdict: p.verdict?.status ?? 'unknown', reasons: p.verdict?.hits ?? [], note: p.verdict?.reason,
     serving: p.verdict?.serving ? { amount: p.verdict.serving, unit: p.verdict.unit, basis: p.verdict.basis } : null,
     perServing: p.verdict?.per ?? null,

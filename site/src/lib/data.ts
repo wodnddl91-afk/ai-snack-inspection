@@ -11,7 +11,7 @@ export type Verdict = {
 };
 export type Product = {
   slug: string; name: string; cats: string[]; rank: number | null;
-  asked: { q: string; m: string }[]; mentions: number; models: string[];
+  asked: { q: string; m: string }[]; named: number; models: string[];
   match: 'matched' | 'not_product' | 'not_found';
   mfds?: Record<string, string>; why?: string; verdict?: Verdict;
 };
@@ -58,7 +58,7 @@ export function swaps(p: Product, limit = 4) {
     if (!qs.has(q.slug)) continue;
     for (const x of itemsOf(q)) if (x.p.slug !== p.slug && x.p.verdict?.status === 'pass') out.set(x.p.slug, x.p);
   }
-  return [...out.values()].sort((a, b) => b.mentions - a.mentions).slice(0, limit);
+  return [...out.values()].sort((a, b) => b.named - a.named).slice(0, limit);
 }
 
 export const weekLabel = (w: string) => (w ? `${w.slice(0, 4)}년 ${+w.slice(5, 7)}월 ${+w.slice(8, 10)}일 주` : '');

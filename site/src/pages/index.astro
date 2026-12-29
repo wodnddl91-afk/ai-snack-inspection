@@ -82,7 +82,7 @@ const ld = JSON.stringify({ '@context': 'https://schema.org', '@type': 'WebAppli
         <p class="basis">한 번 먹는 양에 열량 250kcal·포화지방 4g·당류 17g 중 하나를 넘고 단백질이 2g 미만이면 <b>반려</b>, 아니면 <b>통과</b>입니다. <a href={u('/about/')}>식약처 기준 자세히</a></p>
         <div class="shelf">
           <div class="shelf-head"><h2>AI가 추천한 간식</h2><span id="q-count"></span></div>
-          <p class="follow-label">고르기 번거로우면, 통과한 것만 담거나 AI가 답한 그대로 올려 보세요</p>
+          <p class="follow-label">고르기 번거로우면, 통과한 것만 담거나 AI가 많이 꼽은 다섯 개를 올려 보세요</p>
           <div class="follow" id="follow" aria-label="한 번에 담기"></div>
           <ul class="picks" id="picks" aria-label="AI가 추천한 제품"></ul>
           <p class="note" id="state" role="status" hidden></p>
@@ -184,7 +184,7 @@ const ld = JSON.stringify({ '@context': 'https://schema.org', '@type': 'WebAppli
           b.className = 'pick'; b.dataset.s = it.s; b.dataset.known = String(it.v !== 'unknown');
           b.setAttribute('aria-pressed', 'false');
           b.setAttribute('aria-label', `${it.n}, ${it.by.join(', ')} 추천. 식판에 올리기`);
-          b.innerHTML = `${pack(it, cur.category)}<b>${esc(it.n)}</b><i>${it.v === 'unknown' ? '성분 미확인' : it.by.length > 1 ? `이 질문 AI ${it.by.length}곳` : `${esc(it.by[0])} 추천`}</i>`;
+          b.innerHTML = `${pack(it, cur.category)}<b>${esc(it.n)}</b><i>${it.v === 'unknown' ? '성분 미확인' : `AI ${it.by.length}곳 추천`}</i>`;
           b.addEventListener('click', () => toggle(it, b));
           li.append(b); ul.append(li);
         }
@@ -204,11 +204,12 @@ const ld = JSON.stringify({ '@context': 'https://schema.org', '@type': 'WebAppli
         }
         if (cur.items.length) {
           // AI 이름을 견주지 않는다: 여러 AI가 함께 꼽은 순서대로 다섯 개를 그대로 올린다
-          const b = document.createElement('button'); b.className = 'follow-btn'; b.innerHTML = '<b>AI가 답한 그대로</b> 담기';
+          const b = document.createElement('button'); b.className = 'follow-btn'; b.innerHTML = '<b>AI가 많이 꼽은 다섯 개</b> 담기';
           b.addEventListener('click', () => {
             const mine = [...cur.items].sort((a, z) => z.by.length - a.by.length).slice(0, 5);
             tray = mine; renderTray(mine[mine.length - 1]?.s);
             followed = 'AI'; renderSum();
+            if (cur.items.length > 5) $('hint').textContent = `AI가 답한 ${cur.items.length}개 가운데 여러 AI가 함께 꼽은 순서로 다섯 개만 올렸습니다. 칸을 누르면 뺄 수 있습니다.`;
             $('tray').scrollIntoView({ behavior: calm ? 'auto' : 'smooth', block: 'center' });
           });
           fw.append(b);
@@ -256,7 +257,7 @@ const ld = JSON.stringify({ '@context': 'https://schema.org', '@type': 'WebAppli
           el.append(b);
           if (it.s === justAdded && !calm) { el.classList.remove('thud'); void el.offsetWidth; el.classList.add('thud'); }
         }
-        $('hint').textContent = tray.length ? '식판의 칸을 누르면 뺄 수 있습니다.' : '아래 매대에서 골라 식판에 올리세요. 다섯 칸까지.';
+        $('hint').textContent = tray.length >= 5 ? '식판 다섯 칸이 다 찼습니다. 칸을 눌러 빼면 다른 간식을 올릴 수 있습니다.' : tray.length ? '식판의 칸을 누르면 뺄 수 있습니다.' : '아래 매대에서 골라 식판에 올리세요. 다섯 칸까지.';
         syncDisabled(); renderSum(); saveUrl();
       }
       // 식품 등의 표시기준의 1일 영양성분 기준치 (영양성분표의 % 계산에 쓰는 값)
@@ -342,7 +343,7 @@ const ld = JSON.stringify({ '@context': 'https://schema.org', '@type': 'WebAppli
         $('recheck').hidden = true;
         $('peek').hidden = !tray.length;
         if (!tray.length) { $('sum-title').textContent = '식판이 비어 있습니다'; $('sum-text').textContent = ''; $('sum-bars').innerHTML = ''; $('swap').innerHTML = ''; return; }
-        const head = followed ? `${followed} 답대로면 ` : '';
+        const head = followed ? 'AI가 많이 꼽은 ' : '';
         $('sum-title').textContent = head + (fails.length ? `${tray.length}칸 중 ${fails.length}칸 반려` : known.length === tray.length ? `${tray.length}칸 모두 통과` : `반려 없음, ${tray.length - known.length}칸은 미확인`);
         for (const t of tray) {
           const li = document.createElement('li');
@@ -393,6 +394,8 @@ const ld = JSON.stringify({ '@context': 'https://schema.org', '@type': 'WebAppli
         history.replaceState(null, '', `${location.pathname}?${p}`);
       }
       async function load(slug: string, pre: string[] = []) {
+        // 질문을 바꾸면 식판이 비워진다: 알리고, 이전 식판으로 되돌릴 수 있게 한다
+        const prev = !pre.length && tray.length && slug !== cur.slug ? { slug: cur.slug, t: tray.map((t) => t.s) } : null;
         try {
           if (!cache.has(slug)) {
             showState('AI 답변을 불러오는 중입니다.');
@@ -405,6 +408,10 @@ const ld = JSON.stringify({ '@context': 'https://schema.org', '@type': 'WebAppli
           applySelf();
           tray = pre.map((s) => cur.items.find((x) => x.s === s)).filter(Boolean) as Item[];
           renderPicks(); renderTray();
+          if (prev) {
+            const h = $('hint'); h.innerHTML = '질문을 바꿔 식판을 비웠습니다. <button type="button" class="undo">이전 식판 되돌리기</button>';
+            h.querySelector('button')!.addEventListener('click', () => { sel.value = prev.slug; syncAsk(prev.slug); load(prev.slug, prev.t); });
+          }
         } catch {
           showState('이 질문의 데이터를 불러오지 못했습니다. 연결을 확인한 뒤 질문을 다시 골라 주세요.');
           $('picks').innerHTML = '';

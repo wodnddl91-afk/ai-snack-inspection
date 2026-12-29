@@ -158,7 +158,7 @@ def main():
             p['mfds'] = {k: row.get(k) for k in ('code', 'name', 'maker', 'base', 'serving', 'weight', 'asof', 'kcal', 'protein', 'sugar', 'satfat', 'sodium')}
             p['why'] = m.get('why', '')
             p['verdict'] = judge(row)
-        p['mentions'] = len(p['asked'])
+        p['named'] = len(p['asked'])
         p['models'] = sorted({model_name(a['m']) for a in p['asked']})
     data = {'generated': __import__('datetime').date.today().isoformat(), 'cats': cats, 'questions': questions, 'products': products}
     # 응답이 비었거나 크게 줄었으면 지난 데이터를 덮어쓰지 않는다 (빈 사이트가 배포되는 것을 막음)
