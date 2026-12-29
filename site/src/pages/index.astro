@@ -186,7 +186,7 @@ const ld = JSON.stringify({ '@context': 'https://schema.org', '@type': 'WebAppli
           b.className = 'pick'; b.dataset.s = it.s; b.dataset.known = String(it.v !== 'unknown');
           b.setAttribute('aria-pressed', 'false');
           b.setAttribute('aria-label', `${it.n}, ${it.by.join(', ')} 추천. 식판에 올리기`);
-          b.innerHTML = `${pack(it, cur.category)}<b>${esc(it.n)}</b><i>${it.v === 'unknown' ? '성분 미확인' : `AI ${it.by.length}곳 추천`}</i>`;
+          b.innerHTML = `${pack(it, cur.category)}<b>${esc(it.n)}</b><i>${it.v === 'unknown' ? `AI ${it.by.length}곳 · 미확인` : `AI ${it.by.length}곳 추천`}</i>`;
           b.addEventListener('click', () => toggle(it, b));
           li.append(b); ul.append(li);
         }
@@ -370,7 +370,7 @@ const ld = JSON.stringify({ '@context': 'https://schema.org', '@type': 'WebAppli
         $('peek-t').textContent = $('sum-title').textContent || '';
         const D = AGES[age];
         $('sum-text').textContent = known.length ? `${known.length}가지를 한 번 먹는 양씩 다 먹었을 때, ${D.label} 하루 ${age === 'adult' ? '기준치' : '필요량'} 대비${known.length < tray.length ? ` (미확인 ${tray.length - known.length}칸 제외)` : ''}` : '';
-        $('sum-bars').innerHTML = known.length ? bar('열량', sum('kcal'), D.kcal, 'kcal') + (D.sugar ? bar('당류', sum('sugar'), D.sugar, 'g') : '') + (D.satfat ? bar('포화지방', sum('satfat'), D.satfat, 'g') : '') + (D.sodium ? bar('나트륨', sum('sodium'), D.sodium, 'mg') : '') + (age === 'k3' ? `<p class="small">아이 기준은 열량만 비교합니다. 당류 ${Math.round(sum('sugar') * 10) / 10}g, 포화지방 ${Math.round(sum('satfat') * 10) / 10}g이 들어 있습니다.</p>` : '') : '';
+        $('sum-bars').innerHTML = known.length ? bar('열량', sum('kcal'), D.kcal, 'kcal') + (D.sugar ? bar('당류', sum('sugar'), D.sugar, 'g') : '') + (D.satfat ? bar('포화지방', sum('satfat'), D.satfat, 'g') : '') + (D.sodium ? (known.every((t) => t.per?.sodium != null) ? bar('나트륨', sum('sodium'), D.sodium, 'mg') : '<p class="small">나트륨은 직접 넣은 간식에 숫자가 없어 더하지 않았습니다.</p>') : '') + (age === 'k3' ? `<p class="small">아이 기준은 열량만 비교합니다. 당류 ${Math.round(sum('sugar') * 10) / 10}g, 포화지방 ${Math.round(sum('satfat') * 10) / 10}g이 들어 있습니다.</p>` : '') : '';
         renderShop();
         const sw = $('swap'); sw.innerHTML = '';
         const used = new Set<string>();
