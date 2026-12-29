@@ -290,7 +290,7 @@ const ld = JSON.stringify({ '@context': 'https://schema.org', '@type': 'WebAppli
         adult: { label: '어른', kcal: 2000, sugar: 100, satfat: 15, sodium: 2000 },
       };
       let age = 'adult'; let ageChosen = false;
-      try { const a = localStorage.getItem('snack-age'); if (a && AGES[a]) { age = a; ageChosen = true; } } catch { /* 저장소를 못 쓰면 어른 기준 */ }
+      try { const a = localStorage.getItem('snack-age'); if (a && AGES[a]) { /* 예전 저장값은 쓰지 않음: 질문마다 기본값을 정한다 */ } } catch { /* 저장소를 못 쓰면 어른 기준 */ }
       const ageBtns = [...document.querySelectorAll<HTMLButtonElement>('#ages button')];
       const syncAge = () => ageBtns.forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.age === age)));
       ageBtns.forEach((b) => b.addEventListener('click', () => { age = b.dataset.age!; ageChosen = true; try { localStorage.setItem('snack-age', age); } catch { /* 무시 */ } syncAge(); renderSum(); }));
@@ -298,6 +298,36 @@ const ld = JSON.stringify({ '@context': 'https://schema.org', '@type': 'WebAppli
       function bar(label: string, val: number, daily: number, unit: string) {
         const pct = Math.round((val / daily) * 100);
         return `<div class="gauge"><span>${label}</span><span class="bar"><span class="${pct > 50 ? 'over' : ''}" style="width:${Math.min(100, pct)}%"></span></span><span class="val">${Math.round(val * 10) / 10}${unit} · ${pct}%</span></div>`;
+      }
+      // 식약처 자료에 없는 제품: 포장 뒷면 숫자를 받아 같은 기준으로 찍는다 (이 기기에만 저장)
+      type Self = { kcal: number; sugar: number; satfat: number; protein: number };
+      const readSelf = (): Record<string, Self> => { try { return JSON.parse(localStorage.getItem('snack-self') || '{}'); } catch { return {}; } };
+      function judgeSelf(t: Item, v: Self) {
+        const hits: string[] = [];
+        if (v.kcal > 250 && v.protein < 2) hits.push('열량 250kcal 초과 + 단백질 2g 미만');
+        if (v.satfat > 4 && v.protein < 2) hits.push('포화지방 4g 초과 + 단백질 2g 미만');
+        if (v.sugar > 17 && v.protein < 2) hits.push('당류 17g 초과 + 단백질 2g 미만');
+        if (v.kcal > 500) hits.push('열량 500kcal 초과');
+        if (v.satfat > 8) hits.push('포화지방 8g 초과');
+        if (v.sugar > 34) hits.push('당류 34g 초과');
+        t.per = { kcal: v.kcal, sugar: v.sugar, satfat: v.satfat, protein: v.protein, sodium: null };
+        t.sv = 1; t.un = '회 분량'; t.v = hits.length ? 'fail' : 'pass'; t.why = hits; (t as Item & { self?: boolean }).self = true;
+      }
+      function applySelf() { const all = readSelf(); for (const it of cur.items) if (it.v === 'unknown' && all[it.s]) judgeSelf(it, all[it.s]); }
+      function selfForm(li: HTMLLIElement, t: Item) {
+        const f = document.createElement('form'); f.className = 'self'; f.noValidate = true;
+        f.innerHTML = `<p>포장 뒷면 영양정보에서 <b>한 번 먹는 양</b> 기준 숫자를 옮겨 적으면 같은 기준으로 찍어 드립니다.</p>` +
+          [['kcal', '열량', 'kcal'], ['sugar', '당류', 'g'], ['satfat', '포화지방', 'g'], ['protein', '단백질', 'g']].map(([k, l, un]) => `<label><span>${l}</span><input name="${k}" type="number" inputmode="decimal" min="0" step="0.1" required><em>${un}</em></label>`).join('') +
+          `<button class="btn" type="submit">도장 찍기</button><p class="self-msg" role="status" aria-live="polite"></p>`;
+        f.addEventListener('submit', (e) => {
+          e.preventDefault();
+          const v = Object.fromEntries(['kcal', 'sugar', 'satfat', 'protein'].map((k) => [k, parseFloat((f.elements.namedItem(k) as HTMLInputElement).value)])) as Self;
+          if (Object.values(v).some((x) => !Number.isFinite(x) || x < 0 || x > 2000)) { f.querySelector('.self-msg')!.textContent = '네 칸 모두 0 이상의 숫자로 적어 주세요.'; return; }
+          judgeSelf(t, v);
+          try { const all = readSelf(); all[t.s] = v; localStorage.setItem('snack-self', JSON.stringify(all)); } catch { /* 저장소를 못 쓰면 이번 화면에서만 */ }
+          renderPicks(); renderTray(t.s); renderSum();
+        });
+        li.append(f); (f.elements.namedItem('kcal') as HTMLInputElement).focus();
       }
       function renderSum() {
         const known = tray.filter((t) => t.per);
@@ -319,6 +349,8 @@ const ld = JSON.stringify({ '@context': 'https://schema.org', '@type': 'WebAppli
         for (const t of tray) {
           const li = document.createElement('li');
           li.innerHTML = `<span class="r-row"><span>${t.page ? `<a href="${pageBase}${encodeURIComponent(t.s)}/">${esc(t.n)}</a>` : esc(t.n)}</span><b class="r-v ${t.v}">${LABEL[t.v]}</b></span><span class="r-sub">${t.per ? `${t.sv}${t.un} · ${t.per.kcal}kcal · 당류 ${t.per.sugar}g · 포화지방 ${t.per.satfat}g` : '식약처 자료에서 같은 제품을 찾지 못함'} · <a class="r-src" href="https://www.genrank.com/ko-kr/e/${encodeURIComponent(t.s)}" target="_blank" rel="noopener">GenRank 원문</a>${t.v === 'fail' ? `<br><em>${esc(t.why.join(', '))}</em>` : ''}</span>`;
+          if ((t as Item & { self?: boolean }).self) { const n = document.createElement('span'); n.className = 'r-self'; n.innerHTML = '직접 넣은 숫자로 계산했습니다. <button type="button">다시 적기</button>'; n.querySelector('button')!.addEventListener('click', () => { n.remove(); selfForm(li, t); }); li.append(n); }
+          else if (t.v === 'unknown') { const b = document.createElement('button'); b.type = 'button'; b.className = 'self-open'; b.textContent = '포장 뒷면 숫자로 직접 찍기'; b.addEventListener('click', () => { b.remove(); selfForm(li, t); }); li.append(b); }
           lines.append(li);
         }
         const sum = (k: string) => known.reduce((a, t) => a + (t.per![k] ?? 0), 0);
@@ -368,7 +400,8 @@ const ld = JSON.stringify({ '@context': 'https://schema.org', '@type': 'WebAppli
             cache.set(slug, await r.json());
           }
           cur = cache.get(slug)!;
-          if (!ageChosen) { age = /아이|어린이|유아/.test(cur.question) ? 'k3' : 'adult'; syncAge(); }
+          age = /아이|어린이|유아/.test(cur.question) ? 'k3' : 'adult'; syncAge();
+          applySelf();
           tray = pre.map((s) => cur.items.find((x) => x.s === s)).filter(Boolean) as Item[];
           renderPicks(); renderTray();
         } catch {

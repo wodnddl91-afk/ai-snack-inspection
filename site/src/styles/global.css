@@ -564,3 +564,20 @@ html { scroll-padding-top: 12px; }
   .pick { width: 100%; }
   .pick .pack { width: 64px; }
 }
+
+/* 11판: 직접 입력 판정, 제품 페이지 막대 값 넘침 */
+.gauge { grid-template-columns: 4.2em minmax(0, 1fr) max-content; }
+.self-open { margin-top: 8px; padding: 9px 14px; min-height: 44px; border: 1.5px dashed var(--green); border-radius: 12px; background: none; color: var(--green); font: inherit; font-weight: 700; font-size: 0.9rem; cursor: pointer; }
+.self { margin-top: 10px; padding: 14px; border-radius: 14px; background: var(--mint); display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.self p { grid-column: 1 / -1; margin: 0; font-size: 0.875rem; line-height: 1.5; }
+.self label { display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: 6px; font-size: 0.875rem; }
+.self label span { min-width: 3.6em; }
+.self input { width: 100%; min-width: 0; height: 44px; padding: 0 10px; border: 1.5px solid #b9c3bd; border-radius: 10px; font: inherit; font-size: 1rem; text-align: right; background: #fff; }
+.self input:focus-visible { outline: 3px solid var(--pickle); outline-offset: 1px; }
+.self em { font-style: normal; color: var(--ink-2); font-size: 0.82rem; }
+.self .btn { grid-column: 1 / -1; }
+.self-msg { color: var(--reject); font-weight: 700; }
+.self-msg:empty { display: none; }
+.r-self { display: block; margin-top: 6px; font-size: 0.82rem; color: var(--ink-2); }
+.r-self button { background: none; border: 0; padding: 0 0 0 4px; font: inherit; color: var(--green); text-decoration: underline; cursor: pointer; }
+@media print { .self, .self-open, .r-self button { display: none; } }
