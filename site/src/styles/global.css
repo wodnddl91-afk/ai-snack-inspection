@@ -757,3 +757,16 @@ footer { background: none; color: var(--ink-2); border-top: 2px solid var(--ink)
 .pick[aria-pressed='true'] .pack { opacity: 0.42; }
 .pick[aria-pressed='true'] i::before { color: #1846b4; }
 .pick[data-known='false'] i { color: #3d464e; }
+.past { font-size: 0.72rem; font-weight: 700; margin-left: 8px; padding: 2px 7px; border-radius: 4px; background: #e6eaed; color: var(--ink-2); white-space: nowrap; vertical-align: 2px; }
+.note { background: #fff; border: 1.5px solid var(--ink); border-radius: 6px; }
+.weekly-list li { display: flex; align-items: center; gap: 12px; border-top: 1.5px dashed var(--line); }
+.weekly-list li:last-child { border-bottom: 1.5px dashed var(--line); }
+.weekly-list li a:first-child { flex: 1; min-width: 0; border: 0 !important; }
+.wk-src { flex: none; font-size: 0.82rem; color: var(--ink-2); white-space: nowrap; padding: 12px 0; }
+.r-actions .wide { flex: 1 0 100%; font-size: 0.9rem; }
+.r-actions .wide { flex: 1 0 100% !important; width: 100%; justify-content: center; }
+@media (max-width: 700px) {
+  .weekly-list li { flex-wrap: wrap; gap: 0; }
+  .weekly-list li a:first-child { flex: 1 0 100%; padding-bottom: 2px; }
+  .wk-src { padding: 0 0 12px 62px; }
+}

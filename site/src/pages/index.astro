@@ -121,6 +121,7 @@ const ld = JSON.stringify({ '@context': 'https://schema.org', '@type': 'WebAppli
           <button class="btn ghost" id="save" disabled>식판 저장</button>
           <button class="btn ghost" id="image" disabled>이미지 저장</button>
           <button class="btn ghost" id="clear" disabled>비우기</button>
+          <button class="btn ghost wide" id="link" disabled>이 식판 주소 복사</button>
         </div>
         <p class="small" id="copied" role="status"></p>
         <p class="r-foot">출처: GenRank.com · 식약처 식품영양성분DB<br />공식 판정이 아닌 기준 계산 결과입니다.</p>
@@ -151,7 +152,7 @@ const ld = JSON.stringify({ '@context': 'https://schema.org', '@type': 'WebAppli
       )}
       <ul class="weekly-list">
         {fails.map((p) => (
-          <li><a href={u(`/p/${pid(p.slug)}/`)}><span class="mini-seal">반려</span><b>{p.name}</b><i>{p.verdict!.hits[0]}{tagOf(p.slug, 'steady') ? ' · 4주 내내 추천됨' : tagOf(p.slug, 'new') ? ' · 이번 주 처음 추천됨' : ''}</i></a></li>
+          <li><a href={u(`/p/${pid(p.slug)}/`)}><span class="mini-seal">반려</span><b>{p.name}</b><i>{p.verdict!.hits[0]}{tagOf(p.slug, 'steady') ? ' · 4주 내내 추천됨' : tagOf(p.slug, 'new') ? ' · 이번 주 처음 추천됨' : ''}</i></a><a class="r-src wk-src" href={`https://www.genrank.com/ko-kr/e/${encodeURIComponent(p.slug)}`} rel="noopener">GenRank 원문</a></li>
         ))}
       </ul>
       <p class="src"><span>출처: GenRank.com AI 답변({weekLabel(week)} 측정) · 식약처 식품영양성분DB</span></p>
@@ -307,7 +308,7 @@ const ld = JSON.stringify({ '@context': 'https://schema.org', '@type': 'WebAppli
           if (!it) { const d = document.createElement('div'); d.className = 'well'; d.dataset.empty = ''; el.append(d); continue; }
           const b = document.createElement('button');
           b.className = 'well'; b.dataset.v = it.v; b.setAttribute('aria-label', `${it.n}, ${LABEL[it.v]}. 눌러서 빼기`);
-          b.innerHTML = `${pack(it)}<span class="well-info"><b>${esc(it.n)}</b><span>${it.sv ? `${it.sv}${it.un} · ${Math.round(it.per?.kcal ?? 0)}kcal` : '식약처 자료 없음'}</span></span><span class="seal ${it.v} ${it.s === justAdded ? 'stamp-in' : ''}" aria-hidden="true">${LABEL[it.v]}</span>`;
+          b.innerHTML = `${pack(it)}<span class="well-info"><b>${esc(it.n)}</b><span>${it.sv ? `${it.sv}${it.un} · ${it.per?.kcal ?? 0}kcal` : '식약처 자료 없음'}</span></span><span class="seal ${it.v} ${it.s === justAdded ? 'stamp-in' : ''}" aria-hidden="true">${LABEL[it.v]}</span>`;
           b.addEventListener('click', () => toggle(it));
           el.append(b);
           if (it.s === justAdded && !calm) { el.classList.remove('thud'); void el.offsetWidth; el.classList.add('thud'); }
@@ -384,6 +385,7 @@ const ld = JSON.stringify({ '@context': 'https://schema.org', '@type': 'WebAppli
         const fails = tray.filter((t) => t.v === 'fail');
         ($('copy') as HTMLButtonElement).disabled = !tray.length;
         ($('clear') as HTMLButtonElement).disabled = !tray.length;
+        ($('link') as HTMLButtonElement).disabled = !tray.length;
         ($('save') as HTMLButtonElement).disabled = !tray.length;
         ($('image') as HTMLButtonElement).disabled = !tray.length;
         $('ages').hidden = !known.length;
@@ -472,6 +474,10 @@ const ld = JSON.stringify({ '@context': 'https://schema.org', '@type': 'WebAppli
       }
       chips.forEach((c) => c.addEventListener('click', () => { sel.value = c.dataset.slug!; syncAsk(sel.value); load(sel.value); }));
       tabs.forEach((t) => t.addEventListener('click', () => { const f = chips.find((c) => c.dataset.cat === t.dataset.cat); if (f) f.click(); }));
+      $('link').addEventListener('click', async () => {
+        try { await navigator.clipboard.writeText(location.href); $('copied').textContent = '식판 주소를 복사했습니다. 다른 기기에서 열면 같은 식판이 그대로 나옵니다.'; flash('link', '주소 복사됨'); }
+        catch { $('copied').textContent = '주소를 복사하지 못했습니다. 주소창의 주소를 그대로 보내도 같은 식판이 열립니다.'; }
+      });
       $('clear').addEventListener('click', () => {
         const prev = tray; tray = []; renderTray();
         const c = $('copied'); c.innerHTML = '식판을 비웠습니다. <button type="button" class="undo">되돌리기</button>';
@@ -520,7 +526,7 @@ const ld = JSON.stringify({ '@context': 'https://schema.org', '@type': 'WebAppli
           l.unshift({ q: cur.slug, t: tray.map((t) => t.s), title: $('sum-title').textContent || '', names: tray.map((t) => t.n).join(', '), at: `${d.getMonth() + 1}월 ${d.getDate()}일` });
           localStorage.setItem(KEY, JSON.stringify(l.slice(0, 6))); renderSaved(); renderSum();
           $('copied').textContent = dup ? '이미 저장한 식판이라 오늘 판정으로 고쳐 저장했습니다.' : '이 기기에 저장했습니다. 매대 아래 "저장해 둔 식판"에서 다시 열 수 있습니다.'; flash('save', dup ? '고쳐 저장됨' : '식판 저장됨');
-        } catch { $('copied').textContent = '이 브라우저에서는 저장할 수 없습니다. 확인서 복사를 이용해 주세요.'; $('save').textContent = '저장할 수 없습니다'; }
+        } catch { $('copied').textContent = '이 브라우저에서는 저장할 수 없습니다. 확인서 복사를 이용해 주세요.'; $('save').textContent = '저장 불가'; }
       });
       // 확인서를 그림 한 장으로 저장한다 (메신저로 보내기 쉽게)
       $('image').addEventListener('click', async () => {
