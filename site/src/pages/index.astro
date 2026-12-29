@@ -44,8 +44,7 @@ const ld = JSON.stringify({ '@context': 'https://schema.org', '@type': 'WebAppli
       <div class="tray hero-tray" id="hero-tray" aria-hidden="true">{[0, 1, 2, 3, 4].map(() => <div class="well" data-empty></div>)}</div>
       {judged.length > 0 && (
         <div class="hero-stat" aria-label={`${judged.length}종 중 ${fail}종 반려`}>
-          <span class="hs-num">{fail}<small>/{judged.length}</small></span>
-          <span class="hs-txt">질문 {qCount}개 전체에서 성분 확인한 {judged.length}종 중 <b>반려 {fail}종</b><small>출처: GenRank.com {weekLabel(week)} 측정 · 식약처 영양성분DB</small></span>
+          <span class="hs-txt">AI가 추천한 간식 가운데 성분을 확인한 {judged.length}종에서 <b>{fail}종이 반려 도장</b>을 받았습니다<small>출처: GenRank.com {weekLabel(week)} 측정 · 식약처 영양성분DB</small></span>
         </div>
       )}
     </div>
@@ -144,8 +143,8 @@ const ld = JSON.stringify({ '@context': 'https://schema.org', '@type': 'WebAppli
       {(cameIn.length > 0 || wentOut.length > 0) && (
         <div class="moved">
           <h3>이번 주 AI 답에서 달라진 것</h3>
-          {cameIn.length > 0 && <p><b>새로 들어온 간식</b>{cameIn.map((p) => <a href={u(`/p/${pid(p.slug)}/`)} data-v={p.verdict!.status}>{p.name}<i>{p.verdict!.status === 'fail' ? '반려' : '통과'}</i></a>)}</p>}
-          {wentOut.length > 0 && <p><b>이번 주에 빠진 간식</b>{wentOut.map((p) => <a href={u(`/p/${pid(p.slug)}/`)} data-v={p.verdict!.status}>{p.name}<i>{p.verdict!.status === 'fail' ? '반려' : '통과'}</i></a>)}</p>}
+          {cameIn.length > 0 && (<div class="moved-row"><b>새로 들어온 간식 {cameIn.length}종</b>{cameIn.filter((p) => p.verdict!.status === 'fail').length > 0 ? <p>{cameIn.filter((p) => p.verdict!.status === 'fail').map((p) => <a href={u(`/p/${pid(p.slug)}/`)} data-v={p.verdict!.status}>{p.name}<i>{p.verdict!.status === 'fail' ? '반려' : '통과'}</i></a>)}</p> : <p class="small">이 가운데 반려는 없습니다.</p>}{cameIn.filter((p) => p.verdict!.status !== 'fail').length > 0 && <details><summary>통과한 {cameIn.filter((p) => p.verdict!.status !== 'fail').length}종 펼쳐 보기</summary><p>{cameIn.filter((p) => p.verdict!.status !== 'fail').map((p) => <a href={u(`/p/${pid(p.slug)}/`)} data-v={p.verdict!.status}>{p.name}<i>{p.verdict!.status === 'fail' ? '반려' : '통과'}</i></a>)}</p></details>}</div>)}
+          {wentOut.length > 0 && (<div class="moved-row"><b>이번 주에 빠진 간식 {wentOut.length}종</b>{wentOut.filter((p) => p.verdict!.status === 'fail').length > 0 ? <p>{wentOut.filter((p) => p.verdict!.status === 'fail').map((p) => <a href={u(`/p/${pid(p.slug)}/`)} data-v={p.verdict!.status}>{p.name}<i>{p.verdict!.status === 'fail' ? '반려' : '통과'}</i></a>)}</p> : <p class="small">이 가운데 반려는 없습니다.</p>}{wentOut.filter((p) => p.verdict!.status !== 'fail').length > 0 && <details><summary>통과한 {wentOut.filter((p) => p.verdict!.status !== 'fail').length}종 펼쳐 보기</summary><p>{wentOut.filter((p) => p.verdict!.status !== 'fail').map((p) => <a href={u(`/p/${pid(p.slug)}/`)} data-v={p.verdict!.status}>{p.name}<i>{p.verdict!.status === 'fail' ? '반려' : '통과'}</i></a>)}</p></details>}</div>)}
           <p class="small">최근 4주 측정과 견준 것입니다. 출처: GenRank.com · 자료 받은 날 {generated}</p>
         </div>
       )}

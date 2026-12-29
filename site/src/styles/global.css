@@ -731,3 +731,14 @@ footer { background: none; color: var(--ink-2); border-top: 2px solid var(--ink)
 .steps { grid-area: steps; }
 .desk { grid-template-areas: 'steps' 'ask' 'stage' 'receipt'; }
 @media (min-width: 980px) { .desk { grid-template-areas: 'steps steps' 'ask ask' 'stage receipt'; } }
+/* 14판: 매대 글자 또렷하게, 달라진 것은 반려만 먼저 */
+.pick i { color: var(--ink); font-weight: 500; }
+.pick[data-known='false'] i { color: var(--ink-2); }
+.shelf-head span, .follow-label { color: var(--ink); }
+.moved-row { display: grid; gap: 4px; padding: 6px 0; }
+.moved-row > b { font-size: 0.95rem; color: var(--ink); }
+.moved-row p { gap: 6px 16px; }
+.moved details summary { cursor: pointer; font-size: 0.9rem; font-weight: 600; min-height: 44px; display: flex; align-items: center; text-decoration: underline; text-underline-offset: 3px; }
+.moved details p { padding-bottom: 6px; }
+.weekly-lead { line-height: 1.75; }
+.hero .hero-art .hs-txt { font-size: 1rem !important; }
