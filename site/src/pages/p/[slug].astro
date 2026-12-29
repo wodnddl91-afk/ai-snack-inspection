@@ -8,6 +8,7 @@ const { p } = Astro.props as { p: Product };
 const v = p.verdict!;
 const per = v.per;
 const asked = [...new Set(p.asked.map((a) => a.q))].map((s) => questions.find((q) => q.slug === s)!).filter(Boolean);
+const pWeek = asked.map((q) => q.week).sort().pop() || week;
 const alts = v.status === 'fail' ? swaps(p) : [];
 const word = v.status === 'pass' ? '통과' : v.status === 'fail' ? '반려' : '미확인';
 const title = `${p.name} 검수 결과: ${word} | AI 간식 검수일지`;
@@ -20,7 +21,7 @@ const rows = per ? [
   { k: '포화지방', val: per.satfat, lim: 4, unit: 'g' },
 ] : [];
 const answer = v.status === 'fail' ? `${v.hits!.join(', ')}이라 반려입니다` : v.status === 'pass' ? '기준 안쪽이라 통과입니다' : '자료가 부족해 판정을 미뤘습니다';
-const ld = JSON.stringify({ '@context': 'https://schema.org', '@type': 'WebPage', name: title, description, url: new URL(u(`/p/${pid(p.slug)}/`), Astro.site).href, dateModified: week, about: { '@type': 'Product', name: p.name, brand: p.mfds?.maker || undefined }, isBasedOn: [gr.e(p.slug), 'https://www.foodsafetykorea.go.kr/'] });
+const ld = JSON.stringify({ '@context': 'https://schema.org', '@type': 'WebPage', name: title, description, url: new URL(u(`/p/${pid(p.slug)}/`), Astro.site).href, dateModified: pWeek, about: { '@type': 'Product', name: p.name, brand: p.mfds?.maker || undefined }, isBasedOn: [gr.e(p.slug), 'https://www.foodsafetykorea.go.kr/'] });
 ---
 <Base title={title} description={description} path={`/p/${pid(p.slug)}/`} og={`/og/p/${pid(p.slug)}.png`}>
   <script slot="head" type="application/ld+json" set:html={ld} />
@@ -71,10 +72,10 @@ const ld = JSON.stringify({ '@context': 'https://schema.org', '@type': 'WebPage'
         <h2>AI는 어디서 이 제품을 꺼냈나</h2>
         <ul class="list">
           {asked.map((q) => (
-            <li><span class="grow"><a href={u(`/q/${q.slug}/`)}>{q.text}</a><br /><span class="who">{q.answers.filter((a) => a.items.includes(p.slug)).map((a) => a.name).join(' · ')}</span></span></li>
+            <li><span class="grow"><a href={u(`/q/${q.slug}/`)}>{q.text}</a><br /><span class="who">{q.answers.filter((a) => a.items.includes(p.slug)).map((a) => a.name).join(' · ')} · {weekLabel(q.week)} 측정</span></span></li>
           ))}
         </ul>
-        <Source href={gr.e(p.slug)} week={week} label={`GenRank.com의 ${p.name} 페이지`} />
+        <Source href={gr.e(p.slug)} week={pWeek} label={`GenRank.com의 ${p.name} 페이지`} />
       </section>
       {alts.length > 0 && (
         <section class="sheet stack">

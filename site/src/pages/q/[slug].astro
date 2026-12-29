@@ -2,7 +2,7 @@
 import Base from '../../layouts/Base.astro';
 import Seal from '../../components/Seal.astro';
 import Source from '../../components/Source.astro';
-import { questions, itemsOf, tally, catOf, gr, u, pid, weekLabel, type Question } from '../../lib/data';
+import { week as latest, questions, itemsOf, tally, catOf, gr, u, pid, weekLabel, type Question } from '../../lib/data';
 export const getStaticPaths = () => questions.map((q) => ({ params: { slug: q.slug }, props: { q } }));
 const { q } = Astro.props as { q: Question };
 const items = itemsOf(q).filter((x) => x.p.match !== 'not_product');
@@ -16,9 +16,12 @@ const description = t.judged
   ? `AI ${q.answers.length}곳이 이 질문에 추천한 ${cat.name} ${t.all}개 중 영양성분을 확인한 ${t.judged}개를 검수했습니다. 반려 ${t.fail}개, 통과 ${t.pass}개. ${weekLabel(q.week)} 측정.`
   : `AI ${q.answers.length}곳이 이 질문에 추천한 ${cat.name} ${t.all}개 목록입니다. ${weekLabel(q.week)} 측정.`;
 const ld = JSON.stringify({ '@context': 'https://schema.org', '@type': 'ItemList', name: title, description, url: new URL(u(`/q/${q.slug}/`), Astro.site).href, dateModified: q.week, isBasedOn: gr.q(q.slug), numberOfItems: fail.length + pass.length, itemListElement: [...fail, ...pass].map((x, i) => ({ '@type': 'ListItem', position: i + 1, name: `${x.p.name} (${x.p.verdict?.status === 'fail' ? '반려' : '통과'})`, url: new URL(u(`/p/${pid(x.p.slug)}/`), Astro.site).href })) });
+const abs = (p: string) => new URL(u(p), Astro.site).href;
+const crumb = JSON.stringify({ '@context': 'https://schema.org', '@type': 'BreadcrumbList', itemListElement: [{ '@type': 'ListItem', position: 1, name: '식판 검수', item: abs('/') }, { '@type': 'ListItem', position: 2, name: '질문별', item: abs('/q/') }, { '@type': 'ListItem', position: 3, name: cat.name, item: abs(`/c/${cat.key}/`) }, { '@type': 'ListItem', position: 4, name: q.text, item: abs(`/q/${q.slug}/`) }] });
 ---
 <Base title={title} description={description} path={`/q/${q.slug}/`} og={`/og/q/${q.slug}.png`}>
   <script slot="head" type="application/ld+json" set:html={ld} />
+  <script slot="head" type="application/ld+json" set:html={crumb} />
   <section class="stack" style="padding: 18px 0 8px">
     <p class="small"><a href={u('/q/')}>질문별</a> / <a href={u(`/c/${cat.key}/`)}>{cat.name}</a></p>
     <h1>“{q.text}”</h1>
@@ -27,6 +30,7 @@ const ld = JSON.stringify({ '@context': 'https://schema.org', '@type': 'ItemList
       {t.judged > 0 ? <>식약처 자료에서 영양성분을 확인한 <b>{t.judged}개 중 {t.fail}개가 반려</b>입니다.</> : <>아직 식약처 자료와 맞춰 본 제품이 없습니다.</>}
     </p>
     <Source href={gr.q(q.slug)} week={q.week} label="GenRank.com에서 AI 답변 원문 보기" />
+    {q.week !== latest && <p class="note">이 질문은 {weekLabel(q.week)} 이후 다시 측정되지 않아 마지막 답을 보여 줍니다.</p>}
     <p><a class="btn" href={u(`/?q=${q.slug}`)}>이 질문으로 식판에 담아 보기</a></p>
   </section>
 
