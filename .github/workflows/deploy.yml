@@ -26,8 +26,15 @@ jobs:
           cache: npm
           cache-dependency-path: site/package-lock.json
       - name: 한글 글꼴 (공유 그림용)
-        timeout-minutes: 6
-        run: sudo apt-get update -qq && sudo apt-get install -y -qq fonts-noto-cjk
+        timeout-minutes: 12
+        run: |
+          # 꾸러미 서버가 느릴 때가 있어 시간제한을 걸고 세 번까지 다시 받는다
+          for i in 1 2 3; do
+            sudo timeout 90 apt-get update -qq || true
+            if sudo timeout 150 apt-get install -y -qq fonts-noto-cjk; then break; fi
+            sleep 5
+          done
+          fc-list | grep -qi "Noto Sans CJK"
       # 받기나 만들기가 실패하면(키 없음, 한도 초과, 빈 응답) 지난 데이터를 되돌려 놓고 그대로 배포한다
       - name: GenRank.com 주간 데이터 받아 판정 데이터 만들기
         if: github.event_name != 'push'
