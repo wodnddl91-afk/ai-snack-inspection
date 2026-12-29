@@ -8,6 +8,7 @@ const ogUrl = new URL(u(og), Astro.site).href;
 const pageLd = JSON.stringify({ '@context': 'https://schema.org', '@type': 'WebPage', name: title, description, url: canonical, inLanguage: 'ko', isPartOf: { '@type': 'WebSite', name: 'AI 간식 검수일지', url: new URL(u('/'), Astro.site).href }, dateModified: week });
 const nav = [
   { href: '/', label: '식판 검수' },
+  { href: '/weekly/', label: '이번 주' },
   { href: '/q/', label: '질문별' },
   { href: '/about/', label: '기준과 출처' },
 ];

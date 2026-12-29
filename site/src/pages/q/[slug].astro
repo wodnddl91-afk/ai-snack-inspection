@@ -1,4 +1,5 @@
 ---
+import { pack } from '../../lib/pack';
 import Base from '../../layouts/Base.astro';
 import Seal from '../../components/Seal.astro';
 import Source from '../../components/Source.astro';
@@ -20,6 +21,7 @@ const description = t.judged
 const ld = JSON.stringify({ '@context': 'https://schema.org', '@type': 'ItemList', name: title, description, url: new URL(u(`/q/${q.slug}/`), Astro.site).href, dateModified: q.week, isBasedOn: gr.q(q.slug), numberOfItems: fail.length + pass.length, itemListElement: [...fail, ...pass].map((x, i) => ({ '@type': 'ListItem', position: i + 1, name: `${x.p.name} (${x.p.verdict?.status === 'fail' ? '반려' : '통과'})`, url: new URL(u(`/p/${pid(x.p.slug)}/`), Astro.site).href })) });
 const abs = (p: string) => new URL(u(p), Astro.site).href;
 const crumb = JSON.stringify({ '@context': 'https://schema.org', '@type': 'BreadcrumbList', itemListElement: [{ '@type': 'ListItem', position: 1, name: '식판 검수', item: abs('/') }, { '@type': 'ListItem', position: 2, name: '질문별', item: abs('/q/') }, { '@type': 'ListItem', position: 3, name: cat.name, item: abs(`/c/${cat.key}/`) }, { '@type': 'ListItem', position: 4, name: q.text, item: abs(`/q/${q.slug}/`) }] });
+const catName = cat.name;
 ---
 <Base title={title} description={description} path={`/q/${q.slug}/`} og={`/og/q/${q.slug}.png`}>
   <script slot="head" type="application/ld+json" set:html={ld} />
@@ -52,11 +54,12 @@ const crumb = JSON.stringify({ '@context': 'https://schema.org', '@type': 'Bread
   {fail.length > 0 && (
     <section class="sheet stack" style="margin-top:18px">
       <h2>반려 {fail.length}개</h2>
-      <ul class="list">
+      <ul class="list shelf-list">
         {fail.map((x) => (
           <li>
-            <Seal status="fail" size="sm" />
+            <span class="pk-thumb" set:html={pack({ n: x.p.name }, catName)} />
             <span class="grow"><a href={u(`/p/${pid(x.p.slug)}/`)}><b>{x.p.name}</b></a><br /><span class="who">{x.by.join(' · ')} 추천 · {x.p.verdict!.hits!.join(', ')} · <a href={gr.e(x.p.slug)} rel="noopener">GenRank 원문</a></span></span>
+            <Seal status="fail" size="sm" />
           </li>
         ))}
       </ul>
@@ -65,11 +68,12 @@ const crumb = JSON.stringify({ '@context': 'https://schema.org', '@type': 'Bread
   {pass.length > 0 && (
     <section class="sheet stack" style="margin-top:18px">
       <h2>통과 {pass.length}개</h2>
-      <ul class="list">
+      <ul class="list shelf-list">
         {pass.map((x) => (
           <li>
-            <Seal status="pass" size="sm" />
+            <span class="pk-thumb" set:html={pack({ n: x.p.name }, catName)} />
             <span class="grow"><a href={u(`/p/${pid(x.p.slug)}/`)}><b>{x.p.name}</b></a><br /><span class="who">{x.by.join(' · ')} 추천 · {x.p.verdict!.serving}{x.p.verdict!.unit}에 {x.p.verdict!.per!.kcal}kcal, 당류 {x.p.verdict!.per!.sugar}g · <a href={gr.e(x.p.slug)} rel="noopener">GenRank 원문</a></span></span>
+            <Seal status="pass" size="sm" />
           </li>
         ))}
       </ul>

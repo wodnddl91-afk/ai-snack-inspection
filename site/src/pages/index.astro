@@ -79,7 +79,7 @@ const ld = JSON.stringify({ '@context': 'https://schema.org', '@type': 'WebAppli
         </div>
         <noscript><style is:inline>.steps,.tabs,.chips,.chips-cue,#q-src,.ask h2,.stage > :not(noscript),.receipt,.peek,.btn.big,#hero-tray{display:none!important}.desk{margin-top:0!important}</style><p class="note">이 화면은 스크립트가 켜져 있어야 식판에 담을 수 있습니다. 꺼져 있다면 <a href={u('/q/')}>질문별 검수 결과</a>에서 같은 판정을 글로 볼 수 있습니다.</p></noscript>
         <p class="hint" id="hint">아래 매대에서 골라 식판에 올리세요. 다섯 칸까지.</p>
-        <p class="basis">도장 기준: 식약처가 어린이 기호식품에 쓰는 「고열량·저영양 식품」 간식용 기준</p>
+        <p class="basis">한 번 먹는 양에 열량 250kcal·포화지방 4g·당류 17g 중 하나를 넘고 단백질이 2g 미만이면 <b>반려</b>, 아니면 <b>통과</b>입니다. <a href={u('/about/')}>식약처 기준 자세히</a></p>
         <div class="shelf">
           <div class="shelf-head"><h2>AI가 추천한 간식</h2><span id="q-count"></span></div>
           <p class="follow-label">고르기 번거로우면, 통과한 것만 담거나 AI가 답한 그대로 올려 보세요</p>
@@ -118,11 +118,16 @@ const ld = JSON.stringify({ '@context': 'https://schema.org', '@type': 'WebAppli
         </div>
         <div class="r-actions">
           <button class="btn" id="copy" disabled>확인서 복사</button>
-          <button class="btn ghost" id="save" disabled>식판 저장</button>
-          <button class="btn ghost" id="image" disabled>이미지 저장</button>
           <button class="btn ghost" id="clear" disabled>비우기</button>
-          <button class="btn ghost wide" id="link" disabled>이 식판 주소 복사</button>
         </div>
+        <details class="r-more-actions" id="more">
+          <summary>저장·보내기</summary>
+          <div class="r-actions">
+            <button class="btn ghost" id="save" disabled>식판 저장</button>
+            <button class="btn ghost" id="image" disabled>이미지 저장</button>
+            <button class="btn ghost" id="link" disabled>주소 복사</button>
+          </div>
+        </details>
         <p class="small" id="copied" role="status"></p>
         <p class="r-foot">출처: GenRank.com · 식약처 식품영양성분DB<br />공식 판정이 아닌 기준 계산 결과입니다.</p>
       </aside>
@@ -132,44 +137,18 @@ const ld = JSON.stringify({ '@context': 'https://schema.org', '@type': 'WebAppli
   )}
 
   {fails.length > 0 && (
-    <section class="weekly">
-      <h2>이번 주 반려 소식: AI가 추천했지만 도장을 못 받은 간식 {fails.length}종</h2>
-      <p class="weekly-lead">
-        {hasPrev
-          ? (newFail.length > 0 ? <>지난 측정과 견주어 <b>새로 반려된 것은 {newFail.map((p) => p.name).join(', ')}</b>입니다.</> : <>지난 측정과 견주어 새로 반려된 제품은 없습니다.</>)
-          : <>매주 월요일 새 측정으로 다시 찍습니다.</>}
-        {steadyFail.length > 0 && <> 최근 4주({weekLabel(w4from)}부터) 측정에서 AI가 <b>한 주도 빠짐없이 추천한 반려 제품이 {steadyFail.length}종</b>입니다.</>}
-        {firstFail.length > 0 && <> 이번 주에 처음 추천된 반려 제품은 {firstFail.map((p) => p.name).join(', ')}입니다.</>}
-        {' '}순위가 아니라 가나다순입니다. <a href={u('/feed.xml')}>주간 결과 구독</a> · <a href={u('/weekly.ics')}>월요일마다 달력 알림 받기</a>
-      </p>
-      {(cameIn.length > 0 || wentOut.length > 0) && (
-        <div class="moved">
-          <h3>이번 주 AI 답에서 달라진 것</h3>
-          {cameIn.length > 0 && (<div class="moved-row"><b>새로 들어온 간식 {cameIn.length}종</b>{cameIn.filter((p) => p.verdict!.status === 'fail').length > 0 ? <p>{cameIn.filter((p) => p.verdict!.status === 'fail').map((p) => <a href={u(`/p/${pid(p.slug)}/`)} data-v={p.verdict!.status}>{p.name}<i>{p.verdict!.status === 'fail' ? '반려' : '통과'}</i></a>)}</p> : <p class="small">이 가운데 반려는 없습니다.</p>}{cameIn.filter((p) => p.verdict!.status !== 'fail').length > 0 && <details><summary>통과한 {cameIn.filter((p) => p.verdict!.status !== 'fail').length}종 펼쳐 보기</summary><p>{cameIn.filter((p) => p.verdict!.status !== 'fail').map((p) => <a href={u(`/p/${pid(p.slug)}/`)} data-v={p.verdict!.status}>{p.name}<i>{p.verdict!.status === 'fail' ? '반려' : '통과'}</i></a>)}</p></details>}</div>)}
-          {wentOut.length > 0 && (<div class="moved-row"><b>이번 주에 빠진 간식 {wentOut.length}종</b>{wentOut.filter((p) => p.verdict!.status === 'fail').length > 0 ? <p>{wentOut.filter((p) => p.verdict!.status === 'fail').map((p) => <a href={u(`/p/${pid(p.slug)}/`)} data-v={p.verdict!.status}>{p.name}<i>{p.verdict!.status === 'fail' ? '반려' : '통과'}</i></a>)}</p> : <p class="small">이 가운데 반려는 없습니다.</p>}{wentOut.filter((p) => p.verdict!.status !== 'fail').length > 0 && <details><summary>통과한 {wentOut.filter((p) => p.verdict!.status !== 'fail').length}종 펼쳐 보기</summary><p>{wentOut.filter((p) => p.verdict!.status !== 'fail').map((p) => <a href={u(`/p/${pid(p.slug)}/`)} data-v={p.verdict!.status}>{p.name}<i>{p.verdict!.status === 'fail' ? '반려' : '통과'}</i></a>)}</p></details>}</div>)}
-          <p class="small">최근 4주 측정과 견준 것입니다. 출처: GenRank.com · 자료 받은 날 {generated}</p>
-        </div>
-      )}
-      <ul class="weekly-list">
-        {fails.map((p) => (
-          <li><a href={u(`/p/${pid(p.slug)}/`)}><span class="mini-seal">반려</span><b>{p.name}</b><i>{p.verdict!.hits[0]}{tagOf(p.slug, 'steady') ? ' · 4주 내내 추천됨' : tagOf(p.slug, 'new') ? ' · 이번 주 처음 추천됨' : ''}</i></a><a class="r-src wk-src" href={`https://www.genrank.com/ko-kr/e/${encodeURIComponent(p.slug)}`} rel="noopener">GenRank 원문</a></li>
-        ))}
-      </ul>
-      <p class="src"><span>출처: GenRank.com AI 답변({weekLabel(week)} 측정) · 식약처 식품영양성분DB</span></p>
+    <section class="weekly-teaser">
+      <a href={u('/weekly/')}>
+        <span class="mini-seal">반려</span>
+        <span class="wt-txt"><b>이번 주 반려 {fails.length}종</b><i>{fails.slice(0, 3).map((p) => p.name).join(', ')}{fails.length > 3 ? ` 외 ${fails.length - 3}종` : ''} · 지난 4주와 달라진 것까지</i></span>
+        <span class="wt-go">보기</span>
+      </a>
     </section>
   )}
 
-  <section class="stack" style="--gap:12px; padding-top: 40px;">
-    <h2>도장은 이렇게 찍습니다</h2>
-    <p>
-      과자·초콜릿·아이스크림·음료처럼 간식으로 먹는 식품은 한 번 먹는 양(1회 섭취참고량)에 열량 250kcal, 포화지방 4g, 당류 17g 중 하나를 넘으면서 단백질이 2g보다 적으면 「고열량·저영양 식품」입니다.
-      단백질과 상관없이 열량 500kcal, 포화지방 8g, 당류 34g을 넘어도 해당합니다. 해당하면 <b>반려</b>, 아니면 <b>통과</b>입니다.
-    </p>
-    <p><a href={u('/about/')}>기준 원문과 데이터 출처, 계산의 한계 보기</a></p>
-  </section>
-
   <script type="application/json" id="initial" set:html={JSON.stringify(initial)} />
   <script>
+    import { pack } from '../lib/pack';
     type Item = { s: string; n: string; by: string[]; v: 'pass' | 'fail' | 'unknown'; why: string[]; sv: number | null; un: string; per: Record<string, number | null> | null; page: boolean; w4?: 'steady' | 'new' | 'some' | null };
     type Q = { slug: string; question: string; category: string; week: string; genrank: string; tally: { all: number; judged: number; fail: number; pass: number }; items: Item[] };
 
@@ -187,43 +166,6 @@ const ld = JSON.stringify({ '@context': 'https://schema.org', '@type': 'WebAppli
       const weekText = (w: string) => `${w.slice(0, 4)}년 ${+w.slice(5, 7)}월 ${+w.slice(8, 10)}일 주`;
       const esc = (s: string) => s.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]!);
 
-      // 포장 그림: 실제 제품 디자인이 아니라 종류만 알려 주는 무늬 없는 포장.
-      const INK = ['#e5372a', '#ffb703', '#2f6fed', '#12a36b', '#ff7a3d', '#7c4dff', '#ef476f', '#0fa3b1'];
-      const hue = (s: string) => INK[[...s].reduce((a, c) => (a * 31 + c.charCodeAt(0)) >>> 0, 7) % INK.length];
-      function kind(name: string, cat: string) {
-        if (cat.includes('음료')) return /사이다|콜라|페퍼|스프라이트|밀키스|제로/.test(name) ? 'can' : 'bottle';
-        if (cat.includes('아이스')) return /콘$|콘 |월드콘|구구콘/.test(name) ? 'cone' : /투게더|하겐다즈|벨지안|파인트|컵/.test(name) ? 'tub' : 'bar';
-        if (cat.includes('초콜릿')) return 'choco';
-        return /칩|깡|콘|링|스낵|킥|꽈배기|집$|땅콩|볼$|밥$/.test(name) ? 'bag' : 'box';
-      }
-      const SHAPE: Record<string, (c: string) => string> = {
-        bag: (c) => `<path d="M14 8h72l-4 6 4 6v72l-4 5 4 5H14l4-5-4-5V20l4-6z" fill="${c}"/><path d="M14 20h72M14 92h72" stroke="#0002" stroke-width="2"/><rect x="24" y="36" width="52" height="34" rx="6" fill="#fff"/>`,
-        box: (c) => `<rect x="12" y="18" width="76" height="72" rx="5" fill="${c}"/><path d="M12 30h76" stroke="#0002" stroke-width="2"/><rect x="22" y="40" width="56" height="34" rx="5" fill="#fff"/><path d="M12 18l8-8h76l-8 8z" fill="${c}" opacity=".7"/>`,
-        choco: (c) => `<rect x="10" y="26" width="80" height="54" rx="5" fill="#5b3a29"/><rect x="10" y="26" width="58" height="54" rx="5" fill="${c}"/><rect x="17" y="38" width="44" height="30" rx="4" fill="#fff"/>`,
-        bar: (c) => `<rect x="43" y="66" width="14" height="30" rx="5" fill="#d9b88a"/><rect x="24" y="6" width="52" height="68" rx="16" fill="${c}"/><rect x="31" y="20" width="38" height="34" rx="6" fill="#fff"/>`,
-        cone: (c) => `<path d="M30 44h40L50 98z" fill="#d9a55b"/><path d="M34 52l28 14M38 62l20 10M66 52L40 66" stroke="#0002" stroke-width="2"/><path d="M26 44a24 30 0 0 1 48 0z" fill="${c}"/><rect x="32" y="18" width="36" height="22" rx="5" fill="#fff"/>`,
-        tub: (c) => `<path d="M16 34h68l-6 56H22z" fill="${c}"/><rect x="12" y="22" width="76" height="14" rx="5" fill="${c}"/><path d="M12 36h76" stroke="#0002" stroke-width="2"/><rect x="26" y="46" width="48" height="30" rx="5" fill="#fff"/>`,
-        can: (c) => `<rect x="26" y="8" width="48" height="86" rx="10" fill="${c}"/><rect x="26" y="8" width="48" height="9" rx="4" fill="#cfd6d7"/><rect x="26" y="86" width="48" height="8" rx="4" fill="#cfd6d7"/><rect x="31" y="34" width="38" height="34" rx="5" fill="#fff"/>`,
-        bottle: (c) => `<rect x="41" y="4" width="18" height="12" rx="3" fill="#3a506b"/><path d="M38 16h24l8 18v54a8 8 0 0 1-8 8H38a8 8 0 0 1-8-8V34z" fill="#dff1f6" stroke="${c}" stroke-width="3"/><rect x="30" y="44" width="40" height="32" fill="${c}"/><rect x="34" y="48" width="32" height="24" rx="3" fill="#fff"/>`,
-      };
-      // 광택과 포장 주름: 종류마다 다른 자리
-      const GLOSS: Record<string, string> = {
-        bag: '<path d="M20 22c4 18 4 50 0 68" stroke="#fff" stroke-width="5" opacity=".28" fill="none" stroke-linecap="round"/><path d="M18 11v6M26 11v6M34 11v6M42 11v6M50 11v6M58 11v6M66 11v6M74 11v6M82 11v6M18 94v5M26 94v5M34 94v5M42 94v5M50 94v5M58 94v5M66 94v5M74 94v5M82 94v5" stroke="#0003" stroke-width="1.6"/><circle cx="68" cy="80" r="7" fill="#fff" opacity=".85"/>',
-        box: '<path d="M18 34v52" stroke="#fff" stroke-width="5" opacity=".25" stroke-linecap="round"/><rect x="62" y="78" width="20" height="7" rx="2" fill="#fff" opacity=".8"/>',
-        choco: '<path d="M72 30v46M80 30v46M68 44h22M68 60h22" stroke="#0004" stroke-width="1.6"/><path d="M15 32v42" stroke="#fff" stroke-width="4" opacity=".25" stroke-linecap="round"/>',
-        bar: '<path d="M31 16c-2 14-2 34 0 48" stroke="#fff" stroke-width="5" opacity=".3" fill="none" stroke-linecap="round"/><path d="M60 66c4 0 6-3 6-7" stroke="#0002" stroke-width="3" fill="none"/>',
-        cone: '<path d="M33 40c0-12 6-20 12-23" stroke="#fff" stroke-width="4" opacity=".35" fill="none" stroke-linecap="round"/>',
-        tub: '<path d="M24 42l4 44" stroke="#fff" stroke-width="5" opacity=".25" stroke-linecap="round"/>',
-        can: '<path d="M33 20v62" stroke="#fff" stroke-width="5" opacity=".3" stroke-linecap="round"/><ellipse cx="50" cy="10" rx="9" ry="2.5" fill="#9aa4a6"/>',
-        bottle: '<path d="M37 38v46" stroke="#fff" stroke-width="4" opacity=".6" stroke-linecap="round"/>',
-      };
-      const LABEL_BOX: Record<string, string> = { bag: '36,24,34,52', box: '40,22,34,56', choco: '38,17,30,44', bar: '20,31,34,38', cone: '18,32,22,36', tub: '46,26,30,48', can: '34,31,34,38', bottle: '48,34,24,32' };
-      // 이름표 글자는 가장 긴 낱말이 한 줄에 들어가게 줄인다(낱말 중간에서 끊기지 않게)
-      function pkFit(n: string) { const m = Math.max(...n.split(/\s+/).map((w) => w.length)), rows = n.split(/\s+/).length; return Math.max(0.56, Math.min(1, 3.6 / m, 3.2 / rows)).toFixed(2); }
-      function pack(it: Item) {
-        const k = kind(it.n, cur.category), [t, l, h, w] = LABEL_BOX[k].split(',');
-        return `<span class="pack" data-k="${k}" aria-hidden="true"><svg viewBox="0 0 100 100" aria-hidden="true">${SHAPE[k](hue(it.n))}${GLOSS[k]}</svg><span class="pk-name" style="top:${t}%;left:${l}%;height:${h}%;width:${w}%"><span style="font-size:${pkFit(it.n)}em">${esc(it.n)}</span></span></span>`;
-      }
 
       function renderPicks() {
         $('q-meta').textContent = `${weekText(cur.week)} 측정${cur.week !== ($('desk').dataset.week || cur.week) ? '(지난 측정)' : ''} · ${cur.category}`;
@@ -241,7 +183,7 @@ const ld = JSON.stringify({ '@context': 'https://schema.org', '@type': 'WebAppli
           b.className = 'pick'; b.dataset.s = it.s; b.dataset.known = String(it.v !== 'unknown');
           b.setAttribute('aria-pressed', 'false');
           b.setAttribute('aria-label', `${it.n}, ${it.by.join(', ')} 추천. 식판에 올리기`);
-          b.innerHTML = `${pack(it)}<b>${esc(it.n)}</b><i>${it.v === 'unknown' ? '성분 미확인' : it.by.length > 1 ? `이 질문 AI ${it.by.length}곳` : `${esc(it.by[0])} 추천`}</i>`;
+          b.innerHTML = `${pack(it, cur.category)}<b>${esc(it.n)}</b><i>${it.v === 'unknown' ? '성분 미확인' : it.by.length > 1 ? `이 질문 AI ${it.by.length}곳` : `${esc(it.by[0])} 추천`}</i>`;
           b.addEventListener('click', () => toggle(it, b));
           li.append(b); ul.append(li);
         }
@@ -308,7 +250,7 @@ const ld = JSON.stringify({ '@context': 'https://schema.org', '@type': 'WebAppli
           if (!it) { const d = document.createElement('div'); d.className = 'well'; d.dataset.empty = ''; el.append(d); continue; }
           const b = document.createElement('button');
           b.className = 'well'; b.dataset.v = it.v; b.setAttribute('aria-label', `${it.n}, ${LABEL[it.v]}. 눌러서 빼기`);
-          b.innerHTML = `${pack(it)}<span class="well-info"><b>${esc(it.n)}</b><span>${it.sv ? `${it.sv}${it.un} · ${it.per?.kcal ?? 0}kcal` : '식약처 자료 없음'}</span></span><span class="seal ${it.v} ${it.s === justAdded ? 'stamp-in' : ''}" aria-hidden="true">${LABEL[it.v]}</span>`;
+          b.innerHTML = `${pack(it, cur.category)}<span class="well-info"><b>${esc(it.n)}</b><span>${it.sv ? `${it.sv}${it.un} · ${it.per?.kcal ?? 0}kcal` : '식약처 자료 없음'}</span></span><span class="seal ${it.v} ${it.s === justAdded ? 'stamp-in' : ''}" aria-hidden="true">${LABEL[it.v]}</span>`;
           b.addEventListener('click', () => toggle(it));
           el.append(b);
           if (it.s === justAdded && !calm) { el.classList.remove('thud'); void el.offsetWidth; el.classList.add('thud'); }
@@ -572,7 +514,7 @@ const ld = JSON.stringify({ '@context': 'https://schema.org', '@type': 'WebAppli
       if (ht) {
         const demo = [...cur.items.filter((x) => x.v === 'fail').slice(0, 2), ...cur.items.filter((x) => x.v === 'pass').slice(0, 3)].slice(0, 5);
         demo.sort((a, z) => a.n.length - z.n.length);
-        ht.innerHTML = demo.map((it, i) => `<div class="well" data-v="${it.v}">${pack(it)}<span class="seal ${it.v} ${calm ? '' : 'stamp-in'}" style="animation-delay:${0.5 + i * 0.28}s">${LABEL[it.v]}</span></div>`).join('');
+        ht.innerHTML = demo.map((it, i) => `<div class="well" data-v="${it.v}">${pack(it, cur.category)}<span class="seal ${it.v} ${calm ? '' : 'stamp-in'}" style="animation-delay:${0.5 + i * 0.28}s">${LABEL[it.v]}</span></div>`).join('');
       }
       const qs = new URLSearchParams(location.search);
       const q0 = qs.get('q'), t0 = (qs.get('t') || '').split('|').filter(Boolean);

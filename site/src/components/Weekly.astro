@@ -1,0 +1,46 @@
+---
+import { pack } from '../lib/pack';
+import { questions, judged, week, weekLabel, u, changeOf, products, pid, generated, catOf } from '../lib/data';
+// 이번 주 반려 제품(추천 많이 받은 순)과, 지난 측정 대비 새로 반려된 제품
+const thisWeek = new Set(questions.filter((q) => q.week === week).flatMap((q) => q.answers.flatMap((a) => a.items)));
+const fails = judged.filter((p) => p.verdict!.status === 'fail' && thisWeek.has(p.slug)).sort((a, b) => a.name.localeCompare(b.name, 'ko'));
+const newFail = [...new Set(questions.flatMap((q) => changeOf(q).added))].map((s) => products[s]).filter(Boolean);
+const hasPrev = questions.some((q) => changeOf(q).prevWeek);
+const cur4 = questions.filter((q) => q.week === week && q.w4);
+const tagOf = (slug: string, t: string) => cur4.some((q) => q.w4!.tag[slug] === t);
+const curQs = questions.filter((q) => q.week === week);
+const bySlug = new Map(judged.map((p) => [p.slug, p]));
+const pickBy = (slugs: string[]) => [...new Set(slugs)].map((s) => bySlug.get(s)).filter((p): p is NonNullable<typeof p> => !!p).sort((a, b) => a.name.localeCompare(b.name, 'ko'));
+const cameIn = pickBy(curQs.flatMap((q) => Object.entries(q.w4?.tag ?? {}).filter(([, t]) => t === 'new').map(([s]) => s)));
+const wentOut = pickBy(curQs.flatMap((q) => q.w4?.gone ?? [])).filter((p) => !thisWeek.has(p.slug));
+const steadyFail = fails.filter((p) => tagOf(p.slug, 'steady'));
+const firstFail = fails.filter((p) => !tagOf(p.slug, 'steady') && tagOf(p.slug, 'new'));
+const w4from = cur4[0]?.w4?.from || '';
+---
+    <section class="weekly">
+  <h1>이번 주 반려 {fails.length}종</h1>
+  <p class="lead">AI가 추천했지만 도장을 못 받은 간식입니다.</p>
+  <p class="weekly-lead">
+    {hasPrev
+      ? (newFail.length > 0 ? <>지난 측정과 견주어 <b>새로 반려된 것은 {newFail.map((p) => p.name).join(', ')}</b>입니다.</> : <>지난 측정과 견주어 새로 반려된 제품은 없습니다.</>)
+      : <>매주 월요일 새 측정으로 다시 찍습니다.</>}
+    {steadyFail.length > 0 && <> 최근 4주({weekLabel(w4from)}부터) 측정에서 AI가 <b>한 주도 빠짐없이 추천한 반려 제품이 {steadyFail.length}종</b>입니다.</>}
+    {firstFail.length > 0 && <> 이번 주에 처음 추천된 반려 제품은 {firstFail.map((p) => p.name).join(', ')}입니다.</>}
+    
+  </p>
+  {(cameIn.length > 0 || wentOut.length > 0) && (
+    <div class="moved">
+      <h3>이번 주 AI 답에서 달라진 것</h3>
+      {cameIn.length > 0 && (<div class="moved-row"><b>새로 들어온 간식 {cameIn.length}종</b>{cameIn.filter((p) => p.verdict!.status === 'fail').length > 0 ? <p>{cameIn.filter((p) => p.verdict!.status === 'fail').map((p) => <a href={u(`/p/${pid(p.slug)}/`)} data-v={p.verdict!.status}>{p.name}<i>{p.verdict!.status === 'fail' ? '반려' : '통과'}</i></a>)}</p> : <p class="small">이 가운데 반려는 없습니다.</p>}{cameIn.filter((p) => p.verdict!.status !== 'fail').length > 0 && <details><summary>통과한 {cameIn.filter((p) => p.verdict!.status !== 'fail').length}종 펼쳐 보기</summary><p>{cameIn.filter((p) => p.verdict!.status !== 'fail').map((p) => <a href={u(`/p/${pid(p.slug)}/`)} data-v={p.verdict!.status}>{p.name}<i>{p.verdict!.status === 'fail' ? '반려' : '통과'}</i></a>)}</p></details>}</div>)}
+      {wentOut.length > 0 && (<div class="moved-row"><b>이번 주에 빠진 간식 {wentOut.length}종</b>{wentOut.filter((p) => p.verdict!.status === 'fail').length > 0 ? <p>{wentOut.filter((p) => p.verdict!.status === 'fail').map((p) => <a href={u(`/p/${pid(p.slug)}/`)} data-v={p.verdict!.status}>{p.name}<i>{p.verdict!.status === 'fail' ? '반려' : '통과'}</i></a>)}</p> : <p class="small">이 가운데 반려는 없습니다.</p>}{wentOut.filter((p) => p.verdict!.status !== 'fail').length > 0 && <details><summary>통과한 {wentOut.filter((p) => p.verdict!.status !== 'fail').length}종 펼쳐 보기</summary><p>{wentOut.filter((p) => p.verdict!.status !== 'fail').map((p) => <a href={u(`/p/${pid(p.slug)}/`)} data-v={p.verdict!.status}>{p.name}<i>{p.verdict!.status === 'fail' ? '반려' : '통과'}</i></a>)}</p></details>}</div>)}
+      <p class="small">최근 4주 측정과 견준 것입니다. 출처: GenRank.com · 자료 받은 날 {generated}</p>
+    </div>
+  )}
+  <ul class="weekly-list">
+    {fails.map((p) => (
+      <li><span class="pk-thumb" set:html={pack({ n: p.name }, catOf(p.cats[0])?.name ?? '')} /><a href={u(`/p/${pid(p.slug)}/`)}><b>{p.name}</b><i>{p.verdict!.hits[0]}{tagOf(p.slug, 'steady') ? ' · 4주 내내 추천됨' : tagOf(p.slug, 'new') ? ' · 이번 주 처음 추천됨' : ''}</i></a><a class="r-src wk-src" href={`https://www.genrank.com/ko-kr/e/${encodeURIComponent(p.slug)}`} rel="noopener">GenRank 원문</a><span class="mini-seal">반려</span></li>
+    ))}
+  </ul>
+  <p class="small">순위가 아니라 가나다순입니다. <a href={u('/feed.xml')}>주간 결과 구독</a> · <a href={u('/weekly.ics')}>월요일마다 달력 알림 받기</a></p>
+  <p class="src"><span>출처: GenRank.com AI 답변({weekLabel(week)} 측정) · 식약처 식품영양성분DB</span></p>
+</section>
