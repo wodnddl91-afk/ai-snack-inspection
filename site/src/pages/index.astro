@@ -77,7 +77,7 @@ const ld = JSON.stringify({ '@context': 'https://schema.org', '@type': 'WebAppli
         <div class="tray" id="tray" aria-label="검수 식판">
           {[0, 1, 2, 3, 4].map(() => <div class="well" data-empty></div>)}
         </div>
-        <noscript><style is:inline>.steps,.tabs,.chips,.chips-cue,#q-src,.ask h2,.stage > :not(noscript),.receipt,.peek,.btn.big,#hero-tray{display:none!important}.desk{margin-top:0!important}</style><p class="note">이 화면은 스크립트가 켜져 있어야 식판에 담을 수 있습니다. 꺼져 있다면 <a href={u('/q/')}>질문별 검수 결과</a>에서 같은 판정을 글로 볼 수 있습니다.</p></noscript>
+        <noscript><style is:inline>.steps,.tabs,.chips,.chips-cue,#q-src,.ask h2,.stage > :not(noscript),.receipt,.peek,.btn.big,#hero-tray{display:none!important}.desk{margin-top:0!important}.hero{grid-template-columns:1fr!important}</style><p class="note">이 화면은 스크립트가 켜져 있어야 식판에 담을 수 있습니다. 꺼져 있다면 <a href={u('/q/')}>질문별 검수 결과</a>에서 같은 판정을 글로 볼 수 있습니다.</p></noscript>
         <p class="hint" id="hint">아래 매대에서 골라 식판에 올리세요. 다섯 칸까지.</p>
         <p class="basis">한 번 먹는 양에 열량 250kcal·포화지방 4g·당류 17g 중 하나를 넘고 단백질이 2g 미만이면 <b>반려</b>, 아니면 <b>통과</b>입니다. <a href={u('/about/')}>식약처 기준 자세히</a></p>
         <div class="shelf">
@@ -170,7 +170,9 @@ const ld = JSON.stringify({ '@context': 'https://schema.org', '@type': 'WebAppli
 
       function renderPicks() {
         $('q-meta').textContent = `${weekText(cur.week)} 측정${cur.week !== ($('desk').dataset.week || cur.week) ? '(지난 측정)' : ''} · ${cur.category}`;
-        $('q-count').textContent = `AI 추천 ${cur.tally.all}개 · 성분 확인 ${cur.tally.judged}개`;
+        // 매대에 실제로 놓인 수를 적고, 싣지 않은 것은 어디서 볼 수 있는지 알린다
+        const rest = cur.tally.all - cur.items.length;
+        $('q-count').innerHTML = `매대 ${cur.items.length}개 · 성분 확인 ${cur.tally.judged}개` + (rest > 0 ? ` · <a href="${pageBase.replace(/p\/$/, 'q/')}${encodeURIComponent(cur.slug)}/">AI 한 곳만 꼽은 미확인 ${rest}개 보기</a>` : '');
         const old = cur.week !== desk!.dataset.week;
         $('q-src').innerHTML = `<span>출처: <a href="${cur.genrank}" rel="noopener">GenRank.com에서 AI 답변 원문 보기</a></span><span>측정: ${weekText(cur.week)}</span>${old ? '<span class="stale">이 질문은 이 주 이후 다시 측정되지 않아 마지막 답을 보여 줍니다</span>' : ''}`;
         const ul = $('picks');
@@ -210,7 +212,7 @@ const ld = JSON.stringify({ '@context': 'https://schema.org', '@type': 'WebAppli
             const mine = [...cur.items].sort((a, z) => z.by.length - a.by.length).slice(0, 5);
             tray = mine; renderTray(mine[mine.length - 1]?.s);
             followed = 'AI'; renderSum();
-            if (cur.items.length > 5) $('hint').textContent = `AI가 답한 ${cur.items.length}개 가운데 여러 AI가 함께 꼽은 순서로 다섯 개만 올렸습니다. 나머지 ${cur.items.length - 5}개는 매대에 있습니다.`;
+            if (cur.items.length > 5) $('hint').textContent = `매대 ${cur.items.length}개 가운데 여러 AI가 함께 꼽은 순서로 다섯 개만 올렸습니다. 나머지 ${cur.items.length - 5}개는 매대에 있습니다.`;
             $('tray').scrollIntoView({ behavior: calm ? 'auto' : 'smooth', block: 'center' });
           });
           fw.append(b);
@@ -344,7 +346,7 @@ const ld = JSON.stringify({ '@context': 'https://schema.org', '@type': 'WebAppli
         $('recheck').hidden = true;
         $('peek').hidden = !tray.length;
         if (!tray.length) { $('sum-title').textContent = '식판이 비어 있습니다'; $('sum-text').textContent = ''; $('sum-bars').innerHTML = ''; $('swap').innerHTML = ''; return; }
-        const head = followed ? 'AI가 많이 꼽은 ' : '';
+        const head = followed ? 'AI가 많이 꼽은 다섯 개: ' : '';
         $('sum-title').textContent = head + (fails.length ? `${tray.length}칸 중 ${fails.length}칸 반려` : known.length === tray.length ? `${tray.length}칸 모두 통과` : `반려 없음, ${tray.length - known.length}칸은 미확인`);
         for (const t of tray) {
           const li = document.createElement('li');

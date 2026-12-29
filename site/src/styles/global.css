@@ -857,3 +857,4 @@ footer { background: none; color: var(--ink-2); border-top: 2px solid var(--ink)
 .pk-thumb .pk-name > span { display: none; }
 .nf-actions { display: flex; flex-wrap: wrap; gap: 10px; }
 @media (max-width: 600px) { .nf-actions { display: grid; } .nf-actions .btn { width: 100%; text-align: center; justify-content: center; } }
+.shelf-head span a { text-decoration: underline; text-underline-offset: 2px; color: inherit; }
