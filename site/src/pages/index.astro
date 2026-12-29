@@ -21,12 +21,15 @@ const ld = JSON.stringify({ '@context': 'https://schema.org', '@type': 'WebAppli
       <p class="lead">AI가 골라 준 과자·아이스크림·음료를 식판에 담으면 식약처 「고열량·저영양 식품」 기준으로 통과·반려 도장이 찍힙니다.</p>
       <a class="btn big" href="#desk">식판에 담아 보기</a>
     </div>
-    {judged.length > 0 && (
-      <div class="hero-stat" aria-label={`${judged.length}종 중 ${fail}종 반려`}>
-        <span class="hs-num">{fail}<small>/{judged.length}</small></span>
-        <span class="hs-txt">성분을 확인한<br />AI 추천 간식 중<br /><b>반려 도장</b></span>
-      </div>
-    )}
+    <div class="hero-art">
+      <div class="tray hero-tray" id="hero-tray" aria-hidden="true">{[0, 1, 2, 3, 4].map(() => <div class="well" data-empty></div>)}</div>
+      {judged.length > 0 && (
+        <div class="hero-stat" aria-label={`${judged.length}종 중 ${fail}종 반려`}>
+          <span class="hs-num">{fail}<small>/{judged.length}</small></span>
+          <span class="hs-txt">성분을 확인한<br />AI 추천 간식 중<br /><b>반려 도장</b></span>
+        </div>
+      )}
+    </div>
   </section>
 
   {initial ? (
@@ -43,6 +46,11 @@ const ld = JSON.stringify({ '@context': 'https://schema.org', '@type': 'WebAppli
           {usable.map((x) => <option value={x.q.slug} data-cat={x.q.cat} selected={x.q.slug === initial.slug}>{x.q.text}</option>)}
         </select>
         <p class="src" id="q-src"></p>
+        <div class="saved" id="saved" hidden>
+          <h3>저장해 둔 식판</h3>
+          <p class="small">AI 추천은 매주 다시 측정됩니다. 저장한 식판을 열면 그 주의 판정으로 다시 찍어 드립니다.</p>
+          <ul id="saved-list"></ul>
+        </div>
       </div>
 
       <div class="stage">
@@ -52,6 +60,7 @@ const ld = JSON.stringify({ '@context': 'https://schema.org', '@type': 'WebAppli
         <p class="hint" id="hint">아래 매대에서 골라 식판에 올리세요. 다섯 칸까지.</p>
         <div class="shelf">
           <div class="shelf-head"><h2>AI가 추천한 간식</h2><span id="q-count"></span></div>
+          <div class="follow" id="follow" aria-label="한 AI의 추천만 그대로 담기"></div>
           <ul class="picks" id="picks" aria-label="AI가 추천한 제품"></ul>
           <p class="note" id="state" role="status" hidden></p>
         </div>
@@ -68,7 +77,8 @@ const ld = JSON.stringify({ '@context': 'https://schema.org', '@type': 'WebAppli
         <div id="swap" class="stack" style="--gap:8px"></div>
         <div class="r-actions">
           <button class="btn" id="copy" disabled>확인서 복사</button>
-          <button class="btn ghost" id="clear" disabled>식판 비우기</button>
+          <button class="btn ghost" id="save" disabled>식판 저장</button>
+          <button class="btn ghost" id="clear" disabled>비우기</button>
         </div>
         <p class="small" id="copied" role="status"></p>
         <p class="r-foot">출처: GenRank.com · 식약처 식품영양성분DB<br />공식 판정이 아닌 기준 계산 결과입니다.</p>
@@ -162,7 +172,20 @@ const ld = JSON.stringify({ '@context': 'https://schema.org', '@type': 'WebAppli
           li.append(b); ul.append(li);
         }
         syncDisabled();
+        const fw = $('follow'); fw.innerHTML = '';
+        const models = [...new Set(cur.items.flatMap((x) => x.by))].filter((m) => cur.items.filter((x) => x.by.includes(m)).length >= 2);
+        for (const m of models) {
+          const b = document.createElement('button'); b.className = 'follow-btn'; b.innerHTML = `<b>${esc(m)}</b> 말대로 담기`;
+          b.addEventListener('click', () => {
+            const mine = cur.items.filter((x) => x.by.includes(m)).sort((a, z) => Number(z.v !== 'unknown') - Number(a.v !== 'unknown')).slice(0, 5);
+            tray = mine; renderTray(mine[mine.length - 1]?.s);
+            followed = m; renderSum();
+            $('tray').scrollIntoView({ behavior: calm ? 'auto' : 'smooth', block: 'center' });
+          });
+          fw.append(b);
+        }
       }
+      let followed = '';
       function syncDisabled() {
         document.querySelectorAll<HTMLButtonElement>('#picks .pick').forEach((b) => {
           const on = tray.some((t) => t.s === b.dataset.s);
@@ -173,6 +196,7 @@ const ld = JSON.stringify({ '@context': 'https://schema.org', '@type': 'WebAppli
       function showState(msg: string) { const el = $('state'); el.hidden = !msg; el.textContent = msg; }
       function toggle(it: Item, from?: HTMLElement) {
         const i = tray.findIndex((t) => t.s === it.s);
+        followed = '';
         if (i >= 0) { tray.splice(i, 1); renderTray(); return; }
         if (tray.length >= 5) return;
         tray.push(it);
@@ -214,12 +238,14 @@ const ld = JSON.stringify({ '@context': 'https://schema.org', '@type': 'WebAppli
         const fails = tray.filter((t) => t.v === 'fail');
         ($('copy') as HTMLButtonElement).disabled = !tray.length;
         ($('clear') as HTMLButtonElement).disabled = !tray.length;
+        ($('save') as HTMLButtonElement).disabled = !tray.length;
         $('copied').textContent = '';
         $('sum-empty').hidden = tray.length > 0;
         $('result').dataset.state = !tray.length ? 'empty' : fails.length ? 'fail' : 'pass';
         const lines = $('r-lines'); lines.innerHTML = '';
         if (!tray.length) { $('sum-title').textContent = '식판이 비어 있습니다'; $('sum-text').textContent = ''; $('sum-bars').innerHTML = ''; $('swap').innerHTML = ''; return; }
-        $('sum-title').textContent = fails.length ? `${tray.length}칸 중 ${fails.length}칸 반려` : known.length === tray.length ? `${tray.length}칸 모두 통과` : `반려 없음, ${tray.length - known.length}칸은 미확인`;
+        const head = followed ? `${followed} 말대로 담으면 ` : '';
+        $('sum-title').textContent = head + (fails.length ? `${tray.length}칸 중 ${fails.length}칸 반려` : known.length === tray.length ? `${tray.length}칸 모두 통과` : `반려 없음, ${tray.length - known.length}칸은 미확인`);
         for (const t of tray) {
           const li = document.createElement('li');
           li.innerHTML = `<span class="r-row"><span>${t.page ? `<a href="${pageBase}${encodeURIComponent(t.s)}/">${esc(t.n)}</a>` : esc(t.n)}</span><b class="r-v ${t.v}">${LABEL[t.v]}</b></span><span class="r-sub">${t.per ? `${t.sv}${t.un} · ${t.per.kcal}kcal · 당류 ${t.per.sugar}g · 포화지방 ${t.per.satfat}g` : '식약처 자료에서 같은 제품을 찾지 못함'}${t.v === 'fail' ? `<br><em>${esc(t.why.join(', '))}</em>` : ''}</span>`;
@@ -285,6 +311,35 @@ const ld = JSON.stringify({ '@context': 'https://schema.org', '@type': 'WebAppli
         try { await navigator.clipboard.writeText(text); $('copied').textContent = '확인서를 복사했습니다. 메신저나 메모장에 붙여 넣으세요.'; }
         catch { $('copied').textContent = '복사가 막혀 있습니다. 주소창의 주소를 공유하면 같은 식판이 열립니다.'; }
       });
+      type Saved = { q: string; t: string[]; title: string; names: string; at: string };
+      const KEY = 'snack-trays';
+      const readSaved = (): Saved[] => { try { return JSON.parse(localStorage.getItem(KEY) || '[]'); } catch { return []; } };
+      function renderSaved() {
+        const list = readSaved(); $('saved').hidden = !list.length;
+        const ul = $('saved-list'); ul.innerHTML = '';
+        list.forEach((sv, i) => {
+          const li = document.createElement('li');
+          li.innerHTML = `<a href="?q=${encodeURIComponent(sv.q)}&t=${encodeURIComponent(sv.t.join('|'))}"><b>${esc(sv.names)}</b><span>${esc(sv.title)} · ${esc(sv.at)} 저장</span></a><button aria-label="저장한 식판 지우기">지우기</button>`;
+          li.querySelector('button')!.addEventListener('click', () => { const l = readSaved(); l.splice(i, 1); localStorage.setItem(KEY, JSON.stringify(l)); renderSaved(); });
+          ul.append(li);
+        });
+      }
+      $('save').addEventListener('click', () => {
+        try {
+          const d = new Date(), l = readSaved().filter((x) => x.t.join('|') !== tray.map((t) => t.s).join('|'));
+          l.unshift({ q: cur.slug, t: tray.map((t) => t.s), title: $('sum-title').textContent || '', names: tray.map((t) => t.n).join(', '), at: `${d.getMonth() + 1}월 ${d.getDate()}일` });
+          localStorage.setItem(KEY, JSON.stringify(l.slice(0, 6))); renderSaved();
+          $('copied').textContent = '이 기기에 저장했습니다. 위쪽 "저장해 둔 식판"에서 다시 열 수 있습니다.';
+        } catch { $('copied').textContent = '이 브라우저에서는 저장할 수 없습니다. 확인서 복사를 이용해 주세요.'; }
+      });
+      renderSaved();
+      // 첫 화면 미리보기: 처음 질문의 추천 다섯 개에 도장이 차례로 찍힌다
+      const ht = document.getElementById('hero-tray');
+      if (ht) {
+        const demo = [...cur.items.filter((x) => x.v === 'fail').slice(0, 2), ...cur.items.filter((x) => x.v === 'pass').slice(0, 3)].slice(0, 5);
+        demo.sort((a, z) => a.n.length - z.n.length);
+        ht.innerHTML = demo.map((it, i) => `<div class="well" data-v="${it.v}">${pack(it)}<span class="seal ${it.v} ${calm ? '' : 'stamp-in'}" style="animation-delay:${0.5 + i * 0.28}s">${LABEL[it.v]}</span></div>`).join('');
+      }
       const qs = new URLSearchParams(location.search);
       const q0 = qs.get('q'), t0 = (qs.get('t') || '').split('|').filter(Boolean);
       if (q0 && [...sel.options].some((o) => o.value === q0)) { sel.value = q0; syncAsk(q0); load(q0, t0); } else { syncAsk(cur.slug); renderPicks(); renderTray(); }
