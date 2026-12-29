@@ -35,7 +35,7 @@ const ld = JSON.stringify({ '@context': 'https://schema.org', '@type': 'ItemPage
       <p class="crumb"><a href={u('/q/')}>질문별</a> / 검수 내역</p>
       <p class="p-q">AI가 추천한 {p.name}, 간식으로 괜찮을까요?</p>
       <h1>{answer}</h1>
-      <p class="p-sub">AI {p.models.length}곳이 질문 {asked.length}개에서 추천했습니다.</p>
+      <p class="p-sub">질문 {asked.length}개의 마지막 측정을 합쳐 AI {p.models.length}곳이 추천했습니다. 질문별 수와 측정 주는 아래에 있습니다.</p>
       <a class="btn big" href={u(`/?q=${asked[0]?.slug}&t=${pid(p.slug)}`)}>식판에 올려 함께 보기</a>
     </div>
     <Seal status={v.status} size="lg" />

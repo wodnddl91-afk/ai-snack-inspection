@@ -899,3 +899,8 @@ h1, .hero h1, main > section > h1, .p-hero h1, .weekly h1, .hero-art .hs-num { f
 @media (max-width: 760px) { .lead-more { display: none; } .hero .lead { margin-bottom: 0; } }
 
 .pick-src small { display: inline-block; width: 100%; font-size: 0.75rem; text-decoration: none; color: #55615f; }
+
+.hero-btns { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 14px; }
+.hero-btns .btn.big { margin: 0; }
+.hero-pick { background: #fff; color: var(--ink, #14181a); border: 1.5px solid currentColor; box-shadow: none; padding: 12px 18px; font-weight: 700; border-radius: 12px; text-decoration: none; }
+.hero-btns { margin-top: 22px; }
