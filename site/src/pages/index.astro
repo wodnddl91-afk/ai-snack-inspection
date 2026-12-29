@@ -13,23 +13,32 @@ const description = `AI에게 물어 추천받은 과자·음료 ${judged.length
 ---
 <Base title={title} description={description} path="/">
   <section class="hero">
-    <h1>AI가 골라 준 간식,<br />급식실 검수대에 올립니다</h1>
-    <p>
-      과자 코너 앞에서 AI에게 물어본 그 추천. 식판에 담으면 식약처 「고열량·저영양 식품」 기준으로 도장이 찍힙니다.{' '}
-      {judged.length > 0 && <>{weekLabel(week)} 추천 가운데 영양성분을 확인한 <b>{judged.length}종 중 {fail}종이 반려</b>.</>}
-    </p>
+    <div class="hero-copy">
+      <p class="kicker">아이 간식, AI한테 물어보고 사시죠?</p>
+      <h1>그 추천,<br />식판에 올려<br />검수해 드립니다</h1>
+      <p class="lead">AI가 골라 준 과자·아이스크림·음료를 식판에 담으면 식약처 「고열량·저영양 식품」 기준으로 통과·반려 도장이 찍힙니다.</p>
+      <a class="btn big" href="#desk">식판에 담아 보기</a>
+    </div>
+    {judged.length > 0 && (
+      <div class="hero-stat" aria-label={`${judged.length}종 중 ${fail}종 반려`}>
+        <span class="hs-num">{fail}<small>/{judged.length}</small></span>
+        <span class="hs-txt">{weekLabel(week)}<br />AI 추천 간식 중<br /><b>반려 도장</b></span>
+      </div>
+    )}
   </section>
 
   {initial ? (
     <section id="desk" class="desk" data-api={u('/api/q/')} data-page={u('/p/')}>
       <div class="ask">
-        <label for="q">AI에게 이렇게 물었습니다</label>
-        <select class="q" id="q">
-          {cats.map((c) => (
-            <optgroup label={c.name}>
-              {usable.filter((x) => x.q.cat === c.key).map((x) => <option value={x.q.slug} selected={x.q.slug === initial.slug}>{x.q.text}</option>)}
-            </optgroup>
-          ))}
+        <h2>무엇을 물어봤나요</h2>
+        <div class="tabs" role="tablist" aria-label="간식 종류">
+          {cats.filter((c) => usable.some((x) => x.q.cat === c.key)).map((c) => <button class="tab" role="tab" data-cat={c.key} aria-selected={c.key === first.q.cat ? 'true' : 'false'}>{c.name}</button>)}
+        </div>
+        <div class="chips" id="chips">
+          {usable.map((x) => <button class="chip" data-slug={x.q.slug} data-cat={x.q.cat} aria-pressed={x.q.slug === initial.slug ? 'true' : 'false'} hidden={x.q.cat !== first.q.cat}>{x.q.text}</button>)}
+        </div>
+        <select class="q" id="q" hidden aria-hidden="true" tabindex="-1">
+          {usable.map((x) => <option value={x.q.slug} data-cat={x.q.cat} selected={x.q.slug === initial.slug}>{x.q.text}</option>)}
         </select>
         <p class="src" id="q-src"></p>
       </div>
@@ -40,7 +49,7 @@ const description = `AI에게 물어 추천받은 과자·음료 ${judged.length
         </div>
         <p class="hint" id="hint">아래 매대에서 골라 식판에 올리세요. 다섯 칸까지.</p>
         <div class="shelf">
-          <p class="shelf-tag"><b>AI 추천 매대</b> <span id="q-count"></span></p>
+          <div class="shelf-head"><h2>AI가 추천한 간식</h2><span id="q-count"></span></div>
           <ul class="picks" id="picks" aria-label="AI가 추천한 제품"></ul>
           <p class="note" id="state" role="status" hidden></p>
         </div>
@@ -96,7 +105,7 @@ const description = `AI에게 물어 추천받은 과자·음료 ${judged.length
       const esc = (s: string) => s.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]!);
 
       // 포장 그림: 실제 제품 디자인이 아니라 종류만 알려 주는 무늬 없는 포장.
-      const INK = ['#d94f3d', '#e9a820', '#2d7dd2', '#2a9d6f', '#ef8354', '#3a506b', '#b8443a', '#5f8f45'];
+      const INK = ['#e5372a', '#ffb703', '#2f6fed', '#12a36b', '#ff7a3d', '#7c4dff', '#ef476f', '#0fa3b1'];
       const hue = (s: string) => INK[[...s].reduce((a, c) => (a * 31 + c.charCodeAt(0)) >>> 0, 7) % INK.length];
       function kind(name: string, cat: string) {
         if (cat.includes('음료')) return /사이다|콜라|페퍼|스프라이트|밀키스|제로/.test(name) ? 'can' : 'bottle';
@@ -133,7 +142,7 @@ const description = `AI에게 물어 추천받은 과자·음료 ${judged.length
 
       function renderPicks() {
         $('q-meta').textContent = `${weekText(cur.week)} 측정 · ${cur.category}`;
-        $('q-count').textContent = `${cur.items.length}개 · 영양성분 확인 ${cur.tally.judged}개`;
+        $('q-count').textContent = `${cur.items.length}개 중 ${cur.tally.judged}개 성분 확인`;
         $('q-src').innerHTML = `<span>출처: <a href="${cur.genrank}" rel="noopener">GenRank.com에서 AI 답변 원문 보기</a></span><span>측정: ${weekText(cur.week)}</span>`;
         const ul = $('picks');
         ul.innerHTML = '';
@@ -256,6 +265,15 @@ const description = `AI에게 물어 추천받은 과자·음료 ${judged.length
         }
       }
       sel.addEventListener('change', () => load(sel.value));
+      const chips = [...document.querySelectorAll<HTMLButtonElement>('#chips .chip')];
+      const tabs = [...document.querySelectorAll<HTMLButtonElement>('.tabs .tab')];
+      function syncAsk(slug: string) {
+        const cat = chips.find((c) => c.dataset.slug === slug)?.dataset.cat;
+        chips.forEach((c) => { c.setAttribute('aria-pressed', String(c.dataset.slug === slug)); c.hidden = c.dataset.cat !== cat; });
+        tabs.forEach((t) => t.setAttribute('aria-selected', String(t.dataset.cat === cat)));
+      }
+      chips.forEach((c) => c.addEventListener('click', () => { sel.value = c.dataset.slug!; syncAsk(sel.value); load(sel.value); }));
+      tabs.forEach((t) => t.addEventListener('click', () => { const f = chips.find((c) => c.dataset.cat === t.dataset.cat); if (f) f.click(); }));
       $('clear').addEventListener('click', () => { tray = []; renderTray(); });
       $('copy').addEventListener('click', async () => {
         const lines = tray.map((t) => `[${LABEL[t.v]}] ${t.n}${t.per ? ` (${t.sv}${t.un}에 ${t.per.kcal}kcal, 당류 ${t.per.sugar}g)` : ''}`);
@@ -265,7 +283,7 @@ const description = `AI에게 물어 추천받은 과자·음료 ${judged.length
       });
       const qs = new URLSearchParams(location.search);
       const q0 = qs.get('q'), t0 = (qs.get('t') || '').split('|').filter(Boolean);
-      if (q0 && [...sel.options].some((o) => o.value === q0)) { sel.value = q0; load(q0, t0); } else { renderPicks(); renderTray(); }
+      if (q0 && [...sel.options].some((o) => o.value === q0)) { sel.value = q0; syncAsk(q0); load(q0, t0); } else { renderPicks(); renderTray(); }
     }
   </script>
 </Base>

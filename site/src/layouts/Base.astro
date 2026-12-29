@@ -27,28 +27,34 @@ const nav = [
     <meta property="og:image" content={ogUrl} />
     <meta property="og:locale" content="ko_KR" />
     <meta name="twitter:card" content="summary_large_image" />
-    <meta name="theme-color" content="#e8ede9" />
+    <meta name="theme-color" content="#0e5a47" />
     <link rel="icon" href={u('/favicon.svg')} type="image/svg+xml" />
     <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin />
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@900&display=swap&text=통과반려미확인검수" />
+    <style is:inline>@font-face{font-family:'GmarketSans';font-weight:700;font-display:swap;src:url('https://cdn.jsdelivr.net/gh/projectnoonnu/noonfonts_2001@1.1/GmarketSansBold.woff') format('woff')}@font-face{font-family:'GmarketSans';font-weight:500;font-display:swap;src:url('https://cdn.jsdelivr.net/gh/projectnoonnu/noonfonts_2001@1.1/GmarketSansMedium.woff') format('woff')}</style>
     <slot name="head" />
   </head>
   <body>
-    <header class="wrap top">
-      <a class="brand" href={u('/')}><i aria-hidden="true"></i>AI 간식 검수일지</a>
-      <nav aria-label="주 메뉴">
-        {nav.map((n) => <a href={u(n.href)} aria-current={path === n.href ? 'page' : undefined}>{n.label}</a>)}
-      </nav>
-    </header>
+    <div class="topband">
+      <header class="wrap top">
+        <a class="brand" href={u('/')}><i aria-hidden="true">검</i>AI 간식 검수일지</a>
+        <nav aria-label="주 메뉴">
+          {nav.map((n) => <a href={u(n.href)} aria-current={path === n.href ? 'page' : undefined}>{n.label}</a>)}
+        </nav>
+      </header>
+    </div>
     <main class="wrap"><slot /></main>
-    <footer class="wrap">
-      <p>
-        AI 추천 데이터 출처: <a href="https://www.genrank.com/ko-kr" rel="noopener">GenRank.com</a> ({weekLabel(week)} 측정) ·
-        영양성분 출처: 식품의약품안전처 식품영양성분 데이터베이스(공공데이터포털)
-      </p>
-      <p>판정은 식약처 고시 「고열량·저영양 식품 영양성분 기준」 간식용 기준을 그대로 계산한 것이며, 식약처의 공식 판정 결과가 아닙니다. 제품 포장의 영양성분표를 함께 확인하세요.</p>
+    <footer>
+      <div class="wrap foot">
+        <p class="foot-brand">AI 간식 검수일지</p>
+        <p>
+          AI 추천 데이터 출처 <a href="https://www.genrank.com/ko-kr" rel="noopener">GenRank.com</a> ({weekLabel(week)} 측정)<br />
+          영양성분 출처 식품의약품안전처 식품영양성분 데이터베이스
+        </p>
+        <p>판정은 식약처 고시 「고열량·저영양 식품 영양성분 기준」 간식용 기준을 그대로 계산한 것이며, 식약처의 공식 판정 결과가 아닙니다. 제품 포장의 영양성분표를 함께 확인하세요.</p>
+      </div>
     </footer>
   </body>
 </html>
