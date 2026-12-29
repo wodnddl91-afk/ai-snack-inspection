@@ -36,10 +36,10 @@ const ld = JSON.stringify({ '@context': 'https://schema.org', '@type': 'WebAppli
   <section class="hero">
     <div class="hero-copy">
       <p class="kicker">아이 간식, AI한테 물어보고 사시죠?</p>
-      <h1>그 추천, <br />식판에 올려 <br />검수해 드립니다</h1>
-      <p class="lead">AI가 골라 준 과자·아이스크림·음료를 식판에 담으면 식약처 「고열량·저영양 식품」 기준으로 통과·반려 도장이 찍힙니다.</p>
+      <h1>AI가 추천한 간식, <br />식판에 올려 <br />식약처 기준으로 검수</h1>
+      <p class="lead">AI가 골라 준 과자·아이스크림·음료를 식판에 담으면 「고열량·저영양 식품」 기준으로 통과·반려 도장이 찍힙니다. 담은 간식과 나이 기준(3~5세·어른)에 따라 합계가 달라집니다.</p>
       <a class="btn big" href="#desk">식판에 담아 보기</a>
-      {fails.length > 0 && <p class="hero-week"><a href={u('/weekly/')}>이번 주 측정분만 보면 반려 {fails.length}종</a> · 매주 월요일 새 측정으로 다시 찍습니다</p>}
+      {fails.length > 0 && <p class="hero-week"><a href={u('/weekly/')}>이번 주 측정분만 보면 반려 {fails.length}종</a> · 매주 월요일 새 측정으로 다시 찍습니다 · <a href={u('/weekly.ics')}>달력 알림 받기</a></p>}
     </div>
     <div class="hero-art">
       <div class="tray hero-tray" id="hero-tray" aria-hidden="true">{[0, 1, 2, 3, 4].map(() => <div class="well" data-empty></div>)}</div>
@@ -421,7 +421,10 @@ const ld = JSON.stringify({ '@context': 'https://schema.org', '@type': 'WebAppli
             let r: Response;
             try { r = await fetch(`${api}${slug}.json`, { signal: AbortSignal.timeout(8000) }); } finally { clearTimeout(slow); }
             if (!r.ok) throw new Error(String(r.status));
-            cache.set(slug, await r.json());
+            // 200으로 왔어도 제품 목록이 없는 깨진 응답이면 실패로 다룬다
+            const body = await r.json();
+            if (!body || !Array.isArray(body.items) || !body.tally) throw new Error('bad');
+            cache.set(slug, body);
           }
           if (mine !== loadSeq) return;
           cur = cache.get(slug)!;
