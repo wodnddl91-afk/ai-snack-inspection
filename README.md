@@ -54,6 +54,14 @@ npm run build                      # 정적 파일은 site/dist
 tools/genrank_fetch.py   GenRank API 수집(분당 한도에 걸리면 기다렸다 이어 받음, 빈 응답이면 기존 파일 유지)
 tools/mfds_search.py     식약처 영양성분 조회(제품명 검색)
 tools/build_data.py      수집 결과 + 영양성분 → 판정 → site.json
+tools/test_judge.py      판정 함수 시험(경계값)
+tools/build_index.py     식약처 자료(CSV·조회 결과)를 한 색인으로 묶음
+tools/ent_list.py        GenRank 답변에 나온 제품 이름과 언급 횟수 뽑기
+tools/cand.py            제품 이름마다 식약처 색인에서 후보 행 찾기
+tools/fetch2.py          색인에 없는 제품을 식약처 포털에서 조회(2초 간격, 제품당 2번까지)
+tools/match2.py          엄격 대응: 제품명 일치 + 제조사가 그 상표 주인일 때만 연결
+tools/finalize.py        대응 결과를 data/matches.json으로 정리
+tools/overrides.json     사람이 확인해 보탠 대응(근거 문장 포함)
 data/matches.json        GenRank 제품 ↔ 식약처 등록 제품 대응표(근거 포함)
 site/                    Astro 정적 사이트
   src/pages/index.astro        식판 검수

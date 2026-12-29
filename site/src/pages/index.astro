@@ -75,6 +75,7 @@ const ld = JSON.stringify({ '@context': 'https://schema.org', '@type': 'WebAppli
           <h3>저장해 둔 식판</h3>
           <p class="small">AI 추천은 매주 다시 측정됩니다. 저장한 식판을 열면 그 주의 판정으로 다시 찍어 드립니다.</p>
           <ul id="saved-list"></ul>
+          <p id="saved-undo" class="saved-undo" role="status" aria-live="polite" hidden></p>
         </div>
       </div>
 
@@ -223,16 +224,13 @@ const ld = JSON.stringify({ '@context': 'https://schema.org', '@type': 'WebAppli
           });
           fw.append(pb);
         }
-        if (models.length) {
-          // AI끼리 견주는 줄 대신 버튼 하나: 누를 때마다 다음 AI의 답을 그대로 올린다
-          let turn = 0;
+        if (cur.items.length) {
+          // AI 이름을 견주지 않는다: 여러 AI가 함께 꼽은 순서대로 다섯 개를 그대로 올린다
           const b = document.createElement('button'); b.className = 'follow-btn'; b.innerHTML = '<b>AI가 답한 그대로</b> 담기';
           b.addEventListener('click', () => {
-            const m = models[turn % models.length]; turn += 1;
-            const mine = cur.items.filter((x) => x.by.includes(m)).sort((a, z) => Number(z.v !== 'unknown') - Number(a.v !== 'unknown')).slice(0, 5);
+            const mine = [...cur.items].sort((a, z) => z.by.length - a.by.length).slice(0, 5);
             tray = mine; renderTray(mine[mine.length - 1]?.s);
-            followed = m; renderSum();
-            if (models.length > 1) b.innerHTML = '<b>다른 AI의 답</b>으로 바꿔 담기';
+            followed = 'AI'; renderSum();
             $('tray').scrollIntoView({ behavior: calm ? 'auto' : 'smooth', block: 'center' });
           });
           fw.append(b);
@@ -439,7 +437,7 @@ const ld = JSON.stringify({ '@context': 'https://schema.org', '@type': 'WebAppli
         list.forEach((sv, i) => {
           const li = document.createElement('li');
           li.innerHTML = `<a href="${location.pathname}?q=${encodeURIComponent(sv.q)}&t=${encodeURIComponent(sv.t.join('|'))}"><b>${esc(sv.names)}</b><span>${esc(sv.title)} · ${esc(sv.at)} 저장</span></a><button aria-label="저장한 식판 지우기">지우기</button>`;
-          li.querySelector('button')!.addEventListener('click', () => { const l = readSaved(); l.splice(i, 1); localStorage.setItem(KEY, JSON.stringify(l)); renderSaved(); });
+          li.querySelector('button')!.addEventListener('click', () => { const l = readSaved(); const [gone] = l.splice(i, 1); localStorage.setItem(KEY, JSON.stringify(l)); renderSaved(); const u = $('saved-undo'); u.hidden = false; u.innerHTML = `“${esc(gone.names)}” 식판을 지웠습니다. <button type="button">되돌리기</button>`; u.querySelector('button')!.addEventListener('click', () => { const b = readSaved(); b.splice(i, 0, gone); localStorage.setItem(KEY, JSON.stringify(b)); u.hidden = true; renderSaved(); }); });
           ul.append(li);
           // 저장해 둔 식판을 지금 자료로 다시 찍어, 달라졌으면 목록에서 바로 알린다
           (async () => {
