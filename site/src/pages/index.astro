@@ -48,11 +48,6 @@ const ld = JSON.stringify({ '@context': 'https://schema.org', '@type': 'WebAppli
           {usable.map((x) => <option value={x.q.slug} data-cat={x.q.cat} selected={x.q.slug === initial.slug}>{x.q.text}</option>)}
         </select>
         <p class="src" id="q-src"></p>
-        <div class="saved" id="saved" hidden>
-          <h3>저장해 둔 식판</h3>
-          <p class="small">AI 추천은 매주 다시 측정됩니다. 저장한 식판을 열면 그 주의 판정으로 다시 찍어 드립니다.</p>
-          <ul id="saved-list"></ul>
-        </div>
       </div>
 
       <div class="stage">
@@ -66,6 +61,11 @@ const ld = JSON.stringify({ '@context': 'https://schema.org', '@type': 'WebAppli
           <div class="follow" id="follow" aria-label="한 곳의 답을 통째로 식판에 올리기"></div>
           <ul class="picks" id="picks" aria-label="AI가 추천한 제품"></ul>
           <p class="note" id="state" role="status" hidden></p>
+        </div>
+        <div class="saved" id="saved" hidden>
+          <h3>저장해 둔 식판</h3>
+          <p class="small">AI 추천은 매주 다시 측정됩니다. 저장한 식판을 열면 그 주의 판정으로 다시 찍어 드립니다.</p>
+          <ul id="saved-list"></ul>
         </div>
       </div>
 
@@ -277,7 +277,7 @@ const ld = JSON.stringify({ '@context': 'https://schema.org', '@type': 'WebAppli
         }
         const sum = (k: string) => known.reduce((a, t) => a + (t.per![k] ?? 0), 0);
         const D = AGES[age];
-        $('sum-text').textContent = known.length ? `${known.length}가지를 한 번 먹는 양씩 다 먹으면, ${D.label} 하루 ${age === 'adult' ? '기준치' : '필요량'}의${known.length < tray.length ? ` (미확인 ${tray.length - known.length}칸 제외)` : ''}` : '';
+        $('sum-text').textContent = known.length ? `${known.length}가지를 한 번 먹는 양씩 다 먹었을 때, ${D.label} 하루 ${age === 'adult' ? '기준치' : '필요량'} 대비${known.length < tray.length ? ` (미확인 ${tray.length - known.length}칸 제외)` : ''}` : '';
         $('sum-bars').innerHTML = known.length ? bar('열량', sum('kcal'), D.kcal, 'kcal') + (D.sugar ? bar('당류', sum('sugar'), D.sugar, 'g') : '') + (D.satfat ? bar('포화지방', sum('satfat'), D.satfat, 'g') : '') + (D.sodium ? bar('나트륨', sum('sodium'), D.sodium, 'mg') : '') + (age === 'k3' ? `<p class="small">아이 기준은 열량만 비교합니다. 당류 ${Math.round(sum('sugar') * 10) / 10}g, 포화지방 ${Math.round(sum('satfat') * 10) / 10}g이 들어 있습니다.</p>` : '') : '';
         const sw = $('swap'); sw.innerHTML = '';
         const used = new Set<string>();

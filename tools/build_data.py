@@ -1,3 +1,4 @@
+import sys
 # cache/(GenRank 응답) + data/matches.json(식약처 영양성분 매칭) → site/src/data/site.json
 # 판정 기준: 식약처 고시 「고열량·저영양 식품 영양성분 기준」 간식용 (1회 섭취참고량당)
 # 대상은 어린이 기호식품 범위(과자·캔디·빙과·빵·초콜릿·아이스크림·음료 등)의 분류만. 시리얼은 범위 밖이라 뺐다.
@@ -135,8 +136,20 @@ def main():
         p['mentions'] = len(p['asked'])
         p['models'] = sorted({model_name(a['m']) for a in p['asked']})
     data = {'generated': __import__('datetime').date.today().isoformat(), 'cats': cats, 'questions': questions, 'products': products}
+    # 응답이 비었거나 크게 줄었으면 지난 데이터를 덮어쓰지 않는다 (빈 사이트가 배포되는 것을 막음)
+    judged = sum(1 for p in products.values() if p.get('verdict'))
+    old_q = 0
+    if os.path.exists(OUT):
+        try:
+            old_q = len(json.load(open(OUT, encoding='utf-8')).get('questions', []))
+        except Exception:
+            old_q = 0
+    if not questions or not judged or len(questions) < old_q * 0.5:
+        sys.exit(f'새 데이터가 비었거나 크게 줄었습니다(질문 {len(questions)}개, 지난번 {old_q}개, 판정 {judged}개). 지난 데이터를 그대로 둡니다.')
     os.makedirs(os.path.dirname(OUT), exist_ok=True)
-    json.dump(data, open(OUT, 'w', encoding='utf-8'), ensure_ascii=False)
+    tmp = OUT + '.tmp'
+    json.dump(data, open(tmp, 'w', encoding='utf-8'), ensure_ascii=False)
+    os.replace(tmp, OUT)
     st = {}
     for p in products.values():
         k = p.get('verdict', {}).get('status', p['match'])

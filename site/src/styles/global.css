@@ -477,3 +477,5 @@ small, .small, .src, .hint, .r-sub, .r-meta, .r-foot, .pick i, .who, .shelf-head
 .r-actions { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
 .r-actions #copy { grid-column: 1 / -1; }
 .r-actions .btn { justify-content: center; text-align: center; padding: 11px 6px; }
+
+.stage > .saved { margin-top: 18px; }

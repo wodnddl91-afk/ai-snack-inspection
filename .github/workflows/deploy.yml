@@ -27,14 +27,18 @@ jobs:
           cache-dependency-path: site/package-lock.json
       - name: 한글 글꼴 (공유 그림용)
         run: sudo apt-get update -qq && sudo apt-get install -y -qq fonts-noto-cjk
-      - name: GenRank.com 주간 데이터 받기
+      # 받기나 만들기가 실패하면(키 없음, 한도 초과, 빈 응답) 지난 데이터를 되돌려 놓고 그대로 배포한다
+      - name: GenRank.com 주간 데이터 받아 판정 데이터 만들기
         if: github.event_name != 'push'
         env:
           GENRANK_API_KEY: ${{ secrets.GENRANK_API_KEY }}
-        run: python3 tools/genrank_fetch.py
-      - name: 판정 데이터 만들기
-        if: github.event_name != 'push'
-        run: python3 tools/build_data.py
+        run: |
+          if python3 tools/genrank_fetch.py && python3 tools/build_data.py; then
+            echo "새 주간 데이터로 갱신했습니다."
+          else
+            echo "::warning::주간 데이터를 갱신하지 못해 지난 데이터를 유지합니다."
+            git checkout -- site/src/data/site.json
+          fi
       - name: 갱신된 판정 데이터 저장
         if: github.event_name != 'push'
         run: |
