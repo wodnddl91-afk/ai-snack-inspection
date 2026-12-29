@@ -56,4 +56,5 @@ const ld = JSON.stringify({ '@context': 'https://schema.org', '@type': 'ItemList
       {qs.map((q) => { const t = tally(q); return <li><span class="grow"><a href={u(`/q/${q.slug}/`)}>{q.text}</a></span><span class="small">{t.judged ? `반려 ${t.fail} / 통과 ${t.pass}` : '확인 중'}</span></li>; })}
     </ul>
   </section>
+  <p class="src page-src">출처: GenRank.com AI 답변 측정 · 식약처 식품영양성분DB</p>
 </Base>

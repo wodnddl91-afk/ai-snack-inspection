@@ -476,7 +476,7 @@ const ld = JSON.stringify({ '@context': 'https://schema.org', '@type': 'WebAppli
               const f = its.filter((it) => it.v === 'fail').length, unk = its.filter((it) => st(it) === 'unknown').length;
               const now = f ? `${its.length}칸 중 ${f}칸 반려` : unk ? `반려 없음, ${unk}칸은 미확인` : `${its.length}칸 모두 통과`;
               const tail = (x: string) => (x.match(/(\d+칸 중 \d+칸 반려|\d+칸 모두 통과|반려 없음.*)$/) || [x])[0];
-              if (its.some((it) => st(it) === 'self')) return;
+              if (its.some((it) => self[it.s])) return; // 직접 넣은 숫자가 든 식판은 견주지 않는다
               const tag = document.createElement('em'); tag.className = tail(sv.title) === now ? 'same' : 'diff';
               tag.textContent = tail(sv.title) === now ? '다시 찍어도 같음' : `다시 찍으니 ${now}`;
               li.querySelector('a span')!.append(' · ', tag);
