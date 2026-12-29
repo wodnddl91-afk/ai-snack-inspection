@@ -8,7 +8,7 @@ const title = `이번 주 반려 ${n}종 · ${weekLabel(week)} 측정 | AI 간�
 const description = `${weekLabel(week)} 측정에서 AI가 추천했지만 식약처 고열량·저영양 식품 기준으로 반려된 간식 ${n}종과, 지난 4주와 견주어 새로 들어오거나 빠진 간식입니다.`;
 const crumb = JSON.stringify({ '@context': 'https://schema.org', '@type': 'BreadcrumbList', itemListElement: [{ '@type': 'ListItem', position: 1, name: 'AI 간식 검수일지', item: new URL(u('/'), Astro.site).href }, { '@type': 'ListItem', position: 2, name: '이번 주 반려', item: new URL(u('/weekly/'), Astro.site).href }] });
 ---
-<Base title={title} description={description} path="/weekly/" og="/og/q/index.png">
+<Base title={title} description={description} path="/weekly/" og="/og/weekly.png">
   <script type="application/ld+json" slot="head" set:html={crumb} />
   <Weekly />
   <p style="margin-top:22px"><a class="btn" href={u('/')}>내 식판 검수하러 가기</a></p>
