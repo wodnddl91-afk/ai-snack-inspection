@@ -551,3 +551,9 @@ html { scroll-padding-top: 12px; }
 .pick[aria-pressed='true'] { background: var(--mint); }
 .shelf { background: #fff; }
 .picks { gap: 6px 10px; }
+
+/* 10판 */
+.pick:hover:not([disabled]), .pick[aria-pressed='true'] { background: none; }
+.r-src { color: var(--ink-2); font-size: 0.86em; white-space: nowrap; }
+.chips-cue { display: none; }
+@media (max-width: 700px) { .chips-cue { display: block; margin: 0; font-size: 0.82rem; color: var(--ink-2); text-align: right; } }

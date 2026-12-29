@@ -16,10 +16,12 @@ const newFail = [...new Set(questions.flatMap((q) => changeOf(q).added))].map((s
 const hasPrev = questions.some((q) => changeOf(q).prevWeek);
 const title = 'AI 간식 검수일지 | AI가 추천한 간식을 식약처 기준으로 검수';
 const description = `AI에게 물어 추천받은 과자·아이스크림·초콜릿·음료 ${judged.length}종을 식약처 「고열량·저영양 식품」 기준으로 계산했습니다. 식판에 담아 통과·반려 도장을 확인하고 장보기 메모로 가져가세요.`;
+const ds = JSON.stringify({ '@context': 'https://schema.org', '@type': 'Dataset', name: 'AI 추천 간식 검수 판정', description: 'AI가 간식 추천 질문에 답한 제품을 식약처 고열량·저영양 식품 기준으로 계산한 통과·반려 판정. 질문별·제품별 JSON으로 제공합니다.', url: new URL(u('/api/index.json'), Astro.site).href, inLanguage: 'ko', dateModified: week, creator: { '@type': 'Organization', name: 'AI 간식 검수일지' }, isBasedOn: ['https://www.genrank.com/ko-kr', 'https://www.foodsafetykorea.go.kr/'], distribution: { '@type': 'DataDownload', encodingFormat: 'application/json', contentUrl: new URL(u('/api/index.json'), Astro.site).href } });
 const ld = JSON.stringify({ '@context': 'https://schema.org', '@type': 'WebApplication', name: 'AI 간식 검수일지', applicationCategory: 'HealthApplication', operatingSystem: 'Web', inLanguage: 'ko', description, url: new URL(u('/'), Astro.site).href, offers: { '@type': 'Offer', price: 0, priceCurrency: 'KRW' }, isBasedOn: ['https://www.genrank.com/ko-kr', 'https://www.foodsafetykorea.go.kr/'] });
 ---
 <Base title={title} description={description} path="/">
   <script slot="head" type="application/ld+json" set:html={ld} />
+  <script slot="head" type="application/ld+json" set:html={ds} />
   <section class="hero">
     <div class="hero-copy">
       <p class="kicker">아이 간식, AI한테 물어보고 사시죠?</p>
@@ -48,6 +50,7 @@ const ld = JSON.stringify({ '@context': 'https://schema.org', '@type': 'WebAppli
         <div class="chips" id="chips">
           {usable.map((x) => <button class="chip" data-slug={x.q.slug} data-cat={x.q.cat} aria-pressed={x.q.slug === initial.slug ? 'true' : 'false'} hidden={x.q.cat !== first.q.cat}>{x.q.text}{x.q.week !== week && <small> 지난 측정</small>}</button>)}
         </div>
+        <p class="chips-cue" aria-hidden="true">옆으로 밀면 질문이 더 있습니다</p>
         <select class="q" id="q" hidden aria-hidden="true" tabindex="-1">
           {usable.map((x) => <option value={x.q.slug} data-cat={x.q.cat} selected={x.q.slug === initial.slug}>{x.q.text}</option>)}
         </select>
@@ -63,8 +66,8 @@ const ld = JSON.stringify({ '@context': 'https://schema.org', '@type': 'WebAppli
         <p class="basis">도장 기준: 식약처가 어린이 기호식품에 쓰는 「고열량·저영양 식품」 간식용 기준</p>
         <div class="shelf">
           <div class="shelf-head"><h2>AI가 추천한 간식</h2><span id="q-count"></span></div>
-          <p class="follow-label">고르기 번거로우면, 통과한 것만 담거나 한 곳의 답을 통째로 올려 보세요</p>
-          <div class="follow" id="follow" aria-label="한 곳의 답을 통째로 식판에 올리기"></div>
+          <p class="follow-label">고르기 번거로우면, 통과한 것만 담거나 AI가 답한 그대로 올려 보세요</p>
+          <div class="follow" id="follow" aria-label="한 번에 담기"></div>
           <ul class="picks" id="picks" aria-label="AI가 추천한 제품"></ul>
           <p class="note" id="state" role="status" hidden></p>
         </div>
@@ -220,12 +223,16 @@ const ld = JSON.stringify({ '@context': 'https://schema.org', '@type': 'WebAppli
           });
           fw.append(pb);
         }
-        for (const m of models) {
-          const b = document.createElement('button'); b.className = 'follow-btn'; b.innerHTML = `<b>${esc(m)}</b> 답 통째로`;
+        if (models.length) {
+          // AI끼리 견주는 줄 대신 버튼 하나: 누를 때마다 다음 AI의 답을 그대로 올린다
+          let turn = 0;
+          const b = document.createElement('button'); b.className = 'follow-btn'; b.innerHTML = '<b>AI가 답한 그대로</b> 담기';
           b.addEventListener('click', () => {
+            const m = models[turn % models.length]; turn += 1;
             const mine = cur.items.filter((x) => x.by.includes(m)).sort((a, z) => Number(z.v !== 'unknown') - Number(a.v !== 'unknown')).slice(0, 5);
             tray = mine; renderTray(mine[mine.length - 1]?.s);
             followed = m; renderSum();
+            if (models.length > 1) b.innerHTML = '<b>다른 AI의 답</b>으로 바꿔 담기';
             $('tray').scrollIntoView({ behavior: calm ? 'auto' : 'smooth', block: 'center' });
           });
           fw.append(b);
@@ -282,11 +289,11 @@ const ld = JSON.stringify({ '@context': 'https://schema.org', '@type': 'WebAppli
         k3: { label: '3~5세 아이', kcal: 1400, sugar: null, satfat: null, sodium: null },
         adult: { label: '어른', kcal: 2000, sugar: 100, satfat: 15, sodium: 2000 },
       };
-      let age = 'adult';
-      try { const a = localStorage.getItem('snack-age'); if (a && AGES[a]) age = a; } catch { /* 저장소를 못 쓰면 어른 기준 */ }
+      let age = 'adult'; let ageChosen = false;
+      try { const a = localStorage.getItem('snack-age'); if (a && AGES[a]) { age = a; ageChosen = true; } } catch { /* 저장소를 못 쓰면 어른 기준 */ }
       const ageBtns = [...document.querySelectorAll<HTMLButtonElement>('#ages button')];
       const syncAge = () => ageBtns.forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.age === age)));
-      ageBtns.forEach((b) => b.addEventListener('click', () => { age = b.dataset.age!; try { localStorage.setItem('snack-age', age); } catch { /* 무시 */ } syncAge(); renderSum(); }));
+      ageBtns.forEach((b) => b.addEventListener('click', () => { age = b.dataset.age!; ageChosen = true; try { localStorage.setItem('snack-age', age); } catch { /* 무시 */ } syncAge(); renderSum(); }));
       syncAge();
       function bar(label: string, val: number, daily: number, unit: string) {
         const pct = Math.round((val / daily) * 100);
@@ -311,7 +318,7 @@ const ld = JSON.stringify({ '@context': 'https://schema.org', '@type': 'WebAppli
         $('sum-title').textContent = head + (fails.length ? `${tray.length}칸 중 ${fails.length}칸 반려` : known.length === tray.length ? `${tray.length}칸 모두 통과` : `반려 없음, ${tray.length - known.length}칸은 미확인`);
         for (const t of tray) {
           const li = document.createElement('li');
-          li.innerHTML = `<span class="r-row"><span>${t.page ? `<a href="${pageBase}${encodeURIComponent(t.s)}/">${esc(t.n)}</a>` : esc(t.n)}</span><b class="r-v ${t.v}">${LABEL[t.v]}</b></span><span class="r-sub">${t.per ? `${t.sv}${t.un} · ${t.per.kcal}kcal · 당류 ${t.per.sugar}g · 포화지방 ${t.per.satfat}g` : '식약처 자료에서 같은 제품을 찾지 못함'}${t.v === 'fail' ? `<br><em>${esc(t.why.join(', '))}</em>` : ''}</span>`;
+          li.innerHTML = `<span class="r-row"><span>${t.page ? `<a href="${pageBase}${encodeURIComponent(t.s)}/">${esc(t.n)}</a>` : esc(t.n)}</span><b class="r-v ${t.v}">${LABEL[t.v]}</b></span><span class="r-sub">${t.per ? `${t.sv}${t.un} · ${t.per.kcal}kcal · 당류 ${t.per.sugar}g · 포화지방 ${t.per.satfat}g` : '식약처 자료에서 같은 제품을 찾지 못함'} · <a class="r-src" href="https://www.genrank.com/ko-kr/e/${encodeURIComponent(t.s)}" target="_blank" rel="noopener">GenRank 원문</a>${t.v === 'fail' ? `<br><em>${esc(t.why.join(', '))}</em>` : ''}</span>`;
           lines.append(li);
         }
         const sum = (k: string) => known.reduce((a, t) => a + (t.per![k] ?? 0), 0);
@@ -361,6 +368,7 @@ const ld = JSON.stringify({ '@context': 'https://schema.org', '@type': 'WebAppli
             cache.set(slug, await r.json());
           }
           cur = cache.get(slug)!;
+          if (!ageChosen) { age = /아이|어린이|유아/.test(cur.question) ? 'k3' : 'adult'; syncAge(); }
           tray = pre.map((s) => cur.items.find((x) => x.s === s)).filter(Boolean) as Item[];
           renderPicks(); renderTray();
         } catch {
@@ -441,7 +449,7 @@ const ld = JSON.stringify({ '@context': 'https://schema.org', '@type': 'WebAppli
           });
           g.beginPath(); g.moveTo(pad + 12, y); g.lineTo(W - pad - 12, y); g.stroke();
           g.font = F(500, 15); g.fillStyle = '#5b6661';
-          ['기준: 식약처 「고열량·저영양 식품」 간식용, 한 번 먹는 양으로 계산', `출처: GenRank.com AI 답변(${weekText(cur.week)} 측정) · 식약처 식품영양성분DB`, `공식 판정이 아닌 기준 계산 결과입니다 · AI 간식 검수일지 ${location.host}${location.pathname}`].forEach((l, i) => g.fillText(l, pad + 12, y + 20 + i * 26));
+          ['기준: 식약처 「고열량·저영양 식품」 간식용, 한 번 먹는 양으로 계산', `출처: GenRank.com AI 답변(${weekText(cur.week)} 측정) · 식약처 식품영양성분DB`, `공식 판정이 아닌 기준 계산 결과입니다 · AI 간식 검수일지 ${location.host}${location.pathname}`].forEach((l, i) => { let fs = 15; g.font = F(500, fs); while (g.measureText(l).width > W - (pad + 12) * 2 && fs > 11) { fs -= 1; g.font = F(500, fs); } g.fillText(l, pad + 12, y + 20 + i * 26); });
           const a = document.createElement('a'); a.download = '간식-검수-확인서.png'; a.href = c.toDataURL('image/png'); a.click();
           $('copied').textContent = '확인서 그림을 저장했습니다. 사진첩이나 내려받기 폴더에서 찾을 수 있습니다.'; flash('image', '저장했습니다');
         } catch { $('copied').textContent = '이 브라우저에서는 그림으로 저장할 수 없습니다. 확인서 복사를 이용해 주세요.'; }
