@@ -600,3 +600,100 @@ html { scroll-padding-top: 12px; }
 .r-w4 { color: var(--green); font-weight: 700; white-space: nowrap; }
 
 .r-meta { display: block; margin-top: 2px; }
+
+/* ===== 13판: 급식실 검수대 — 타일 바닥, 스테인리스, 도장 잉크 두 색, 단무지 노랑은 누르는 곳에만 ===== */
+:root {
+  --ink: #14181c; --ink-2: #4c5660; --line: #d3d9dd;
+  --green: #14181c; --green-2: #14181c; --mint: #e9edf0; --cream: #eceff1; --tile: #eceff1;
+  --reject: #e0342b; --pass: #1f55d6; --pickle: #ffd21f;
+  --shadow: 0 1px 0 #fff inset, 0 16px 30px -24px rgb(20 24 28 / 0.55);
+}
+body {
+  background-color: var(--tile);
+  background-image: linear-gradient(#e1e5e8 1.5px, transparent 1.5px), linear-gradient(90deg, #e1e5e8 1.5px, transparent 1.5px);
+  background-size: 84px 84px; background-position: center top;
+}
+/* 머리: 띠 없이 타일 위에 바로 */
+.topband { background: none; color: var(--ink); border-bottom: 2px solid var(--ink); }
+.brand { color: var(--ink); }
+.brand i { background: none; border: 2.5px solid var(--reject); color: var(--reject); transform: rotate(-10deg); }
+.top nav a { color: var(--ink-2); border-radius: 8px; }
+.top nav a:hover { background: #fff; color: var(--ink); }
+.top nav a[aria-current='page'] { background: var(--ink); color: #fff; }
+/* 첫 화면: 색 띠를 걷고 검은 글씨와 식판만 */
+.hero { background: none; box-shadow: none; clip-path: none; color: var(--ink); }
+.hero h1 { color: var(--ink); }
+.kicker { color: var(--reject); }
+.hero .lead { color: var(--ink-2); }
+.btn.big { background: var(--pickle); color: var(--ink); box-shadow: 0 5px 0 #c7a000; border-radius: 12px; }
+.btn.big:hover { box-shadow: 0 3px 0 #c7a000; }
+.hero .hero-art .hero-stat { background: #fff; border: 1px solid var(--line); border-radius: 4px; box-shadow: var(--shadow); }
+.hero .hero-art .hs-num { color: var(--reject); }
+.hero .hero-art .hs-num small { color: var(--ink-2); }
+.hero .hero-art .hs-txt { color: var(--ink); }
+.hero .hero-art .hs-txt b { color: var(--reject); }
+.hero .hero-art .hs-txt small { color: var(--ink-2); }
+.hero-tray { box-shadow: inset 0 2px 0 #fff, inset 0 -4px 8px rgb(0 0 0 / 0.16), 0 3px 0 #7c888b, 0 34px 44px -26px rgb(20 24 28 / 0.6); }
+/* 종이: 큰 둥근 카드 대신 얇은 테두리의 서류 */
+.sheet, .shelf, .weekly { background: #fff; border: 1px solid var(--line); border-radius: 6px; box-shadow: var(--shadow); }
+.receipt { box-shadow: 0 18px 30px -22px rgb(20 24 28 / 0.6); }
+.weekly h2 { color: var(--ink); }
+.weekly-list a { border-top-color: var(--line); } .weekly-list li:last-child a { border-bottom-color: var(--line); }
+/* 누르는 것들 */
+.btn { border-radius: 10px; }
+.tab { border-radius: 10px; border-width: 1.5px; }
+.chip { border-radius: 10px; }
+.chip:hover { box-shadow: inset 0 0 0 2px var(--ink); }
+.chip[aria-pressed='true'] { background: var(--ink); }
+.chip[aria-pressed='true']::before, .chip[aria-pressed='true']::after { color: #9aa4ad; }
+.chip small { background: #e6eaed; }
+.btn.swap { background: #fff; color: var(--ink); border: 1.5px solid var(--ink); border-radius: 10px; }
+.btn.swap:hover { background: var(--pickle); }
+.follow-btn { background: #fff; color: var(--ink); border: 1.5px solid var(--ink); border-radius: 10px; min-height: 44px; }
+.follow-btn b { color: var(--ink); }
+.follow-btn:hover { background: var(--pickle); }
+.follow-btn.pass-only { background: var(--pass); border-color: var(--pass); }
+.follow-btn.pass-only:hover { background: #1846b4; }
+.ages { background: var(--mint); border-radius: 10px; } .ages button { border-radius: 8px; }
+.bar { background: #e2e6e9; border-radius: 2px; } .bar > span { background: var(--ink); border-radius: 2px; }
+.tag { border-radius: 4px; background: #e6eaed; } .tag.fail[data-zero] { background: #e6eaed; }
+.note { background: #fff7cf; border-radius: 6px; }
+.stale { color: #7a5200; }
+.saved { background: var(--mint); border-radius: 6px; } .saved li { border-radius: 4px; }
+.self { border-radius: 6px; } .self input { border-radius: 6px; }
+.r-w4 { color: var(--ink); }
+.r-more { display: block; margin-top: 2px; }
+.r-sub em { display: block; margin-top: 2px; }
+/* 매대: 카드 없이 선반 널 위에 포장을 세우고, 이름은 선반 아래 가격표 자리에 */
+.picks { gap: 18px 0; padding-top: 10px; }
+.picks li { padding: 0; margin: 0; background: linear-gradient(#c5ccd1, #aab3b9) left 100px / 100% 5px no-repeat, linear-gradient(rgb(20 24 28 / 0.10), transparent) left 105px / 100% 7px no-repeat; }
+.pick { grid-template-rows: 100px 2.5em auto; row-gap: 8px; padding: 0 6px 4px; border-radius: 0; }
+.pick .pack { align-self: end; width: 78px; max-height: 96px; filter: drop-shadow(0 3px 2px rgb(20 24 28 / 0.25)); }
+.pick b { align-self: start; }
+.pick i { color: #3d464e; }
+.pick:hover:not([disabled]) { transform: none; } .pick:hover:not([disabled]) .pack { transform: translateY(-6px) rotate(-3deg); transition: transform 0.15s; }
+.pick[aria-pressed='true'] i::before { color: var(--pass); }
+@media (max-width: 700px) {
+  .picks { gap: 14px 0; }
+  .picks li { background-position: left 84px, left 89px; }
+  .pick { grid-template-rows: 84px 2.5em auto; } .pick .pack { width: 62px; max-height: 80px; }
+}
+/* 제품 페이지 머리: 색 띠 대신 서류 머리글, 색은 도장에만 */
+.p-hero, .p-hero[data-v='fail'], .p-hero[data-v='pass'], .p-hero[data-v='unknown'] { --bg: transparent; background: none; box-shadow: none; clip-path: none; color: var(--ink); border-bottom: 2px solid var(--ink); }
+.p-hero h1 { color: var(--ink); }
+.p-hero[data-v='fail'] h1 { text-decoration: underline; text-decoration-color: var(--reject); text-decoration-thickness: 5px; text-underline-offset: 8px; }
+.p-hero .p-q { color: var(--ink-2); } .p-hero .p-sub { opacity: 1; color: var(--ink-2); }
+.p-hero .crumb { opacity: 1; color: var(--ink-2); } .p-hero .crumb a { color: var(--ink); }
+.p-hero .seal { background: #fff; }
+.p-hero .seal.fail { --c: var(--reject); } .p-hero .seal.pass { --c: var(--pass); } .p-hero .seal.unknown { --c: var(--steel-3); }
+/* 바닥글: 밝게, 굵은 선 하나 */
+footer { background: none; color: var(--ink-2); border-top: 2px solid var(--ink); }
+.foot-brand { color: var(--ink); } footer a { color: var(--ink); }
+@media (max-width: 760px) { .peek:not([hidden]):not(.off) { border-radius: 12px; } }
+/* 13판 다듬기 */
+.pick { grid-template-rows: 100px auto auto; row-gap: 2px; } .pick b { padding-top: 8px; }
+.p-hero[data-v='fail'] h1 { text-decoration: none; }
+@media (max-width: 700px) {
+  .pick { grid-template-rows: 84px auto auto; }
+  .hero-tray .pack { width: 58px; } .hero-tray .pk-name { font-size: 9px; }
+}
