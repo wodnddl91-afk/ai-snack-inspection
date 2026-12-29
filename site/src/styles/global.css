@@ -540,3 +540,13 @@ html { scroll-padding-top: 12px; }
 
 .follow-btn.pass-only { background: var(--pass); color: #fff; border-color: var(--pass); }
 .follow-btn.pass-only b { color: #fff; }
+
+
+/* 9판: 매대의 칸마다 깔린 띠를 걷어 내고, 포장만 바닥에 놓인 모습으로 */
+.picks li::after { display: none; }
+.picks li { margin-bottom: 6px; padding-bottom: 10px; }
+.pick .pack { filter: drop-shadow(0 9px 5px rgb(60 45 10 / 0.22)); }
+.pick { border-radius: 16px; transition: background 0.15s, transform 0.15s; }
+.pick:hover:not([disabled]) { background: #fff7df; }
+.pick[aria-pressed='true'] { background: var(--mint); }
+.shelf { background: #fff; }
