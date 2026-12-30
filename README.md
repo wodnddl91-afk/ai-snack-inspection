@@ -9,6 +9,46 @@ AI에게 "아이 간식 추천해 줘"라고 물으면 나오는 과자·초콜�
 
 초콜릿 분류는 성분을 확인한 제품이 3종뿐이라 첫 화면 탭에는 없고(과자 질문의 초콜릿 과자는 매대에 나옴), 질문별·분류별 쪽에서 봅니다.
 
+## 심사에서 먼저 볼 것
+
+배포 주소: https://wodnddl91-afk.github.io/ai-snack-inspection/
+
+### 쓴 GenRank.com API 경로
+
+기본 주소 `https://www.genrank.com/api/v2`, 모든 호출에 `?language=ko`. 부르는 코드는 `tools/genrank_fetch.py`.
+
+| 경로 | 화면에서 쓰는 곳 |
+| --- | --- |
+| `GET /api/v2/categories/{key}/rankings` | 매대의 제품, "AI N곳 추천" 숫자, 측정 주 |
+| `GET /api/v2/categories/{key}/questions` | 첫 화면 질문 칩, `/q/<질문>/` 주소 |
+| `GET /api/v2/questions/results?slugs=…` | 질문별 AI 답에 나온 제품, 인용한 판매 페이지, 제품별 GenRank.com 원문 링크 |
+
+### 실행 방법
+
+```bash
+echo "GENRANK_API_KEY=발급받은_키" > .env.local   # 저장소에 올라가지 않습니다
+python3 tools/genrank_fetch.py                    # GenRank.com API 응답을 cache/에 저장
+python3 tools/build_data.py                       # 저장한 응답 → 판정 → site/src/data/site.json
+cd site && npm install && npm run dev             # http://localhost:4321
+```
+
+### 빈 결과 · 느린 응답 · 오류를 화면에서 알림
+
+코드는 `site/src/lib/loadQuestion.ts` 한 파일에 모았고, `site/src/pages/index.astro`의 `load()`와 `renderPicks()`가 씁니다.
+
+| 느린 응답 (2.5초 넘음) | 오류 (8초 넘음 · 실패 · 깨진 응답) | 빈 결과 |
+| --- | --- | --- |
+| ![느린 응답 안내](docs/state-slow.png) | ![오류 안내와 다시 시도](docs/state-fail.png) | ![빈 결과 안내](docs/state-empty.png) |
+| "응답이 느립니다. 조금만 기다려 주세요." | "불러오지 못했습니다" + [다시 시도], 이전 질문은 그대로 | "영양성분을 확인한 제품이 아직 없습니다. 다른 질문을 골라 주세요." |
+
+### 휴대폰 화면 (390px, 실제 화면)
+
+| 첫 화면 | 도장 맞히기 | 식판과 매대 | 확인서 | 이번 주 |
+| --- | --- | --- | --- | --- |
+| ![첫 화면](docs/phone-1-home.png) | ![도장 맞히기](docs/phone-5-guess.png) | ![식판과 매대](docs/phone-2-tray.png) | ![확인서](docs/phone-3-receipt.png) | ![이번 주](docs/phone-4-weekly.png) |
+
+타일 바닥 위 스테인리스 식판, 흰 확인서, 빨강(반려)·파랑(통과) 도장. 문단 16px, 보조 글씨 14px 이상, 가로 넘침 0.
+
 ## 화면
 
 | 주소 | 무엇 |

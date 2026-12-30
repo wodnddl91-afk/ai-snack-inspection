@@ -201,6 +201,7 @@ const ld = JSON.stringify({ '@context': 'https://schema.org', '@type': 'WebAppli
   <script type="application/json" id="initial" set:html={JSON.stringify(initial)} />
   <script>
     import { pack } from '../lib/pack';
+    import { fetchQuestion, isEmpty, MSG } from '../lib/loadQuestion';
     import sideData from '../data/sides.json';
     import shopData from '../data/shops.json';
     // 살 곳: AI가 답하며 인용한 판매 페이지(GenRank 인용 주소)가 있으면 그곳, 없으면 가격비교 검색
@@ -233,7 +234,7 @@ const ld = JSON.stringify({ '@context': 'https://schema.org', '@type': 'WebAppli
         $('q-src').innerHTML = `<span>출처: <a href="${cur.genrank}" rel="noopener">GenRank.com에서 AI 답변 원문 보기</a></span><span>측정: ${weekText(cur.week)}</span>${old ? '<span class="stale">이 질문은 이 주 이후 다시 측정되지 않아 마지막 답을 보여 줍니다</span>' : ''}`;
         const ul = $('picks');
         ul.innerHTML = '';
-        if (!cur.items.length) { showState('이 질문에서는 영양성분을 확인한 제품이 아직 없습니다. 다른 질문을 골라 주세요.'); return; }
+        if (isEmpty(cur)) { showState(MSG.empty); return; }
         showState('');
         const sorted = [...cur.items].sort((a, b) => Number(b.v !== 'unknown') - Number(a.v !== 'unknown'));
         for (const it of sorted) {
@@ -565,15 +566,9 @@ const ld = JSON.stringify({ '@context': 'https://schema.org', '@type': 'WebAppli
         keptPrev = prev;
         try {
           if (!cache.has(slug)) {
-            showState('AI 답변을 불러오는 중입니다.');
-            // 느린 응답: 2.5초가 지나면 알리고, 8초 안에 안 오면 끊고 이전 질문으로 돌아간다
-            const slow = setTimeout(() => { if (mine === loadSeq) showState('응답이 느립니다. 조금만 기다려 주세요. 8초 안에 오지 않으면 이전 질문으로 돌아갑니다.'); }, 2500);
-            let r: Response;
-            try { r = await fetch(`${api}${slug}.json`, { signal: AbortSignal.timeout(8000) }); } finally { clearTimeout(slow); }
-            if (!r.ok) throw new Error(String(r.status));
-            // 200으로 왔어도 제품 목록이 없는 깨진 응답이면 실패로 다룬다
-            const body = await r.json();
-            if (!body || !Array.isArray(body.items) || !body.tally || typeof body.week !== 'string' || typeof body.category !== 'string' || typeof body.question !== 'string') throw new Error('bad');
+            showState(MSG.loading);
+            // 느린 응답·오류 처리는 lib/loadQuestion.ts
+            const body = await fetchQuestion<typeof cur>(`${api}${slug}.json`, () => { if (mine === loadSeq) showState(MSG.slow); });
             cache.set(slug, body);
           }
           if (mine !== loadSeq) return;
@@ -591,7 +586,7 @@ const ld = JSON.stringify({ '@context': 'https://schema.org', '@type': 'WebAppli
           // 못 불러오면 화면을 이전 질문으로 되돌린다(빈 매대에 담기 버튼만 남지 않게)
           sel.value = cur.slug; lastReq = cur.slug; syncAsk(cur.slug); renderPicks();
           const st = $('state'); st.hidden = false;
-          st.innerHTML = '이 질문의 데이터를 불러오지 못했습니다. 이전 질문을 그대로 보여 줍니다. <button type="button" class="undo">다시 시도</button>';
+          st.innerHTML = `${MSG.failed} <button type="button" class="undo">${MSG.retry}</button>`;
           st.querySelector('button')!.addEventListener('click', () => { sel.value = slug; syncAsk(slug); load(slug, pre); });
         }
       }
