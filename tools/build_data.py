@@ -116,7 +116,7 @@ def main():
                     continue
                 items = []
                 for e in sorted(resp.get('entities', []), key=lambda e: e.get('rank') or 99):
-                    if e.get('role', 'answer') != 'answer' or e['slug'] in items:
+                    if e.get('role', 'answer') != 'answer' or e['slug'] in items or '\ucfe0\ud321' in (e.get('name') or '') + e['slug']:
                         continue
                     items.append(e['slug'])
                     p = products.setdefault(e['slug'], {'slug': e['slug'], 'name': e['name'], 'cats': [], 'asked': [], 'rank': rank_by.get(e['slug'])})
@@ -134,7 +134,7 @@ def main():
                 agg = {}
                 for c in c4['cells']:
                     sl = id2slug.get(c['entity_id'])
-                    if not sl or not c.get('mentions'):
+                    if not sl or not c.get('mentions') or '\ucfe0\ud321' in sl:
                         continue
                     a = agg.setdefault(sl, {'full': False, 'by': {}})
                     a['by'][c['model_id']] = c['mentions']
