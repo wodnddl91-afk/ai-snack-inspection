@@ -1,7 +1,7 @@
 ---
 import Base from '../../layouts/Base.astro';
 import { makers, cats, questionsOf, tally, u, week, weekLabel, gr } from '../../lib/data';
-const title = 'AI에게 한 간식 질문별 검수 결과 | AI 간식 검수일지';
+const title = 'AI에게 물은 간식 질문별 검수 결과 | AI 간식 검수일지';
 const description = `과자, 초콜릿, 아이스크림, 음료를 추천해 달라는 질문마다 AI가 고른 제품이 식약처 고열량·저영양 식품 기준을 통과했는지 정리했습니다. ${weekLabel(week)} 측정.`;
 const crumb = JSON.stringify({ '@context': 'https://schema.org', '@type': 'BreadcrumbList', itemListElement: [{ '@type': 'ListItem', position: 1, name: 'AI 간식 검수일지', item: new URL(u('/'), Astro.site).href }, { '@type': 'ListItem', position: 2, name: '질문별', item: new URL(u('/q/'), Astro.site).href }] });
 ---
