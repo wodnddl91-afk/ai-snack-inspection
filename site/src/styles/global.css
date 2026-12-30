@@ -973,3 +973,7 @@ h1, .hero h1, main > section > h1, .p-hero h1, .weekly h1, .hero-art .hs-num { f
   .pick-src, .pick-src small, .pick-src a,  .chip small, .brand i { font-size: 0.8125rem; }
 }
 @media (max-width: 979px) { .hs-txt small, .hs-txt small a { font-size: 0.8125rem !important; } }
+/* 52차: 출처 줄은 휴대폰에서 모두 13px, 견줌 줄·합계에도 측정 주와 원문 연결 */
+.vs-src { display: block; margin: 4px 0 0; font-size: 0.8125rem; color: #55615f; font-weight: 400; }
+.vs-src a { color: inherit; text-decoration: underline; text-underline-offset: 2px; }
+@media (max-width: 979px) { .r-src, .shop-src, .tray-src { font-size: 0.8125rem; } }
