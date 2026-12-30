@@ -55,7 +55,7 @@ const ld = JSON.stringify({ '@context': 'https://schema.org', '@type': 'WebAppli
       <div class="tray hero-tray" id="hero-tray" aria-hidden="true">{[0, 1, 2, 3, 4].map(() => <div class="well" data-empty></div>)}</div>
       {judged.length > 0 && (
         <div class="hero-stat" aria-label={`${judged.length}종 중 ${fail}종 반려`}>
-          <span class="hs-flow"><a href="https://www.genrank.com/ko-kr" rel="noopener">AI 추천 <b>{allRec.toLocaleString('ko-KR')}종</b></a> → 성분 확인 <b>{judged.length}종</b><small class="hs-rest">(나머지 {(allRec - judged.length).toLocaleString('ko-KR')}종은 식약처 자료에서 같은 제품을 찾지 못해 판정하지 않음)</small> → <a href={u('/weekly/#all')}>그중 반려 <b>{fail}종</b></a></span>
+          <span class="hs-flow"><a href={u('/q/')}>AI 추천 <b>{allRec.toLocaleString('ko-KR')}종</b></a> → 성분 확인 <b>{judged.length}종</b><small class="hs-rest">(나머지 {(allRec - judged.length).toLocaleString('ko-KR')}종은 식약처 자료에서 같은 제품을 찾지 못해 판정하지 않음)</small> → <a href={u('/weekly/#all')}>그중 반려 <b>{fail}종</b></a></span>
           <span class="hs-txt">{top ? <>{topSteady ? 'AI가 최근 4주 내내 추천한' : '이번 주 AI가 추천한'} <a href={u(`/p/${pid(top.slug)}/`)}>{top.name}</a>, 식약처 기준으로는 <b>반려</b>입니다({topNum}, {top.verdict!.hits![0].replace(/^(포화지방|당류|열량)\s*/, '기준 ')}).</> : <>AI가 추천한 간식 가운데 성분을 확인한 {judged.length}종에서 <b>{fail}종이 반려 도장</b>을 받았습니다</>}{top && <button type="button" class="hero-share" id="hero-share" data-text={`${topSteady ? "AI가 최근 4주 내내 추천한" : "이번 주 AI가 추천한"} ${top.name}, 식약처 고열량·저영양 기준으로는 반려입니다(${topNum}). 출처: GenRank.com · AI 간식 검수일지`}>이 사실 알리기</button>}<small>출처: <a href={top ? gr.e(top.slug) : 'https://www.genrank.com/ko-kr'} rel="noopener">GenRank.com{top ? ` ${top.name} 원문` : ''}</a> {weekLabel(week)} 측정 · 식약처 영양성분DB · 매주 월요일 다시 검수 <a href={u('/weekly.ics')}>달력에 알림 넣기</a><span class="hs-more"><br />위 숫자는 <a href="https://www.genrank.com/ko-kr" rel="noopener">GenRank.com</a> <a href={u('/q/')}>질문 {questions.length}개(질문마다 GenRank 원문 연결)</a>의 마지막 측정을 합친 것입니다({weekCounts}).</span></small></span>
         </div>
       )}
@@ -94,7 +94,7 @@ const ld = JSON.stringify({ '@context': 'https://schema.org', '@type': 'WebAppli
         </select>
         <p class="src" id="q-src"></p>
         <p class="chips-cue picks-cue" aria-hidden="true">매대는 옆으로 밀어 봅니다</p>
-        <p class="src only-here">통과·반려 도장과 내 식판 합계는 GenRank에 없습니다. 이 사이트가 식약처 자료로 계산해 붙인 결과입니다.</p>
+        <p class="src only-here">통과·반려 도장과 내 식판 합계는 GenRank에 없습니다. 이 사이트가 식약처 자료로 계산해 붙인 결과입니다. 칸에 적힌 "AI N곳 추천"은 이 질문에서 꼽은 AI 수입니다.</p>
       </div>
 
       <div class="stage">
@@ -103,6 +103,7 @@ const ld = JSON.stringify({ '@context': 'https://schema.org', '@type': 'WebAppli
         </div>
         <noscript><style is:inline>.steps,.tabs,.chips,.chips-cue,#q-src,.ask h2,.stage > :not(noscript),.receipt,.peek,.btn.big,#hero-tray{display:none!important}.desk{margin-top:20px!important}.hero{grid-template-columns:1fr!important}.hero .hero-art{padding:0!important;min-height:0!important;margin:0!important}.hero .hero-art .hero-stat{position:static!important;width:auto!important;max-width:640px!important;transform:none!important;margin:0!important}.hero .hero-art .hs-txt{text-align:left!important;display:block!important}.desk .note{margin-top:0!important}.desk{gap:0!important;display:block!important}.desk .ask,.desk .shelf{display:none!important}.hero{padding-bottom:0!important}</style><p class="note">이 화면은 스크립트가 켜져 있어야 식판에 담을 수 있습니다. 꺼져 있다면 <a href={u('/q/')}>질문별 검수 결과</a>에서 같은 판정을 글로 볼 수 있습니다.</p></noscript>
         <p class="hint" id="hint">아래 매대에서 골라 식판에 올리세요. 다섯 칸까지.</p>
+        <p class="tray-mine" id="tray-mine" hidden></p>
         <p class="tray-src" id="tray-src" hidden></p>
         <p class="basis">한 번 먹는 양에 열량 250kcal·포화지방 4g·당류 17g 중 하나를 넘고 단백질이 2g 미만이면 <b>반려</b>입니다. 단백질과 상관없이 열량 500kcal·포화지방 8g·당류 34g을 넘어도 반려이고, 나머지는 <b>통과</b>입니다. <a href={u('/about/')}>식약처 기준 자세히</a></p>
         <div class="shelf">
@@ -140,7 +141,7 @@ const ld = JSON.stringify({ '@context': 'https://schema.org', '@type': 'WebAppli
         <p id="vs" class="small vs" hidden></p>
         <div id="shop" class="shop" hidden>
           <h3>장보기 목록</h3>
-          <p class="small">마트에서 카트에 담을 때마다 눌러 지워 가세요. 반려된 간식은 목록에서 빠져 있습니다.</p>
+          <p class="small">마트에서 카트에 담을 때마다 눌러 지워 가세요. 반려 도장을 받은 간식은 이 목록에 넣지 않습니다.</p>
           <ul id="shop-list"></ul>
           <p class="small" id="shop-out"></p>
         </div>
@@ -384,7 +385,7 @@ const ld = JSON.stringify({ '@context': 'https://schema.org', '@type': 'WebAppli
         const lines = $('r-lines'); lines.innerHTML = '';
         $('recheck').hidden = true;
         $('peek').hidden = !tray.length;
-        if (!tray.length) { $('sum-title').textContent = '식판이 비어 있습니다'; $('sum-text').textContent = ''; $('sum-bars').innerHTML = ''; $('swap').innerHTML = ''; return; }
+        $('tray-mine').hidden = true; if (!tray.length) { $('sum-title').textContent = '식판이 비어 있습니다'; $('sum-text').textContent = ''; $('sum-bars').innerHTML = ''; $('swap').innerHTML = ''; return; }
         const head = followed ? 'AI가 많이 꼽은 다섯 개: ' : '';
         $('sum-title').textContent = head + (fails.length ? `${tray.length}칸 중 ${fails.length}칸 반려` + (known.length < tray.length ? ` · ${tray.length - known.length}칸 미확인` : '') : known.length === tray.length ? `${tray.length}칸 모두 통과` : `반려 없음, ${tray.length - known.length}칸은 미확인`);
         for (const t of tray) {
@@ -424,7 +425,7 @@ const ld = JSON.stringify({ '@context': 'https://schema.org', '@type': 'WebAppli
         }
         $('sum-bars').innerHTML = known.length ? `<p class="vs-src">${weekShort(cur.week)} 측정 · <a href="${cur.genrank}" target="_blank" rel="noopener">GenRank 원문</a> 제품의 한 번 먹는 양 기준 합계</p>` + bar('열량', sum('kcal'), D.kcal, 'kcal') + (D.sugar ? bar('당류', sum('sugar'), D.sugar, 'g') : '') + (D.satfat ? bar('포화지방', sum('satfat'), D.satfat, 'g') : '') + (D.sodium ? (known.every((t) => t.per?.sodium != null) ? bar('나트륨', sum('sodium'), D.sodium, 'mg') : '<p class="small">나트륨은 직접 넣은 간식에 숫자가 없어 더하지 않았습니다.</p>') : '') + (age === 'k3' ? `<p class="small">아이 기준은 열량만 비교합니다. 당류 ${Math.round(sum('sugar') * 10) / 10}g, 포화지방 ${Math.round(sum('satfat') * 10) / 10}g이 들어 있습니다.</p>` : '') : '';
         renderShop();
-        { const top1 = [...$('sum-bars').querySelectorAll('.gauge')].map((g) => ({ k: g.firstElementChild!.textContent, p: +(/(\d+)%/.exec(g.querySelector('.val')!.textContent || '')?.[1] ?? 0) })).sort((a, z) => z.p - a.p)[0]; if (top1) { const who = age === 'k3' ? '3~5세 아이가' : '어른이'; const kind = top1.p >= 100 ? ['over', '나눠 먹을 식판'] : top1.p >= 50 ? ['mid', '하루 간식으로 꽉 찬 식판'] : ['light', '가벼운 식판']; $('sum-bars').insertAdjacentHTML('afterbegin', `<p class="mine" data-k="${kind[0]}"><strong>${kind[1]}</strong> ${who} 이 ${tray.length}칸을 한 번에 다 먹으면 ${top1.k} 하루 기준의 <b>${top1.p}%</b>입니다. <small>담은 조합과 나이에 따라 달라지는, 이 사이트가 계산한 내 식판만의 결과입니다(100% 이상 나눠 먹기, 50% 이상 꽉 참).</small></p>`); } }
+        { const top1 = [...$('sum-bars').querySelectorAll('.gauge')].map((g) => ({ k: g.firstElementChild!.textContent, p: +(/(\d+)%/.exec(g.querySelector('.val')!.textContent || '')?.[1] ?? 0) })).sort((a, z) => z.p - a.p)[0]; if (top1) { const who = age === 'k3' ? '3~5세 아이가' : '어른이'; const kind = top1.p >= 100 ? ['over', '나눠 먹을 식판'] : top1.p >= 50 ? ['mid', '하루 간식으로 꽉 찬 식판'] : ['light', '가벼운 식판']; const tm = $('tray-mine'); tm.hidden = false; tm.dataset.k = kind[0]; tm.innerHTML = `<strong>내 식판: ${kind[1]}</strong> ${who} 한 번에 다 먹으면 ${top1.k} 하루 기준의 <b>${top1.p}%</b> · <a href="#result">확인서 보기</a>`; $('sum-bars').insertAdjacentHTML('afterbegin', `<p class="mine" data-k="${kind[0]}"><strong>${kind[1]}</strong> ${who} 이 ${tray.length}칸을 한 번에 다 먹으면 ${top1.k} 하루 기준의 <b>${top1.p}%</b>입니다. <small>담은 조합과 나이에 따라 달라지는, 이 사이트가 계산한 내 식판만의 결과입니다(100% 이상 나눠 먹기, 50% 이상 꽉 참).</small></p>`); } }
         const sw = $('swap'); sw.innerHTML = tray.length && !fails.length && known.length === tray.length ? (() => { const hi = [...$('sum-bars').querySelectorAll('.gauge')].map((g) => ({ k: g.firstElementChild!.textContent, p: +(/(\d+)%/.exec(g.querySelector('.val')!.textContent || '')?.[1] ?? 0) })).sort((a, z) => z.p - a.p)[0]; return `<p class="all-pass"><b>칸마다 모두 통과입니다.</b> 통과는 한 번 먹는 양으로 본 판정입니다.${hi && hi.p >= 100 ? ` 다만 담은 것을 한꺼번에 다 먹으면 ${hi.k}이 하루 기준의 ${hi.p}%입니다.` : ''} 아래 장보기 목록을 들고 가서, 카트에 담을 때마다 눌러 지우세요.</p><button type="button" class="btn" onclick="document.getElementById('copy').click()">통과한 식판 확인서 복사</button>`; })() : '';
         const used = new Set<string>();
         for (const f of fails) {

@@ -1019,3 +1019,5 @@ h1, .hero h1, main > section > h1, .p-hero h1, .weekly h1, .hero-art .hs-num { f
 .mine strong { display: block; font-size: 1.125rem; } .mine[data-k='over'] strong { color: var(--reject); }
 .mine small { display: block; font-size: 0.875rem; color: var(--ink-2); }
 @media (max-width: 700px) { .pick-src small { display: none; } .picks li { margin-right: 6px; } }
+.tray-mine { margin: 8px 0 0; padding: 8px 12px; border: 2px solid var(--ink); border-radius: 8px; background: #fff; font-size: 0.9375rem; line-height: 1.45; }
+.tray-mine strong { display: block; font-size: 1.0625rem; } .tray-mine[data-k='over'] strong { color: var(--reject); }
