@@ -995,3 +995,6 @@ h1, .hero h1, main > section > h1, .p-hero h1, .weekly h1, .hero-art .hs-num { f
 @media (max-width: 979px) { .mv i, .mv .mv-src, .mv-src { font-size: 0.8125rem; } .pk-name { font-size: 13px !important; } }
 @media (max-width: 979px) { .moved-row i, .mv a i { font-size: 0.8125rem !important; } }
 @media (max-width: 979px) { .seal.unknown { font-size: max(13px, calc(var(--size, 76px) * 0.21)); } .r-sub, .r-meta, .pick i { font-size: 0.8125rem; } }
+/* 57차: 내 식판을 AI 다섯 개와 견준 한 줄 판정 */
+.vs-badge { display: block; width: fit-content; margin: 0 0 6px; padding: 3px 10px; border: 2px solid currentColor; border-radius: 6px; font-size: 1rem; font-weight: 800; transform: rotate(-1.5deg); color: var(--pass, #1f5fbf); }
+.vs-badge[data-k='bad'] { color: var(--reject); } .vs-badge[data-k='same'] { color: #55615f; }
