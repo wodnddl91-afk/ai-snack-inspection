@@ -28,7 +28,7 @@ const description = '도장을 찍는 기준(식약처 고열량·저영양 식�
   <section class="sheet stack" style="margin-top:18px">
     <h2>데이터</h2>
     <dl class="facts">
-      <dt>AI 추천</dt><dd>출처: <a href="https://www.genrank.com/ko-kr" rel="noopener">GenRank.com</a> API. 사람들이 AI에게 묻는 질문을 여러 AI 서비스에 그대로 묻고, 답에 나온 제품을 모은 데이터입니다. 분류 {cats.length}개, 질문 {questions.length}개, 제품 {all.length}종을 가져왔습니다.</dd>
+      <dt>AI 추천</dt><dd>출처: <a href="https://www.genrank.com/ko-kr" rel="noopener">GenRank.com</a> API. 사람들이 AI에게 묻는 질문을 여러 AI 서비스에 그대로 묻고, 답에 나온 제품을 모은 데이터입니다. 분류 {cats.length}개, 질문 {questions.length}개, 제품 {all.length}종을 가져왔습니다. 그 가운데 제품이 아닌 답(가게·분류 이름 등) {all.filter((p) => p.match === 'not_product').length}개를 뺀 {all.filter((p) => p.match !== 'not_product').length.toLocaleString('ko-KR')}종을 「AI가 추천한 간식」으로 셉니다.</dd>
       <dt>측정 주</dt><dd>{weekLabel(week)} (질문마다 측정 주가 다르면 해당 화면에 따로 적습니다)</dd>
       <dt>영양성분</dt><dd>식품의약품안전처 식품영양성분 데이터베이스 가공식품 자료(공공데이터포털 「전국통합식품영양성분정보(가공식품)표준데이터」)</dd>
       <dt>맞춰 본 제품</dt><dd>{all.filter((p) => p.match === 'matched').length}종을 식약처 등록명·제조사와 맞췄고, 그중 {judged.length}종을 판정했습니다.</dd>

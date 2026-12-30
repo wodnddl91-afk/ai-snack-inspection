@@ -89,7 +89,7 @@ const ld = JSON.stringify({ '@context': 'https://schema.org', '@type': 'ItemPage
           <h2>같은 질문에서 통과한 제품</h2>
           <ul class="list">
             {alts.map((a) => (
-              <li><Seal status="pass" size="sm" /><span class="grow"><a href={u(`/p/${pid(a.slug)}/`)}><b>{a.name}</b></a><br /><span class="who">{a.verdict!.serving}{a.verdict!.unit}에 {a.verdict!.per!.kcal}kcal, 당류 {a.verdict!.per!.sugar}g</span></span></li>
+              <li><Seal status="pass" size="sm" /><span class="grow"><a href={u(`/p/${pid(a.slug)}/`)}><b>{a.name}</b></a><br /><span class="who">{a.verdict!.serving}{a.verdict!.unit}에 {a.verdict!.per!.kcal}kcal, 당류 {a.verdict!.per!.sugar}g · <a href={gr.e(a.slug)} rel="noopener">GenRank 원문</a> · {weekLabel(pWeek)} 측정</span></span></li>
             ))}
           </ul>
         </section>

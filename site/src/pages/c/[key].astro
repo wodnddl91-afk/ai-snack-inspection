@@ -8,7 +8,10 @@ export const getStaticPaths = () => cats.map((c) => ({ params: { key: c.key }, p
 const { c } = Astro.props as { c: Cat };
 const qs = questionsOf(c.key);
 const ps = Object.values(products).filter((p) => p.cats.includes(c.key) && p.verdict && p.verdict.status !== 'unknown').sort((a, b) => Number(b.verdict!.status === 'fail') - Number(a.verdict!.status === 'fail') || a.name.localeCompare(b.name, 'ko'));
-const w4 = (slug: string) => { const ts = qs.map((q) => q.w4?.tag[slug]).filter(Boolean); return ts.includes('steady') ? '최근 4주 내내 추천됨' : ts.length && ts.every((t) => t === 'new') ? '이번 주 처음 추천됨' : ''; };
+// 제품이 마지막으로 측정된 주(그 제품을 꼽은 질문들 가운데 가장 최근)
+const lastW = (slug: string) => qs.filter((q) => q.answers.some((a) => a.items.includes(slug))).map((q) => q.week).sort().pop() || c.week;
+// 4주 표기는 이번 주에 측정된 질문만 본다(지난 측정의 4주 창과 섞지 않는다)
+const w4 = (slug: string) => { const ts = qs.filter((q) => q.week === c.week).map((q) => q.w4?.tag[slug]).filter(Boolean); return ts.includes('steady') ? '최근 4주 내내 추천됨' : ts.length && ts.every((t) => t === 'new') ? '이번 주 처음 추천됨' : ''; };
 const fail = ps.filter((p) => p.verdict!.status === 'fail');
 const okay = ps.filter((p) => p.verdict!.status !== 'fail');
 const title = `AI가 추천한 ${c.name} ${ps.length}종 검수 결과 | AI 간식 검수일지`;
@@ -29,7 +32,7 @@ const ld = JSON.stringify({ '@context': 'https://schema.org', '@type': 'ItemList
       {fail.map((p) => (
           <li>
             <span class="pk-thumb" set:html={pack({ n: p.name }, c.name)} />
-            <span class="grow"><a href={u(`/p/${pid(p.slug)}/`)}><b>{p.name}</b></a><br /><span class="who">{p.verdict!.status === 'fail' ? `${p.verdict!.hits![0]} · ` : ''}{w4(p.slug) ? `${w4(p.slug)} · ` : ''}{p.verdict!.serving}{p.verdict!.unit}에 {p.verdict!.per!.kcal}kcal, 당류 {p.verdict!.per!.sugar}g · <a href={gr.e(p.slug)} rel="noopener">GenRank 원문</a></span></span>
+            <span class="grow"><a href={u(`/p/${pid(p.slug)}/`)}><b>{p.name}</b></a><br /><span class="who">{p.verdict!.status === 'fail' ? `${p.verdict!.hits![0]} · ` : ''}{w4(p.slug) ? `${w4(p.slug)} · ` : ''}{p.verdict!.serving}{p.verdict!.unit}에 {p.verdict!.per!.kcal}kcal, 당류 {p.verdict!.per!.sugar}g · <a href={gr.e(p.slug)} rel="noopener">GenRank 원문</a> · {weekLabel(lastW(p.slug))} 측정</span></span>
             <Seal status={p.verdict!.status} size="sm" />
           </li>
       ))}
@@ -41,7 +44,7 @@ const ld = JSON.stringify({ '@context': 'https://schema.org', '@type': 'ItemList
           {okay.map((p) => (
           <li>
             <span class="pk-thumb" set:html={pack({ n: p.name }, c.name)} />
-            <span class="grow"><a href={u(`/p/${pid(p.slug)}/`)}><b>{p.name}</b></a><br /><span class="who">{p.verdict!.status === 'fail' ? `${p.verdict!.hits![0]} · ` : ''}{w4(p.slug) ? `${w4(p.slug)} · ` : ''}{p.verdict!.serving}{p.verdict!.unit}에 {p.verdict!.per!.kcal}kcal, 당류 {p.verdict!.per!.sugar}g · <a href={gr.e(p.slug)} rel="noopener">GenRank 원문</a></span></span>
+            <span class="grow"><a href={u(`/p/${pid(p.slug)}/`)}><b>{p.name}</b></a><br /><span class="who">{p.verdict!.status === 'fail' ? `${p.verdict!.hits![0]} · ` : ''}{w4(p.slug) ? `${w4(p.slug)} · ` : ''}{p.verdict!.serving}{p.verdict!.unit}에 {p.verdict!.per!.kcal}kcal, 당류 {p.verdict!.per!.sugar}g · <a href={gr.e(p.slug)} rel="noopener">GenRank 원문</a> · {weekLabel(lastW(p.slug))} 측정</span></span>
             <Seal status={p.verdict!.status} size="sm" />
           </li>
           ))}

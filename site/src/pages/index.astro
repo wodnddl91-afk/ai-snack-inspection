@@ -3,7 +3,7 @@ import Base from '../layouts/Base.astro';
 import { byAI, gr, questions, cats, judged, week, weekLabel, u, tally, catOf, changeOf, products, pid, generated } from '../lib/data';
 import { questionJson } from '../lib/api';
 
-// 판정된 제품이 가장 많은 질문부터. 첫 화면은 '아이 간식' 질문을 먼저 연다.
+// 판정된 제품이 가장 많은 질문부터. 첫 화면은 이번 주 판정 수가 가장 많은 질문을 먼저 연다.
 const usable = questions.map((q) => ({ q, t: tally(q) })).filter((x) => x.t.judged >= 3).sort((a, b) => b.t.judged - a.t.judged);
 // 첫 화면은 이번 주에 측정된 질문 가운데 판정 제품이 가장 많은 것을 연다. 지난 측정 질문은 고를 수 있되 표시를 붙인다.
 const first = usable.find((x) => x.q.week === week && x.q.cat === cats[0]?.key) ?? usable.find((x) => x.q.week === week) ?? usable[0];
@@ -45,7 +45,7 @@ const ld = JSON.stringify({ '@context': 'https://schema.org', '@type': 'WebAppli
       <h1>AI가 추천한 간식, <br />식판에 올려 <br />식약처 기준으로 검수</h1>
       <p class="lead">AI가 골라 준 과자·아이스크림·음료를 식판에 담으면 「고열량·저영양 식품」 기준으로 통과·반려 도장이 찍힙니다.<span class="lead-more"> 담은 간식과 나이 기준(3~5세·어른)에 따라 합계가 달라집니다.</span></p>
       <div class="hero-btns"><button type="button" class="btn big" id="hero-go">AI가 많이 꼽은 5개 바로 검수</button><a class="btn hero-pick" href="#desk">직접 골라 담기</a></div>
-      {fails.length > 0 && <p class="hero-week"><a href={u('/weekly/')}>이번 주 측정분만 보면 반려 {fails.length}종{hasPrev && newFail.length > 0 ? ` (지난 측정보다 새로 ${newFail.length}종)` : ''}</a><span class="lead-more"> · 매주 월요일 새 측정으로 다시 찍습니다</span> · <a href={u('/weekly.ics')}>월요일 알림 받기</a></p>}
+      {fails.length > 0 && <p class="hero-week"><a href={u('/weekly/')}>이번 주 측정분만 보면 반려 {fails.length}종{hasPrev ? (newFail.length > 0 ? ` (지난 측정보다 새로 ${newFail.length}종)` : ' (지난 측정과 같은 제품)') : ''}</a><span class="lead-more"> · 매주 월요일 새 측정으로 다시 찍습니다</span> · <a href={u('/weekly.ics')}>월요일 알림 받기</a></p>}
       <p class="hero-week" id="hero-saved" hidden></p>
     </div>
     <div class="hero-art">
@@ -63,9 +63,9 @@ const ld = JSON.stringify({ '@context': 'https://schema.org', '@type': 'WebAppli
     <section class="ai-strip" aria-labelledby="ai-h">
       <h2 id="ai-h">어느 AI가 반려 간식을 추천했나</h2>
       <ul>
-        {byAI.map((a) => <li><b>{a.name}</b> {a.judged}종 중 <em class={a.fail ? 'ai-f' : ''}>{a.fail}종</em></li>)}
+        {byAI.map((a) => <li><b>{a.name}</b> {a.judged}종 중 {a.topQ ? <a href={gr.q(a.topQ.slug)} rel="noopener" aria-label={`${a.name} 반려 ${a.fail}종, 반려가 가장 많이 나온 질문의 GenRank 원문`}><em class="ai-f">{a.fail}종</em></a> : <em>{a.fail}종</em>}</li>)}
       </ul>
-      <p class="small">각 AI가 추천한 간식 중 성분을 확인한 수와 그중 반려 수 · {weekLabel(week)} 측정까지 · <a href={u('/weekly/#ai')}>어떤 간식인지 보기</a> · 출처: <a href="https://www.genrank.com/ko-kr" rel="noopener">GenRank.com</a></p>
+      <p class="small">각 AI가 추천한 간식 중 성분을 확인한 수와 그중 반려 수 · {weekLabel(week)} 측정까지 · <a href={u('/weekly/#ai')}>어떤 간식인지 보기</a> · 빨간 숫자를 누르면 그 AI의 반려가 가장 많이 나온 질문의 GenRank 원문이 열립니다 · 출처: <a href="https://www.genrank.com/ko-kr" rel="noopener">GenRank.com</a></p>
     </section>
   )}
 
@@ -141,6 +141,7 @@ const ld = JSON.stringify({ '@context': 'https://schema.org', '@type': 'WebAppli
         </div>
         <div class="r-actions">
           <button class="btn" id="copy" disabled>확인서 복사</button>
+          <button class="btn" id="share" hidden>확인서 공유</button>
           <button class="btn ghost" id="clear" disabled>비우기</button>
         </div>
         <details class="r-more-actions" id="more" open>
@@ -379,7 +380,7 @@ const ld = JSON.stringify({ '@context': 'https://schema.org', '@type': 'WebAppli
         $('peek').hidden = !tray.length;
         if (!tray.length) { $('sum-title').textContent = '식판이 비어 있습니다'; $('sum-text').textContent = ''; $('sum-bars').innerHTML = ''; $('swap').innerHTML = ''; return; }
         const head = followed ? 'AI가 많이 꼽은 다섯 개: ' : '';
-        $('sum-title').textContent = head + (fails.length ? `${tray.length}칸 중 ${fails.length}칸 반려` : known.length === tray.length ? `${tray.length}칸 모두 통과` : `반려 없음, ${tray.length - known.length}칸은 미확인`);
+        $('sum-title').textContent = head + (fails.length ? `${tray.length}칸 중 ${fails.length}칸 반려` + (known.length < tray.length ? ` · ${tray.length - known.length}칸 미확인` : '') : known.length === tray.length ? `${tray.length}칸 모두 통과` : `반려 없음, ${tray.length - known.length}칸은 미확인`);
         for (const t of tray) {
           const li = document.createElement('li');
           li.innerHTML = `<span class="r-row"><span>${t.page ? `<a href="${pageBase}${encodeURIComponent(t.s)}/">${esc(t.n)}</a>` : esc(t.n)}</span><b class="r-v ${t.v}">${LABEL[t.v]}</b></span><span class="r-sub">${t.per ? `${t.sv}${t.un} · ${t.per.kcal}kcal · 당류 ${t.per.sugar}g · 포화지방 ${t.per.satfat}g` : '식약처 자료에서 같은 제품을 찾지 못함'}${t.v === 'fail' ? `<em>${esc(t.why.join(', '))}</em>` : ''}${t.fl ? `<span class="r-fl">AI가 맛을 말하지 않아 기본 맛(${esc(t.fl)}) 자료로 계산</span>` : ''}<span class="r-more">${t.w4 === 'steady' ? '<span class="r-w4">최근 4주 내내 추천됨</span> · ' : t.w4 === 'new' ? '<span class="r-w4">이번 주 처음 추천됨</span> · ' : ''}<a class="r-src" href="https://www.genrank.com/ko-kr/e/${encodeURIComponent(t.s)}" target="_blank" rel="noopener">GenRank 원문</a> · ${weekShort(cur.week)} 측정</span></span>`;
@@ -393,7 +394,7 @@ const ld = JSON.stringify({ '@context': 'https://schema.org', '@type': 'WebAppli
           const key = tray.map((t) => t.s).join('|');
           const sv = (JSON.parse(localStorage.getItem('snack-trays') || '[]') as { q: string; t: string[]; title: string; at: string }[]).find((x) => x.q === cur.slug && x.t.join('|') === key);
           if (sv) {
-            const tail = (x: string) => (x.match(/(\d+칸 중 \d+칸 반려|\d+칸 모두 통과|반려 없음.*)$/) || [x])[0];
+            const tail = (x: string) => (x.match(/(\d+칸 중 \d+칸 반려(?: · \d+칸 미확인)?|\d+칸 모두 통과|반려 없음.*)$/) || [x])[0];
             const was = tail(sv.title), now = tail($('sum-title').textContent || '');
             $('recheck').textContent = was === now ? `${sv.at}에 저장한 식판입니다. 그때와 판정이 같습니다.` : `${sv.at}에 저장했을 때는 “${was}”였는데, ${tray.some((t) => (t as Item & { self?: boolean }).self) ? '직접 넣은 숫자가 반영돼 지금은 달라졌습니다.' : '이번 측정에서는 달라졌습니다.'}`;
             $('recheck').hidden = false;
@@ -510,9 +511,12 @@ const ld = JSON.stringify({ '@context': 'https://schema.org', '@type': 'WebAppli
         const c = $('copied'); c.innerHTML = '식판을 비웠습니다. <button type="button" class="undo">되돌리기</button>';
         c.querySelector('button')!.addEventListener('click', () => { tray = prev; renderTray(); });
       });
+      let wantShare = false;
+      if (typeof navigator.share === 'function') { const sh = $('share') as HTMLButtonElement; sh.hidden = false; sh.addEventListener('click', () => { if (!tray.length) return; wantShare = true; $('copy').click(); }); }
       $('copy').addEventListener('click', async () => {
         const lines = tray.map((t) => `[${LABEL[t.v]}] ${t.n}${t.per ? ` (${t.sv}${t.un}에 ${t.per.kcal}kcal, 당류 ${t.per.sugar}g${(t as Item & { self?: boolean }).self ? ', 직접 넣은 숫자' : ''})` : ''}`);
         const text = `간식 검수 확인서\n${lines.join('\n')}\n\n질문: ${cur.question}\n출처: GenRank.com (${weekText(cur.week)} 측정${cur.week !== desk.dataset.week ? ', 지난 측정' : ''}), 식약처 식품영양성분DB\n${location.href}`;
+        if (wantShare) { wantShare = false; try { await navigator.share({ title: '간식 검수 확인서', text }); $('copied').textContent = '확인서를 공유했습니다.'; return; } catch { /* 취소했거나 막혀 있으면 복사로 넘어간다 */ } }
         try { await navigator.clipboard.writeText(text); $('copied').textContent = '확인서를 복사했습니다. 메신저나 메모장에 붙여 넣으세요.'; flash('copy', '복사했습니다'); }
         catch { $('copied').textContent = '복사가 막혀 있습니다. 주소창의 주소를 공유하면 같은 식판이 열립니다.'; }
       });
@@ -539,7 +543,7 @@ const ld = JSON.stringify({ '@context': 'https://schema.org', '@type': 'WebAppli
               const st = (it: Item) => (it.v !== 'unknown' ? it.v : self[it.s] ? 'self' : 'unknown');
               const f = its.filter((it) => it.v === 'fail').length, unk = its.filter((it) => st(it) === 'unknown').length;
               const now = f ? `${its.length}칸 중 ${f}칸 반려` : unk ? `반려 없음, ${unk}칸은 미확인` : `${its.length}칸 모두 통과`;
-              const tail = (x: string) => (x.match(/(\d+칸 중 \d+칸 반려|\d+칸 모두 통과|반려 없음.*)$/) || [x])[0];
+              const tail = (x: string) => (x.match(/(\d+칸 중 \d+칸 반려(?: · \d+칸 미확인)?|\d+칸 모두 통과|반려 없음.*)$/) || [x])[0];
               if (its.some((it) => self[it.s])) return; // 직접 넣은 숫자가 든 식판은 견주지 않는다
               const tag = document.createElement('em'); tag.className = tail(sv.title) === now ? 'same' : 'diff';
               tag.textContent = tail(sv.title) === now ? '다시 찍어도 같음' : `다시 찍으니 ${now}`;
