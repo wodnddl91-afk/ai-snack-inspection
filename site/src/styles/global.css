@@ -1032,3 +1032,8 @@ h1, .hero h1, main > section > h1, .p-hero h1, .weekly h1, .hero-art .hs-num { f
 .tray-src { text-align: left; }
 #vs .vs-badge { display: none; }
 #vs-ai { border-top: 0; padding-top: 0; }
+
+/* 바꿔 담기: 누르는 단추로 보이게 */
+.btn.swap { background: var(--ink); color: #fff; border-color: var(--ink); }
+.btn.swap span, .btn.swap .swap-why { color: #fff; opacity: 0.82; }
+.btn.swap:hover { background: #000; }
