@@ -68,7 +68,7 @@ const ld = JSON.stringify({ '@context': 'https://schema.org', '@type': 'WebAppli
     <section class="ai-strip" aria-labelledby="ai-h">
       <h2 id="ai-h">어느 AI가 반려 간식을 추천했나</h2>
       <ul>
-        {byAI.map((a) => <li><b>{a.name}</b> {a.judged}종 중 {a.topQ ? <a href={gr.q(a.topQ.slug)} rel="noopener" aria-label={`${a.name} 반려 ${a.fail}종, 반려가 가장 많이 나온 질문의 GenRank 원문`}><em class="ai-f">{a.fail}종</em></a> : <em>{a.fail}종</em>}</li>)}
+        {byAI.map((a) => <li><b>{a.name}</b> {a.topQ ? <a href={gr.q(a.topQ.slug)} rel="noopener" aria-label={`${a.name} 성분 확인 ${a.judged}종 중 반려 ${a.fail}종, 반려가 가장 많이 나온 질문의 GenRank 원문`}>{a.judged}종 중 <em class="ai-f">{a.fail}종</em></a> : <>{a.judged}종 중 <em>{a.fail}종</em></>}</li>)}
       </ul>
       <div class="my-ai" id="my-ai">
         <p class="my-ai-q"><b>내가 쓰는 AI는?</b> 누르면 그 AI의 성적만 따로 보여 드리고, 이 브라우저에 기억해 둡니다.</p>
