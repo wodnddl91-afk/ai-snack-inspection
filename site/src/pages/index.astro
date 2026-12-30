@@ -141,10 +141,11 @@ const ld = JSON.stringify({ '@context': 'https://schema.org', '@type': 'WebAppli
         <ol id="r-lines" class="r-lines"></ol>
         <div id="swap" class="stack" style="--gap:8px"></div>
         <div id="pair" class="pair" data-week={questions.find((q) => q.slug === 'snacks-health-conscious-eaters-ko')?.week ?? week} hidden>
-          <p class="pair-q"><b>곁들여 먹으면 도장이 바뀔까?</b> AI가 건강 간식으로 꼽은 곁들임을 하나 골라 보세요. 과자 한 번 먹는 양에 곁들임을 더해 같은 식약처 잣대에 대 봅니다.</p>
+          <p class="pair-q"><b>간식 믹스 그릇</b> 양을 줄이거나 곁들임을 더해, 한 그릇 합계가 통과하게 맞춰 보세요.</p>
+          <ol class="pair-out" id="pair-out"></ol>
           <p class="pair-btns" id="pair-btns"></p>
           <p class="pair-sum" id="pair-sum" hidden></p>
-          <ol class="pair-out" id="pair-out"></ol>
+          <p class="mix-act"><button type="button" class="btn ghost" id="mix-copy" hidden>믹스 레시피 복사</button></p>
           <p class="small pair-src" id="pair-src" hidden></p>
         </div>
         <div class="ages" id="ages" role="group" aria-label="누가 먹나요" hidden>
@@ -492,27 +493,34 @@ const ld = JSON.stringify({ '@context': 'https://schema.org', '@type': 'WebAppli
         if (v.sugar > 34) h.push('당류 34g 초과');
         return h;
       }
+      const mixQ: Record<string, number> = {};
       function renderPair(known: Item[]) {
         const box = $('pair'); const rows = known.filter((t) => t.per && ['kcal', 'protein', 'sugar', 'satfat'].every((k) => t.per![k] != null));
         box.hidden = !rows.length; if (!rows.length) return;
+        const again = () => renderPair(tray.filter((t) => t.per));
         const bt = $('pair-btns');
-        if (!bt.childElementCount) for (const sd of sideData.sides as Side[]) { const b = document.createElement('button'); b.type = 'button'; b.className = 'chip-side'; b.dataset.k = sd.k; b.textContent = sd.n; b.addEventListener('click', () => { side = side?.k === sd.k ? null : sd; renderPair(tray.filter((t) => t.per)); }); bt.append(b); }
+        if (!bt.childElementCount) for (const sd of sideData.sides as Side[]) { const b = document.createElement('button'); b.type = 'button'; b.className = 'chip-side'; b.dataset.k = sd.k; b.textContent = `+ ${sd.n}`; b.addEventListener('click', () => { side = side?.k === sd.k ? null : sd; again(); }); bt.append(b); }
         [...bt.children].forEach((b) => b.setAttribute('aria-pressed', String((b as HTMLElement).dataset.k === side?.k)));
         const out = $('pair-out'), sum = $('pair-sum'), src = $('pair-src'); out.innerHTML = '';
-        if (!side) { sum.hidden = true; src.hidden = true; return; }
-        const r1 = (x: number) => Math.round(x * 10) / 10; let turned = 0;
+        const r1 = (x: number) => Math.round(x * 10) / 10; const v: Record<string, number> = { kcal: 0, protein: 0, sugar: 0, satfat: 0 };
+        const AMT: [number, string][] = [[0.5, '반'], [1, '한 번'], [2, '두 번']]; const parts: string[] = [];
         for (const t of rows) {
-          const v: Record<string, number> = {}; for (const k of ['kcal', 'protein', 'sugar', 'satfat']) v[k] = r1((t.per![k] as number) + side.per[k]);
-          const h = rule(v), was = t.v === 'fail', now = h.length > 0; if (was !== now) turned++;
-          const nums = `포화지방 ${v.satfat}g · 당류 ${v.sugar}g · 단백질 ${v.protein}g · 열량 ${v.kcal}kcal`;
-          const li = document.createElement('li'); li.dataset.k = now ? 'fail' : 'pass'; if (was !== now) li.dataset.turn = '1';
-          li.innerHTML = `<b>${esc(t.n)} + ${esc(side.n)}</b> <em>${was ? '따로는 반려' : '따로는 통과'} → 합계 ${now ? '반려' : '통과'}</em><span>${now ? esc(h.join(', ')) : was ? `단백질이 ${v.protein}g으로 올라 “단백질 2g 미만” 조건에서 벗어납니다` : '여섯 조건 어디에도 걸리지 않습니다'} <small>${nums}</small></span>`;
-          out.append(li);
+          const q = mixQ[t.s] ?? 1; for (const k in v) v[k] += (t.per![k] as number) * q;
+          parts.push(`${t.n} ${AMT.find((x) => x[0] === q)![1]}`);
+          const li = document.createElement('li'); li.innerHTML = `<b>${esc(t.n)}</b>`;
+          const g = document.createElement('span'); g.className = 'mix-amt'; g.setAttribute('role', 'group'); g.setAttribute('aria-label', `${t.n} 먹는 양`);
+          for (const [n, lab] of AMT) { const b = document.createElement('button'); b.type = 'button'; b.textContent = lab; b.setAttribute('aria-pressed', String(n === q)); b.addEventListener('click', () => { mixQ[t.s] = n; again(); }); g.append(b); }
+          li.append(g); out.append(li);
         }
-        sum.hidden = false; sum.dataset.k = turned ? 'turn' : 'same';
-        sum.textContent = turned ? `${side.n}${/ml$/.test(side.n) ? '를' : '을'} 곁들이면 ${rows.length}칸 중 ${turned}칸의 도장이 바뀝니다.` : `${side.n}${/ml$/.test(side.n) ? '를' : '을'} 곁들여도 ${rows.length}칸의 도장은 그대로입니다.`;
+        if (side) { for (const k in v) v[k] += side.per[k]; parts.push(side.n); }
+        for (const k in v) v[k] = r1(v[k]);
+        const h = rule(v), fail = h.length > 0;
+        sum.hidden = false; sum.dataset.k = fail ? 'turn' : 'same';
+        sum.innerHTML = `<span class="seal sm ${fail ? 'fail' : 'pass'}" aria-hidden="true">${fail ? '반려' : '통과'}</span><span><b>한 그릇 합계 ${fail ? '반려' : '통과'}</b> ${fail ? esc(h.join(', ')) + '. 양을 줄이거나 곁들임을 바꿔 통과 그릇을 맞춰 보세요.' : '여섯 조건 어디에도 걸리지 않습니다.'}<small>포화지방 ${v.satfat}g · 당류 ${v.sugar}g · 단백질 ${v.protein}g · 열량 ${v.kcal}kcal</small></span>`;
+        const cp = $('mix-copy') as HTMLButtonElement; cp.hidden = false;
+        cp.onclick = async () => { const text = `내 간식 믹스: ${parts.join(' + ')} → 한 그릇 합계 ${fail ? '반려' : '통과'}(포화지방 ${v.satfat}g · 당류 ${v.sugar}g · 단백질 ${v.protein}g · 열량 ${v.kcal}kcal). 식약처 기준 참고 계산 · 출처: GenRank.com ${location.origin}${location.pathname}`; try { await navigator.clipboard.writeText(text); cp.textContent = '복사했습니다'; } catch { cp.textContent = '복사하지 못했습니다'; } setTimeout(() => { cp.textContent = '믹스 레시피 복사'; }, 2000); };
         src.hidden = false;
-        src.innerHTML = `${esc(side.n)}: 식약처 영양성분DB “${esc(side.mfds.name)}”(${esc(side.mfds.maker)}) ${esc(side.basis)} 기준, 자료 ${side.mfds.asof} · AI가 건강 간식으로 꼽은 곁들임 <a href="https://www.genrank.com/ko-kr/e/${encodeURIComponent(side.e)}" target="_blank" rel="noopener">GenRank 원문</a> ${weekShort(box.dataset.week!)} 측정 · 식약처 기준은 제품 하나에 매기는 것이라, 합계 도장은 같은 잣대를 함께 먹는 양에 대 본 참고 계산입니다.`;
+        src.innerHTML = `${side ? `${esc(side.n)}: 식약처 영양성분DB “${esc(side.mfds.name)}”(${esc(side.mfds.maker)}) ${esc(side.basis)} 기준, 자료 ${side.mfds.asof} · <a href="https://www.genrank.com/ko-kr/e/${encodeURIComponent(side.e)}" target="_blank" rel="noopener">GenRank 원문</a> ${weekShort(box.dataset.week!)} 측정 · ` : ''}곁들임은 AI가 건강 간식 질문에서 꼽은 네 가지 · 한 그릇 도장은 제품 하나에 매기는 식약처 잣대를 함께 먹는 양에 대 본 참고 계산`;
       }
       // 받침에 맞춰 '로/으로'
       function ro(w: string) {

@@ -1056,3 +1056,21 @@ h1, .hero h1, main > section > h1, .p-hero h1, .weekly h1, .hero-art .hs-num { f
 
 .chip-side { min-height: 44px; padding: 8px 14px; border: 2px solid var(--ink); border-radius: 999px; background: #fff; color: var(--ink); font-family: inherit; font-size: 0.9375rem; font-weight: 700; cursor: pointer; }
 .chip-side[aria-pressed='true'] { background: var(--ink); color: #fff; }
+
+.pair-out li { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+.pair-out li b { display: inline; }
+.mix-amt { display: inline-flex; border: 2px solid var(--ink); border-radius: 999px; overflow: hidden; }
+.mix-amt button { min-height: 40px; padding: 6px 12px; border: 0; background: #fff; color: var(--ink); font-family: inherit; font-size: 0.9375rem; font-weight: 700; cursor: pointer; }
+.mix-amt button + button { border-left: 1px solid var(--ink); }
+.mix-amt button[aria-pressed='true'] { background: var(--ink); color: #fff; }
+.pair-sum { display: flex; gap: 12px; align-items: center; font-weight: 400; font-size: 0.9375rem; line-height: 1.5; color: var(--ink); }
+.pair-sum[data-k='turn'] { color: var(--ink); }
+.pair-sum b { display: block; font-size: 1.0625rem; } .pair-sum[data-k='turn'] b { color: var(--reject); } .pair-sum[data-k='same'] b { color: var(--pass); }
+.pair-sum small { display: block; font-size: 0.875rem; color: var(--ink-2); }
+.pair-sum .seal { flex: none; }
+.mix-act { margin: 0 0 8px; }
+
+.pair .pair-btns { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+.pair .chip-side { padding: 6px 8px; font-size: 0.875rem; }
+.pair .pair-q { font-size: 0.9375rem; }
+.pair-out li { padding: 6px 0; }
