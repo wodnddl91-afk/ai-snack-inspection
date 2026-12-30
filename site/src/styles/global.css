@@ -957,3 +957,11 @@ h1, .hero h1, main > section > h1, .p-hero h1, .weekly h1, .hero-art .hs-num { f
 
 .seal.unknown { --c: #5f6b6d; }
 .ai-strip li a { text-decoration: underline; text-underline-offset: 2px; color: var(--reject); }
+
+/* 아래 고정 띠: 화면 폭을 다 덮지 않게 오른쪽 아래의 작은 알약으로 줄인다 */
+@media (max-width: 979px) {
+  .peek:not([hidden]):not(.off) { left: auto; right: 12px; bottom: 12px; max-width: min(74vw, 300px); padding: 9px 14px; gap: 8px; }
+  .peek b { font-size: 0.875rem; }
+  .peek span { font-size: 0.8125rem; }
+  body:has(.peek:not([hidden]):not(.off)) { padding-bottom: 56px; }
+}

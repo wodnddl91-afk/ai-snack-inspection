@@ -53,7 +53,7 @@ const ld = JSON.stringify({ '@context': 'https://schema.org', '@type': 'WebAppli
       {judged.length > 0 && (
         <div class="hero-stat" aria-label={`${judged.length}종 중 ${fail}종 반려`}>
           <span class="hs-flow">AI 추천 <b>{allRec.toLocaleString('ko-KR')}종</b> → 성분 확인 <b>{judged.length}종</b> → <a href={u('/weekly/#all')}>그중 반려 <b>{fail}종</b></a></span>
-          <span class="hs-txt">{top ? <>{topSteady ? 'AI가 최근 4주 내내 추천한' : '이번 주 AI가 추천한'} <a href={u(`/p/${pid(top.slug)}/`)}>{top.name}</a>, 식약처 기준으로는 <b>반려</b>입니다({topNum}, {top.verdict!.hits![0].replace(/^(포화지방|당류|열량)\s*/, '기준 ')}).</> : <>AI가 추천한 간식 가운데 성분을 확인한 {judged.length}종에서 <b>{fail}종이 반려 도장</b>을 받았습니다</>}<small>출처: <a href={top ? gr.e(top.slug) : 'https://www.genrank.com/ko-kr'} rel="noopener">GenRank.com{top ? ` ${top.name} 원문` : ''}</a> {weekLabel(week)} 측정 · 식약처 영양성분DB<br />위 숫자는 <a href="https://www.genrank.com/ko-kr" rel="noopener">GenRank.com</a> 질문 {questions.length}개의 마지막 측정을 합친 것입니다({weekCounts}).</small></span>
+          <span class="hs-txt">{top ? <>{topSteady ? 'AI가 최근 4주 내내 추천한' : '이번 주 AI가 추천한'} <a href={u(`/p/${pid(top.slug)}/`)}>{top.name}</a>, 식약처 기준으로는 <b>반려</b>입니다({topNum}, {top.verdict!.hits![0].replace(/^(포화지방|당류|열량)\s*/, '기준 ')}).</> : <>AI가 추천한 간식 가운데 성분을 확인한 {judged.length}종에서 <b>{fail}종이 반려 도장</b>을 받았습니다</>}<small>출처: <a href={top ? gr.e(top.slug) : 'https://www.genrank.com/ko-kr'} rel="noopener">GenRank.com{top ? ` ${top.name} 원문` : ''}</a> {weekLabel(week)} 측정 · 식약처 영양성분DB<br />위 숫자는 <a href="https://www.genrank.com/ko-kr" rel="noopener">GenRank.com</a> <a href={u('/q/')}>질문 {questions.length}개(질문마다 GenRank 원문 연결)</a>의 마지막 측정을 합친 것입니다({weekCounts}).</small></span>
         </div>
       )}
     </div>
