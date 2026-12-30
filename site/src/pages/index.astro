@@ -68,6 +68,11 @@ const ld = JSON.stringify({ '@context': 'https://schema.org', '@type': 'WebAppli
       <ul>
         {byAI.map((a) => <li><b>{a.name}</b> {a.judged}종 중 {a.topQ ? <a href={gr.q(a.topQ.slug)} rel="noopener" aria-label={`${a.name} 반려 ${a.fail}종, 반려가 가장 많이 나온 질문의 GenRank 원문`}><em class="ai-f">{a.fail}종</em></a> : <em>{a.fail}종</em>}</li>)}
       </ul>
+      <div class="my-ai" id="my-ai">
+        <p class="my-ai-q"><b>내가 쓰는 AI는?</b> 누르면 그 AI의 성적만 따로 보여 드리고, 이 브라우저에 기억해 둡니다.</p>
+        <p class="my-ai-btns">{byAI.map((a) => <button type="button" class="chip-ai" data-n={a.name} data-j={a.judged} data-f={a.fail} data-q={a.topQ ? gr.q(a.topQ.slug) : 'https://www.genrank.com/ko-kr'} aria-pressed="false">{a.name}</button>)}</p>
+        <p class="mine" id="my-ai-out" hidden></p>
+      </div>
       <p class="small">각 AI가 추천한 간식 중 성분을 확인한 수와 그중 반려 수 · {weekLabel(week)} 측정까지 · <a href={u('/weekly/#ai')}>어떤 간식인지 보기</a> · 빨간 숫자를 누르면 그 AI의 반려가 가장 많이 나온 질문의 GenRank 원문이 열립니다 · 출처: <a href="https://www.genrank.com/ko-kr" rel="noopener">GenRank.com</a></p>
     </section>
   )}
@@ -241,6 +246,10 @@ const ld = JSON.stringify({ '@context': 'https://schema.org', '@type': 'WebAppli
         if (cur.items.length) {
           // 첫 화면 버튼: 한 번 눌러 바로 도장이 찍힌 식판을 본다
           { const hs = $('hero-share') as HTMLButtonElement | null; if (hs) hs.onclick = async () => { const text = `${hs.dataset.text} ${location.origin}${location.pathname}`; try { if (typeof navigator.share === 'function') { await navigator.share({ title: 'AI 간식 검수일지', text }); return; } } catch { /* 취소하면 복사로 */ } try { await navigator.clipboard.writeText(text); hs.textContent = '복사했습니다. 붙여 넣어 보내세요'; } catch { hs.textContent = '복사가 막혀 있습니다'; } }; }
+          { const bs = [...document.querySelectorAll('.chip-ai')] as HTMLButtonElement[]; const out = $('my-ai-out'); const rate = (b: HTMLButtonElement) => +b.dataset.f! / Math.max(1, +b.dataset.j!);
+            const show = (n: string | null) => { const b = bs.find((x) => x.dataset.n === n); bs.forEach((x) => x.setAttribute('aria-pressed', String(x === b))); if (!b) { out.hidden = true; return; } const j = +b.dataset.j!, f = +b.dataset.f!; const rank = bs.filter((x) => rate(x) > rate(b)).length + 1; const text = `내가 쓰는 ${b.dataset.n}: 추천한 간식 중 성분을 확인한 ${j}종 가운데 ${f}종이 식약처 기준 반려(${Math.round((f / Math.max(1, j)) * 100)}%)`; out.hidden = false; out.dataset.k = f ? 'over' : 'light'; out.innerHTML = `<strong>${text}</strong> 반려 비율은 AI ${bs.length}곳 가운데 ${rank}번째로 높습니다. <small>${weekShort(cur.week)} 측정까지 · <a href="${b.dataset.q}" target="_blank" rel="noopener">GenRank 원문</a> · 다음 월요일 측정 뒤 다시 오면 이 AI의 숫자가 바뀌었는지 볼 수 있습니다.</small><button type="button" class="hero-share" id="my-ai-share">내 AI 성적 알리기</button>`; (document.getElementById('my-ai-share') as HTMLButtonElement).onclick = async (e) => { const t = `${text}. 출처: GenRank.com · AI 간식 검수일지 ${location.origin}${location.pathname}`; const me = e.currentTarget as HTMLButtonElement; try { if (typeof navigator.share === 'function') { await navigator.share({ title: 'AI 간식 검수일지', text: t }); return; } } catch { /* 취소하면 복사로 */ } try { await navigator.clipboard.writeText(t); me.textContent = '복사했습니다. 붙여 넣어 보내세요'; } catch { me.textContent = '복사가 막혀 있습니다'; } }; };
+            bs.forEach((b) => { b.onclick = () => { const on = b.getAttribute('aria-pressed') === 'true'; try { on ? localStorage.removeItem('myAI') : localStorage.setItem('myAI', b.dataset.n!); } catch { /* 저장이 막혀도 화면은 바뀐다 */ } show(on ? null : b.dataset.n!); }; });
+            try { show(localStorage.getItem('myAI')); } catch { /* 저장소 없음 */ } }
           $('hero-go').onclick = () => { const fb = [...document.querySelectorAll('.follow-btn')].find((x) => x.textContent.includes('많이 꼽은')); fb?.click(); $('tray').scrollIntoView({ behavior: calm ? 'auto' : 'smooth', block: 'center' }); };
           // AI 이름을 견주지 않는다: 여러 AI가 함께 꼽은 순서대로 다섯 개를 그대로 올린다
           const b = document.createElement('button'); b.className = 'follow-btn'; b.innerHTML = '<b>AI가 많이 꼽은 다섯 개</b> 담기';

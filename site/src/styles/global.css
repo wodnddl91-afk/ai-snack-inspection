@@ -1021,3 +1021,8 @@ h1, .hero h1, main > section > h1, .p-hero h1, .weekly h1, .hero-art .hs-num { f
 @media (max-width: 700px) { .pick-src small { display: none; } .picks li { margin-right: 6px; } }
 .tray-mine { margin: 8px 0 0; padding: 8px 12px; border: 2px solid var(--ink); border-radius: 8px; background: #fff; font-size: 0.9375rem; line-height: 1.45; }
 .tray-mine strong { display: block; font-size: 1.0625rem; } .tray-mine[data-k='over'] strong { color: var(--reject); }
+.my-ai { margin: 12px 0 8px; } .my-ai-q { margin: 0 0 6px; font-size: 1rem; }
+.my-ai-btns { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 10px; }
+.chip-ai { min-height: 44px; padding: 8px 14px; border: 2px solid var(--ink); border-radius: 999px; background: #fff; color: var(--ink); font-family: inherit; font-size: 0.9375rem; font-weight: 700; cursor: pointer; }
+.chip-ai[aria-pressed='true'] { background: var(--ink); color: #fff; }
+.my-ai .mine .hero-share { display: block; margin: 8px 0 0; }
