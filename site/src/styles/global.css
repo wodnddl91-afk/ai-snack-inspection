@@ -1082,3 +1082,7 @@ h1, .hero h1, main > section > h1, .p-hero h1, .weekly h1, .hero-art .hs-num { f
 .desk.guessing .receipt { filter: blur(7px); pointer-events: none; user-select: none; }
 
 .guess:has(.guess-out:not([hidden])) .guess-skip { display: none; }
+
+/* 휴대폰 식판: 미확인 도장이 과자 그림을 덮지 않게 납작한 알약 모양으로 */
+@media (max-width: 979px) { .well .seal.unknown { aspect-ratio: auto; height: 26px; padding: 0 7px; } .desk.guessing .tray .seal { aspect-ratio: 1; height: auto; min-width: 0; width: var(--size, 36px); padding: 0; border-radius: 50%; } }
+.guess-btns .btn { white-space: nowrap; padding: 8px 2px; }
