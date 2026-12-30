@@ -1015,3 +1015,7 @@ h1, .hero h1, main > section > h1, .p-hero h1, .weekly h1, .hero-art .hs-num { f
 @media (max-width: 700px) { .hs-rest { display: none; } }
 @media (min-width: 701px) { .picks-cue { display: none; } }
 .hs-flow > a:first-child { color: inherit !important; }
+.mine { margin: 0 0 10px; padding: 10px 12px; border: 2px solid var(--ink); border-radius: 8px; background: #fff; font-size: 1rem; line-height: 1.5; }
+.mine strong { display: block; font-size: 1.125rem; } .mine[data-k='over'] strong { color: var(--reject); }
+.mine small { display: block; font-size: 0.875rem; color: var(--ink-2); }
+@media (max-width: 700px) { .pick-src small { display: none; } .picks li { margin-right: 6px; } }
