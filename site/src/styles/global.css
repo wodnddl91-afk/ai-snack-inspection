@@ -1062,3 +1062,6 @@ h1, .hero h1, main > section > h1, .p-hero h1, .weekly h1, .hero-art .hs-num { f
 #shop-list li label { flex: 1 1 100%; border-bottom: 0; }
 #shop-list li { border-bottom: 1px solid var(--line); padding-bottom: 8px; }
 .shop-buy { font-weight: 700; color: var(--ink); margin-left: 34px; margin-right: auto; }
+
+.tm-ai { display: block; margin-top: 6px; padding-top: 6px; border-top: 1px dashed var(--line); }
+.tm-ai[data-k='bad'] b { color: var(--reject); } .tm-ai[data-k='good'] b { color: var(--pass); }
