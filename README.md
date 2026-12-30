@@ -28,9 +28,9 @@ AI에게 "아이 간식 추천해 줘"라고 물으면 나오는 과자·초콜�
 
 ### 휴대폰 화면
 
-| 첫 화면 | 식판과 매대 | 확인서 | 이번 주 |
-| --- | --- | --- | --- |
-| ![첫 화면](docs/phone-1-home.png) | ![식판과 매대](docs/phone-2-tray.png) | ![확인서](docs/phone-3-receipt.png) | ![이번 주](docs/phone-4-weekly.png) |
+| 첫 화면 | 도장 맞히기 | 식판과 매대 | 확인서 | 이번 주 |
+| --- | --- | --- | --- | --- |
+| ![첫 화면](docs/phone-1-home.png) | ![도장 맞히기](docs/phone-5-guess.png) | ![식판과 매대](docs/phone-2-tray.png) | ![확인서](docs/phone-3-receipt.png) | ![이번 주](docs/phone-4-weekly.png) |
 
 390px 폭에서 찍은 실제 화면입니다. 휴대폰에서는 머리글이 두 줄, 매대가 옆으로 미는 두 줄이 되고, 확인서가 화면 밖에 있을 때는 아래 띠에 판정이 따라옵니다.
 
