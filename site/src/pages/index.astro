@@ -140,6 +140,13 @@ const ld = JSON.stringify({ '@context': 'https://schema.org', '@type': 'WebAppli
         <p id="sum-empty" class="small">매대에서 간식을 골라 올리면 한 번 먹는 양 기준으로 판정과 합계가 찍혀 나옵니다.</p>
         <ol id="r-lines" class="r-lines"></ol>
         <div id="swap" class="stack" style="--gap:8px"></div>
+        <div id="shop" class="shop" hidden>
+          <h3>장보기 목록</h3>
+          <p class="small">마트에서 카트에 담을 때마다 눌러 지워 가세요. 반려 도장을 받은 간식은 이 목록에 넣지 않습니다.</p>
+          <ul id="shop-list"></ul>
+          <p class="small" id="shop-out"></p>
+        </div>
+        <p id="vs-ai" class="small vs" hidden></p>
         <div id="pair" class="pair" data-week={questions.find((q) => q.slug === 'snacks-health-conscious-eaters-ko')?.week ?? week} hidden>
           <p class="pair-q"><b>곁들여 먹으면 도장이 바뀔까?</b> AI가 건강 간식으로 꼽은 곁들임을 하나 골라 보세요. 과자 한 번 먹는 양에 곁들임을 더해 같은 식약처 잣대에 대 봅니다.</p>
           <p class="pair-btns" id="pair-btns"></p>
@@ -154,13 +161,6 @@ const ld = JSON.stringify({ '@context': 'https://schema.org', '@type': 'WebAppli
         <p id="sum-text" class="small"></p>
         <div id="sum-bars" class="stack" style="--gap:7px"></div>
         <p id="vs" class="small vs" hidden></p>
-        <p id="vs-ai" class="small vs" hidden></p>
-        <div id="shop" class="shop" hidden>
-          <h3>장보기 목록</h3>
-          <p class="small">마트에서 카트에 담을 때마다 눌러 지워 가세요. 반려 도장을 받은 간식은 이 목록에 넣지 않습니다.</p>
-          <ul id="shop-list"></ul>
-          <p class="small" id="shop-out"></p>
-        </div>
         <div class="r-actions">
           <button class="btn" id="copy" disabled>확인서 복사</button>
           <button class="btn" id="share" hidden>확인서 공유</button>
