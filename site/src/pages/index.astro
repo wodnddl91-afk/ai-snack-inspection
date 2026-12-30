@@ -110,6 +110,11 @@ const ld = JSON.stringify({ '@context': 'https://schema.org', '@type': 'WebAppli
         </div>
         <noscript><style is:inline>.steps,.tabs,.chips,.chips-cue,#q-src,.ask h2,.stage > :not(noscript),.receipt,.peek,.btn.big,.hero-share,.my-ai,#hero-tray{display:none!important}.desk{margin-top:20px!important}.hero{grid-template-columns:1fr!important}.hero .hero-art{padding:0!important;min-height:0!important;margin:0!important}.hero .hero-art .hero-stat{position:static!important;width:auto!important;max-width:640px!important;transform:none!important;margin:0!important}.hero .hero-art .hs-txt{text-align:left!important;display:block!important}.desk .note{margin-top:0!important}.desk{gap:0!important;display:block!important}.desk .ask,.desk .shelf{display:none!important}.hero{padding-bottom:0!important}</style><p class="note">이 화면은 스크립트가 켜져 있어야 식판에 담을 수 있습니다. 꺼져 있다면 <a href={u('/q/')}>질문별 검수 결과</a>에서 같은 판정을 글로 볼 수 있습니다.</p></noscript>
         <p class="hint" id="hint">아래 매대에서 골라 식판에 올리세요. 다섯 칸까지.</p>
+        <div id="guess" class="guess" hidden>
+          <p class="guess-q"><b>도장 찍기 전에 맞혀 보세요.</b> AI가 많이 꼽은 이 식판에서 식약처 기준 <b>반려</b>는 몇 칸일까요?</p>
+          <p class="guess-btns"><button type="button" class="btn ghost" data-g="0">0칸</button><button type="button" class="btn ghost" data-g="1">1칸</button><button type="button" class="btn ghost" data-g="2">2칸</button><button type="button" class="btn ghost" data-g="3">3칸 이상</button><button type="button" class="guess-skip" data-g="skip">건너뛰고 도장 보기</button></p>
+          <p class="guess-out" id="guess-out" hidden></p>
+        </div>
         <p class="tray-mine" id="tray-mine" hidden></p>
         <p class="tray-src" id="tray-src" hidden></p>
         <div id="swap" class="stack" style="--gap:8px"></div>
@@ -266,7 +271,21 @@ const ld = JSON.stringify({ '@context': 'https://schema.org', '@type': 'WebAppli
             const show = (n: string | null) => { const b = bs.find((x) => x.dataset.n === n); bs.forEach((x) => x.setAttribute('aria-pressed', String(x === b))); if (!b) { out.hidden = true; return; } const j = +b.dataset.j!, f = +b.dataset.f!; const rank = bs.filter((x) => rate(x) > rate(b)).length + 1; const text = `내가 쓰는 ${b.dataset.n}: 추천한 간식 중 성분을 확인한 ${j}종 가운데 ${f}종이 식약처 기준 반려(${Math.round((f / Math.max(1, j)) * 100)}%)`; out.hidden = false; out.dataset.k = f ? 'over' : 'light'; out.innerHTML = `<strong>${text}</strong> 반려 비율은 AI ${bs.length}곳 가운데 ${rank === 1 ? '가장 높습니다' : rank === bs.length ? '가장 낮습니다' : rank + '번째로 높습니다'}. <small>${weekShort(cur.week)} 측정까지 · <a href="${b.dataset.q}" target="_blank" rel="noopener">GenRank 원문</a> · 다음 월요일 측정 뒤 다시 오면 이 AI의 숫자가 바뀌었는지 볼 수 있습니다.</small><button type="button" class="hero-share" id="my-ai-share">내 AI 성적 알리기</button>`; (document.getElementById('my-ai-share') as HTMLButtonElement).onclick = async (e) => { const t = `${text}. 출처: GenRank.com · AI 간식 검수일지 ${location.origin}${location.pathname}`; const me = e.currentTarget as HTMLButtonElement; try { if (typeof navigator.share === 'function') { await navigator.share({ title: 'AI 간식 검수일지', text: t }); return; } } catch { /* 취소하면 복사로 */ } try { await navigator.clipboard.writeText(t); me.textContent = '복사했습니다. 붙여 넣어 보내세요'; } catch { me.textContent = '복사가 막혀 있습니다'; } }; };
             bs.forEach((b) => { b.onclick = () => { const on = b.getAttribute('aria-pressed') === 'true'; try { on ? localStorage.removeItem('myAI') : localStorage.setItem('myAI', b.dataset.n!); } catch { /* 저장이 막혀도 화면은 바뀐다 */ } show(on ? null : b.dataset.n!); }; });
             try { show(localStorage.getItem('myAI')); } catch { /* 저장소 없음 */ } }
-          $('hero-go').onclick = () => { const fb = [...document.querySelectorAll('.follow-btn')].find((x) => x.textContent.includes('많이 꼽은')); fb?.click(); $('tray').scrollIntoView({ behavior: calm ? 'auto' : 'smooth', block: 'center' }); };
+          $('hero-go').onclick = () => { const fb = [...document.querySelectorAll('.follow-btn')].find((x) => x.textContent.includes('많이 꼽은')); fb?.click(); startGuess(); $('tray').scrollIntoView({ behavior: calm ? 'auto' : 'smooth', block: 'center' }); };
+          // 도장 맞히기: 첫 화면 버튼으로 담은 식판은 도장을 가려 두고, 반려가 몇 칸인지 먼저 맞히게 한다
+          const gq = $('guess');
+          const startGuess = () => { if (tray.length < 2) return; desk!.classList.add('guessing'); gq.hidden = false; $('guess-out').hidden = true; gq.querySelectorAll('button[data-g]').forEach((x) => { (x as HTMLButtonElement).disabled = false; x.removeAttribute('aria-pressed'); }); };
+          gq.addEventListener('click', (e) => {
+            const b = (e.target as HTMLElement).closest('button') as HTMLButtonElement | null; if (!b) return;
+            if (b.id === 'guess-share') { const t = `AI가 많이 추천한 과자 다섯 개 중 식약처 기준 반려는 몇 개일까요? 도장 찍기 전에 맞혀 보세요. 출처: GenRank.com ${location.origin}${location.pathname}`; navigator.clipboard?.writeText(t).then(() => { b.textContent = '문제를 복사했습니다'; }, () => { b.textContent = '복사하지 못했습니다'; }); return; }
+            const g = b.dataset.g; if (g === undefined) return;
+            const n = tray.filter((t) => t.v === 'fail').length, u = tray.filter((t) => t.v !== 'fail' && t.v !== 'pass').length;
+            desk!.classList.remove('guessing'); gq.querySelectorAll('button[data-g]').forEach((x) => { (x as HTMLButtonElement).disabled = true; }); b.setAttribute('aria-pressed', 'true');
+            if (!calm) $('tray').querySelectorAll('.seal').forEach((x) => { x.classList.remove('stamp-in'); void (x as HTMLElement).offsetWidth; x.classList.add('stamp-in'); });
+            const ok = g === 'skip' ? null : +g === Math.min(n, 3);
+            const out = $('guess-out'); out.hidden = false; out.dataset.k = ok === null ? 'skip' : ok ? 'ok' : 'no';
+            out.innerHTML = (ok === null ? '' : ok ? '<strong>맞혔습니다.</strong> ' : '<strong>아쉽네요.</strong> ') + `이 식판에서 식약처 기준 반려는 <b>${n}칸</b>입니다${u ? ` (${u}칸은 식약처 자료가 없어 미확인)` : ''}. <button type="button" class="btn ghost" id="guess-share">친구에게 문제 내기</button>`;
+          });
           // AI 이름을 견주지 않는다: 여러 AI가 함께 꼽은 순서대로 다섯 개를 그대로 올린다
           const b = document.createElement('button'); b.className = 'follow-btn'; b.innerHTML = '<b>AI가 많이 꼽은 다섯 개</b> 담기';
           b.addEventListener('click', () => {

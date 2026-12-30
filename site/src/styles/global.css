@@ -1065,3 +1065,20 @@ h1, .hero h1, main > section > h1, .p-hero h1, .weekly h1, .hero-art .hs-num { f
 
 .tm-ai { display: block; margin-top: 6px; padding-top: 6px; border-top: 1px dashed var(--line); }
 .tm-ai[data-k='bad'] b { color: var(--reject); } .tm-ai[data-k='good'] b { color: var(--pass); }
+
+.guess { margin: 10px 0 0; padding: 12px 14px; border: 2px solid var(--ink); border-radius: 8px; background: var(--pickle, #ffd21f); }
+.guess-q { margin: 0 0 8px; font-size: 1rem; line-height: 1.45; }
+.guess-btns { display: flex; flex-wrap: wrap; gap: 8px; margin: 0; }
+.guess-btns .btn { flex: 1 1 22%; min-height: 44px; background: #fff; padding: 8px 6px; }
+.guess-btns .btn[aria-pressed='true'] { background: var(--ink); color: #fff; }
+.guess-skip { flex: 1 1 100%; min-height: 44px; background: none; border: 0; font: inherit; font-size: 0.9375rem; text-decoration: underline; text-underline-offset: 3px; color: var(--ink); cursor: pointer; }
+.guess-out { margin: 10px 0 0; font-size: 1rem; line-height: 1.5; }
+.guess-out[data-k='ok'] strong { color: var(--pass); } .guess-out[data-k='no'] strong { color: var(--reject); }
+.guess-out .btn { margin-top: 8px; background: #fff; min-height: 44px; }
+.guess:has(.guess-out:not([hidden])) { background: #fff; }
+.desk.guessing .tray .seal { --c: #8a9591; --tilt: 0deg; color: transparent; border-color: #8a9591; border-style: solid; background: #fff; }
+.desk.guessing .tray .seal::after { content: '?'; position: absolute; inset: 0; display: grid; place-items: center; color: #55615f; font-size: 1.25rem; font-weight: 700; }
+.desk.guessing #tray-mine, .desk.guessing #swap { display: none; }
+.desk.guessing .receipt { filter: blur(7px); pointer-events: none; user-select: none; }
+
+.guess:has(.guess-out:not([hidden])) .guess-skip { display: none; }
