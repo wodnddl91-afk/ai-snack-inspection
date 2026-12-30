@@ -415,7 +415,7 @@ const ld = JSON.stringify({ '@context': 'https://schema.org', '@type': 'WebAppli
             const r1 = (n: number) => Math.round(n * 10) / 10, mine = r1(sum('kcal')), ai = r1(t5k.reduce((a, t) => a + (t.per!.kcal ?? 0), 0));
             const f5 = top5.filter((t) => t.v === 'fail').length;
             vsEl.hidden = false;
-            vsEl.innerHTML = `<b>내 식판</b> ${tray.length}칸 중 ${fails.length}칸 반려 · ${mine}kcal <span>견주어</span> <b>AI가 많이 꼽은 다섯 개</b> 5칸 중 ${f5}칸 반려 · ${ai}kcal <small class="vs-src">${weekShort(cur.week)} 측정 · <a href="${cur.genrank}" target="_blank" rel="noopener">GenRank 원문</a></small>`;
+            vsEl.innerHTML = `<b>내 식판</b> ${tray.length}칸 중 ${fails.length}칸 반려 · ${mine}kcal <span>견주어</span> <b>AI가 많이 꼽은 다섯 개</b> 5칸 중 ${f5}칸 반려 · ${ai}kcal${t5k.length < top5.length ? `(미확인 ${top5.length - t5k.length}칸 제외)` : ''}${mine === ai ? ' · 열량 같음' : ` · 내 식판이 ${r1(Math.abs(mine - ai))}kcal ${mine > ai ? '많음' : '적음'}`} <small class="vs-src">${weekShort(cur.week)} 측정 · <a href="${cur.genrank}" target="_blank" rel="noopener">GenRank 원문</a></small>`;
           }
         }
         $('sum-bars').innerHTML = known.length ? `<p class="vs-src">${weekShort(cur.week)} 측정 · <a href="${cur.genrank}" target="_blank" rel="noopener">GenRank 원문</a> 제품의 한 번 먹는 양 기준 합계</p>` + bar('열량', sum('kcal'), D.kcal, 'kcal') + (D.sugar ? bar('당류', sum('sugar'), D.sugar, 'g') : '') + (D.satfat ? bar('포화지방', sum('satfat'), D.satfat, 'g') : '') + (D.sodium ? (known.every((t) => t.per?.sodium != null) ? bar('나트륨', sum('sodium'), D.sodium, 'mg') : '<p class="small">나트륨은 직접 넣은 간식에 숫자가 없어 더하지 않았습니다.</p>') : '') + (age === 'k3' ? `<p class="small">아이 기준은 열량만 비교합니다. 당류 ${Math.round(sum('sugar') * 10) / 10}g, 포화지방 ${Math.round(sum('satfat') * 10) / 10}g이 들어 있습니다.</p>` : '') : '';
@@ -602,7 +602,7 @@ const ld = JSON.stringify({ '@context': 'https://schema.org', '@type': 'WebAppli
       });
       renderSaved();
       // 폰에서 확인서가 화면에 들어오면 아래 요약 띠는 숨긴다
-      if ('IntersectionObserver' in window) { const pk = () => $('peek').classList.toggle('off', $('result').getBoundingClientRect().top < innerHeight - 40); new IntersectionObserver(pk, { threshold: [0, 0.01, 1] }).observe($('result')); addEventListener('scroll', pk, { passive: true }); }
+      if ('IntersectionObserver' in window) { const pk = () => { const r = $('picks').getBoundingClientRect(); $('peek').classList.toggle('off', $('result').getBoundingClientRect().top < innerHeight - 40 || r.top > innerHeight - 120 || r.bottom < 80); }; new IntersectionObserver(pk, { threshold: [0, 0.01, 1] }).observe($('result')); addEventListener('scroll', pk, { passive: true }); }
       // 첫 화면 미리보기: 처음 질문의 추천 다섯 개에 도장이 차례로 찍힌다
       const ht = document.getElementById('hero-tray');
       if (ht) {

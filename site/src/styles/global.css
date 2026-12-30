@@ -990,3 +990,7 @@ h1, .hero h1, main > section > h1, .p-hero h1, .weekly h1, .hero-art .hs-num { f
   .r-fl, .swap-why { font-size: 0.8125rem; }
   .r-src, .shop-src, .tray-src, .vs-src { font-size: 0.875rem; }
 }
+/* 55차 */
+.hero-tray .pk-name, .hero-tray .pk-name > span { white-space: nowrap; word-break: keep-all; overflow-wrap: normal; }
+@media (max-width: 979px) { .mv i, .mv .mv-src, .mv-src { font-size: 0.8125rem; } .pk-name { font-size: 13px !important; } }
+@media (max-width: 979px) { .moved-row i, .mv a i { font-size: 0.8125rem !important; } }
