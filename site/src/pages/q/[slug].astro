@@ -34,14 +34,14 @@ const catName = cat.name;
       {t.judged > 0 ? <>식약처 자료에서 영양성분을 확인한 <b>{t.judged}개 중 {t.fail}개가 반려</b>입니다.</> : <>아직 식약처 자료와 맞춰 본 제품이 없습니다.</>}
     </p>
     <Source href={gr.q(q.slug)} week={q.week} label="GenRank.com에서 AI 답변 원문 보기" />
-    <p class="change">{ch.prevWeek ? (ch.added.length || ch.removed.length ? <>지난 측정({weekLabel(ch.prevWeek)})과 달라진 점: {ch.added.length > 0 && <b>새로 반려 {ch.added.map(nm).join(', ')}</b>}{ch.added.length > 0 && ch.removed.length > 0 && ' · '}{ch.removed.length > 0 && <span>반려에서 빠짐 {ch.removed.map(nm).join(', ')}</span>}</> : <>지난 측정({weekLabel(ch.prevWeek)})과 반려 제품이 같습니다.</>) : <>판정 기록은 {weekLabel(ch.since)}부터 쌓고 있습니다. 다음 측정에서 반려 제품이 바뀌면 이 자리에 표시됩니다.</>}</p>
+    <p class="change">{ch.prevWeek ? (ch.added.length || ch.removed.length ? <>지난 측정({weekLabel(ch.prevWeek)})과 달라진 점: {ch.added.length > 0 && <b>새로 반려 {ch.added.map(nm).join(', ')}</b>}{ch.added.length > 0 && ch.removed.length > 0 && ' · '}{ch.removed.length > 0 && <span>반려에서 빠짐 {ch.removed.map(nm).join(', ')}</span>}</> : <>지난 측정({weekLabel(ch.prevWeek)})과 반려 제품이 같습니다.</>) : <>이 사이트의 통과·반려 판정은 {weekLabel(ch.since)}부터 기록합니다(아래 4주 기록은 GenRank가 준 추천 횟수라 그 전 주도 포함). 다음 측정에서 반려 제품이 바뀌면 이 자리에 표시됩니다.</>}</p>
     {q.w4 && (() => {
       const st = (s: string) => products[s]?.verdict?.status;
       const steady = Object.entries(q.w4!.tag).filter(([s, t]) => t === 'steady' && st(s) === 'fail').map(([s]) => products[s].name);
       const first = Object.entries(q.w4!.tag).filter(([s, t]) => t === 'new' && st(s) === 'fail').map(([s]) => products[s].name);
       const gone = q.w4!.gone.filter((s) => st(s) === 'fail').map((s) => products[s].name);
       return (steady.length + first.length + gone.length) > 0 && (
-        <p class="change">최근 4주({weekLabel(q.w4!.from)}~{weekLabel(q.w4!.to)}) 기록으로 보면:{' '}
+        <p class="change">GenRank의 최근 4주({weekLabel(q.w4!.from)}~{weekLabel(q.w4!.to)}) 추천 기록으로 보면:{' '}
           {steady.length > 0 && <><b>4주 내내 추천된 반려 제품 {steady.join(', ')}</b>. </>}
           {first.length > 0 && <>이번 측정에서 처음 추천된 반려 제품 {first.join(', ')}. </>}
           {gone.length > 0 && <>앞선 주에 추천됐다가 이번에 빠진 반려 제품 {gone.join(', ')}.</>}

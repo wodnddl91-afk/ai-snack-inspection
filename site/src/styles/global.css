@@ -965,3 +965,11 @@ h1, .hero h1, main > section > h1, .p-hero h1, .weekly h1, .hero-art .hs-num { f
   .peek span { font-size: 0.8125rem; }
   body:has(.peek:not([hidden]):not(.off)) { padding-bottom: 56px; }
 }
+
+/* 51차: 숨긴 이름표까지 포함해 휴대폰에서 12px 아래 글씨가 없게, 출처 줄은 13px */
+.pk-name > span { font-size: 1em !important; }
+@media (max-width: 979px) {
+  .pk-name { font-size: 12px !important; }
+  .pick-src, .pick-src small, .pick-src a,  .chip small, .brand i { font-size: 0.8125rem; }
+}
+@media (max-width: 979px) { .hs-txt small, .hs-txt small a { font-size: 0.8125rem !important; } }
