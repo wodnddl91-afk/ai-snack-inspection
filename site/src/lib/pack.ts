@@ -43,7 +43,7 @@ const GLOSS: Record<string, string> = {
 };
 const LABEL_BOX: Record<string, string> = { pie: '42,12,30,42', stick: '28,35,32,30', sleeve: '38,24,28,52', tube: '36,34,34,32', bag: '36,24,34,52', box: '40,22,34,56', choco: '38,17,30,44', bar: '20,31,34,38', cone: '18,32,22,36', tub: '46,26,30,48', can: '34,31,34,38', bottle: '48,34,24,32' };
 // 이름표 글자는 가장 긴 낱말이 한 줄에 들어가게 줄인다(낱말 중간에서 끊기지 않게)
-function pkFit(n: string) { const m = Math.max(...n.split(/\s+/).map((w) => w.length)), rows = n.split(/\s+/).length; return Math.max(0.56, Math.min(1, 3.6 / m, 3.2 / rows)).toFixed(2); }
+function pkFit(n: string) { const m = Math.max(...n.split(/\s+/).map((w) => w.length)), rows = n.split(/\s+/).length; return Math.max(0.63, Math.min(1, 3.6 / m, 3.2 / rows)).toFixed(2); }
 export function pack(it: { n: string }, cat: string) {
   const k = kind(it.n, cat), [t, l, h, w] = LABEL_BOX[k].split(',');
   return `<span class="pack" data-k="${k}" aria-hidden="true"><svg viewBox="0 0 100 100" aria-hidden="true">${SHAPE[k](hue(it.n))}${GLOSS[k]}</svg><span class="pk-name" style="top:${t}%;left:${l}%;height:${h}%;width:${w}%"><span style="font-size:${pkFit(it.n)}em">${esc(it.n)}</span></span></span>`;

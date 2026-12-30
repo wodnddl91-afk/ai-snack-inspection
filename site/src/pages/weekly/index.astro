@@ -22,7 +22,7 @@ const crumb = JSON.stringify({ '@context': 'https://schema.org', '@type': 'Bread
     <p>질문 {questions.length}개의 마지막 측정에서, 각 AI가 한 번이라도 추천한 간식 가운데 성분을 확인한 수와 그중 반려 수입니다. 확인한 수가 AI마다 다르고 많지 않아서 순위가 아니라 목록으로 봐 주세요.</p>
     <ul class="list ai-list">
       {byAI.map((a) => (
-        <li><span class="grow"><b>{a.name}</b> <span class="ai-n">성분 확인 {a.judged}종 중 <b class={a.fail ? 'ai-f' : ''}>{a.fail}종 반려</b></span><br /><span class="who">추천 {a.rec.toLocaleString('ko-KR')}종 · {a.fails.length ? <>반려: {a.fails.map((p, i) => <>{i > 0 && ', '}<a href={u(`/p/${pid(p.slug)}/`)}>{p.name}</a></>)}</> : '반려 없음'}</span></span></li>
+        <li><span class="grow"><b>{a.name}</b> <span class="ai-n">성분 확인 {a.judged}종 중 <b class={a.fail ? 'ai-f' : ''}>{a.fail}종 반려</b></span><br /><span class="who">추천 {a.rec.toLocaleString('ko-KR')}종 · {a.fails.length ? <>반려: {a.fails.map((p, i) => <>{i > 0 && ', '}<a href={u(`/p/${pid(p.slug)}/`)}>{p.name}</a> (<a href={gr.e(p.slug)} rel="noopener">GenRank 원문</a>)</>)}</> : '반려 없음'}</span></span></li>
       ))}
     </ul>
     <p class="small">출처: <a href="https://www.genrank.com/ko-kr" rel="noopener">GenRank.com</a> AI 답변(질문별 마지막 측정, 가장 최근 {weekLabel(week)}) · 식약처 식품영양성분DB. 제품마다 GenRank 원문은 제품 페이지에 있습니다.</p>

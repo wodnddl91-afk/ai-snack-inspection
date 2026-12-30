@@ -30,6 +30,7 @@ const top = steadyFail[0] ?? fails[0];
 const topSteady = !!steadyFail[0];
 const topNum = top ? (() => { const v = top.verdict!, h = v.hits![0] || ''; const k = h.includes('포화지방') ? ['포화지방', v.per!.satfat, 'g'] : h.includes('당류') ? ['당류', v.per!.sugar, 'g'] : ['열량', v.per!.kcal, 'kcal']; return `${v.serving}${v.unit}에 ${k[0]} ${k[1]}${k[2]}`; })() : '';
 const title = 'AI 간식 검수일지 | AI가 추천한 간식을 식약처 기준으로 검수';
+const weekCounts = Object.entries(questions.reduce((m: Record<string, number>, q) => { m[q.week] = (m[q.week] || 0) + 1; return m; }, {})).sort((a, z) => (a[0] < z[0] ? 1 : -1)).map(([w, n]) => `${+w.slice(5, 7)}월 ${+w.slice(8, 10)}일 주 ${n}개`).join(' · ');
 const allRec = Object.values(products).filter((p) => p.match !== 'not_product').length;
 const description = `AI가 추천한 과자·아이스크림·초콜릿·음료 ${allRec.toLocaleString('ko-KR')}종 가운데 식약처 자료로 성분을 확인한 ${judged.length}종을 식약처 「고열량·저영양 식품」 기준으로 계산했습니다. 식판에 담아 통과·반려 도장을 확인하고 장보기 메모로 가져가세요.`;
 const ds = JSON.stringify({ '@context': 'https://schema.org', '@type': 'Dataset', name: 'AI 추천 간식 검수 판정', description: 'AI가 간식 추천 질문에 답한 제품을 식약처 고열량·저영양 식품 기준으로 계산한 통과·반려 판정. 질문별·제품별 JSON으로 제공합니다.', url: new URL(u('/api/index.json'), Astro.site).href, inLanguage: 'ko', dateModified: week, creator: { '@type': 'Organization', name: 'AI 간식 검수일지' }, isBasedOn: ['https://www.genrank.com/ko-kr', 'https://www.foodsafetykorea.go.kr/'], distribution: { '@type': 'DataDownload', encodingFormat: 'application/json', contentUrl: new URL(u('/api/index.json'), Astro.site).href } });
@@ -52,7 +53,7 @@ const ld = JSON.stringify({ '@context': 'https://schema.org', '@type': 'WebAppli
       {judged.length > 0 && (
         <div class="hero-stat" aria-label={`${judged.length}종 중 ${fail}종 반려`}>
           <span class="hs-flow">AI 추천 <b>{allRec.toLocaleString('ko-KR')}종</b> → 성분 확인 <b>{judged.length}종</b> → <a href={u('/weekly/#all')}>그중 반려 <b>{fail}종</b></a></span>
-          <span class="hs-txt">{top ? <>{topSteady ? 'AI가 최근 4주 내내 추천한' : '이번 주 AI가 추천한'} <a href={u(`/p/${pid(top.slug)}/`)}>{top.name}</a>, 식약처 기준으로는 <b>반려</b>입니다({topNum}, {top.verdict!.hits![0]}).</> : <>AI가 추천한 간식 가운데 성분을 확인한 {judged.length}종에서 <b>{fail}종이 반려 도장</b>을 받았습니다</>}<small>출처: <a href={top ? gr.e(top.slug) : 'https://www.genrank.com/ko-kr'} rel="noopener">GenRank.com{top ? ` ${top.name} 원문` : ''}</a> {weekLabel(week)} 측정 · 식약처 영양성분DB</small></span>
+          <span class="hs-txt">{top ? <>{topSteady ? 'AI가 최근 4주 내내 추천한' : '이번 주 AI가 추천한'} <a href={u(`/p/${pid(top.slug)}/`)}>{top.name}</a>, 식약처 기준으로는 <b>반려</b>입니다({topNum}, {top.verdict!.hits![0]}).</> : <>AI가 추천한 간식 가운데 성분을 확인한 {judged.length}종에서 <b>{fail}종이 반려 도장</b>을 받았습니다</>}<small>출처: <a href={top ? gr.e(top.slug) : 'https://www.genrank.com/ko-kr'} rel="noopener">GenRank.com{top ? ` ${top.name} 원문` : ''}</a> {weekLabel(week)} 측정 · 식약처 영양성분DB<br />위 숫자는 <a href="https://www.genrank.com/ko-kr" rel="noopener">GenRank.com</a> 질문 {questions.length}개의 마지막 측정을 합친 것입니다({weekCounts}).</small></span>
         </div>
       )}
     </div>

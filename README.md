@@ -20,7 +20,7 @@ AI에게 "아이 간식 추천해 줘"라고 물으면 나오는 과자·초콜�
 | `/about/` | 판정 기준, 출처, 맞추는 원칙 |
 
 - 식판 주소에는 담은 제품(`t=`)과 직접 넣은 숫자(`n=`)가 함께 들어가, 다른 기기에서 열어도 같은 식판이 나옵니다.
-- 제품을 AI 몇 곳이 꼽았는지만 화면에 적습니다("AI 3곳 추천"). 어느 AI인지는 화면에 적지 않고, 공개 자료 파일 `/api/verdict/<제품>.json`의 `recommendedBy`에만 둡니다.
+- 제품을 AI 몇 곳이 꼽았는지만 화면에 적습니다("AI 3곳 추천"). 제품 줄에는 어느 AI인지 적지 않고, 공개 자료 파일 `/api/verdict/<제품>.json`의 `recommendedBy`에 둡니다. AI별로 묶은 합계(각 AI가 추천한 간식 중 반려 수와 그 제품)는 홈의 「어느 AI가 반려 간식을 추천했나」와 `/weekly/#ai`에 따로 보여 줍니다.
 - 직접 넣은 숫자에는 나트륨이 없어, 그런 간식이 식판에 있으면 나트륨 합계는 내지 않습니다.
 - 질문을 바꾸면 식판이 비워지고 "이전 식판 되돌리기"가 나옵니다. 보고 있는 분류의 탭을 다시 눌러도 식판은 그대로입니다.
 
@@ -101,13 +101,14 @@ GenRank.com 약관상 원본 응답은 저장소에 올릴 수 없어 `cache/`�
 
 ## 실행
 
-필요한 것: Node 22 이상, Python 3.10 이상(추가 패키지 없음).
+필요한 것: Node 22.23.4 이상(`site/package.json`의 `engines`), Python 3.10 이상(추가 패키지 없음).
 
 ```bash
 # 1) 키 넣기 (저장소에 올라가지 않습니다)
 echo "GENRANK_API_KEY=발급받은_키" > .env.local
 
 # 2) GenRank.com 데이터 받기 → 판정 데이터 만들기
+# 윈도우는 python3 대신 python
 python3 tools/genrank_fetch.py
 python3 tools/build_data.py        # site/src/data/site.json 생성
 

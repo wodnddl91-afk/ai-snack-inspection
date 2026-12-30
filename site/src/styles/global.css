@@ -942,3 +942,12 @@ h1, .hero h1, main > section > h1, .p-hero h1, .weekly h1, .hero-art .hs-num { f
   .hero .hero-btns { margin-top: 16px; gap: 8px; }
   .hero .hero-btns .btn { flex: 1 1 0; padding-left: 10px; padding-right: 10px; }
 }
+
+/* AI별 목록: 상자 대신 한 줄씩 이어 쓴다 */
+.ai-strip ul { gap: 2px 0; }
+.ai-strip li { background: none; border: 0; border-radius: 0; padding: 0; font-size: 0.9375rem; }
+.ai-strip li:not(:last-child)::after { content: '·'; margin: 0 8px; color: #8a9391; }
+
+/* 미확인 도장: 작은 칸에서도 글자 12px 이상 (원 대신 알약 모양으로 넓어진다) */
+.seal.unknown { font-size: max(12px, calc(var(--size, 76px) * 0.21)); width: auto; min-width: var(--size, 76px); padding: 0 5px; white-space: nowrap; border-radius: 999px; }
+.seal.unknown::before { border-radius: 999px; }
