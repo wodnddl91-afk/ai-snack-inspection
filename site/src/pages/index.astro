@@ -400,7 +400,7 @@ const ld = JSON.stringify({ '@context': 'https://schema.org', '@type': 'WebAppli
         const lines = $('r-lines'); lines.innerHTML = '';
         $('recheck').hidden = true;
         $('peek').hidden = !tray.length;
-        $('tray-mine').hidden = true; if (!tray.length) { $('sum-title').textContent = '식판이 비어 있습니다'; $('sum-text').textContent = ''; $('sum-bars').innerHTML = ''; $('swap').innerHTML = ''; return; }
+        $('tray-mine').hidden = true; if (!tray.length) { $('sum-title').textContent = '식판이 비어 있습니다'; $('sum-text').textContent = ''; $('sum-bars').innerHTML = ''; $('swap').innerHTML = ''; $('vs').hidden = true; $('vs-ai').hidden = true; renderShop(); return; }
         const head = followed ? 'AI가 많이 꼽은 다섯 개: ' : '';
         $('sum-title').textContent = head + (fails.length ? `${tray.length}칸 중 ${fails.length}칸 반려` + (known.length < tray.length ? ` · ${tray.length - known.length}칸 미확인` : '') : known.length === tray.length ? `${tray.length}칸 모두 통과` : `반려 없음, ${tray.length - known.length}칸은 미확인`);
         for (const t of tray) {
@@ -433,7 +433,7 @@ const ld = JSON.stringify({ '@context': 'https://schema.org', '@type': 'WebAppli
             const strict = bs.filter((b) => rate(b) > rM).length, loose = bs.filter((b) => rate(b) < rM).length, lo = [...bs].sort((x, y) => rate(x) - rate(y))[0], hi = [...bs].sort((x, y) => rate(y) - rate(x))[0];
             let mine: HTMLButtonElement | undefined; try { mine = bs.find((b) => b.dataset.n === localStorage.getItem('myAI')); } catch { /* 저장이 막혀 있으면 내 AI 줄은 뺀다 */ }
             el.hidden = false;
-            el.innerHTML = `<strong class="vs-badge" data-k="${strict > loose ? 'good' : strict < loose ? 'bad' : 'same'}">AI ${bs.length}곳 중 ${strict}곳보다 깐깐한 식판</strong><b>내 식판의 반려 비율</b>은 ${pc(rM)}%(성분 확인 ${known.length}칸 중 ${fails.length}칸). AI별 추천의 반려 비율은 ${esc(lo.dataset.n!)} ${pc(rate(lo))}%부터 ${esc(hi.dataset.n!)} ${pc(rate(hi))}%까지이고, 그중 ${strict}곳보다 낮고 ${loose}곳보다 높습니다.${mine ? ` 내가 쓰는 ${esc(mine.dataset.n!)}(${pc(rate(mine))}%)보다는 ${rM < rate(mine) ? '깐깐합니다' : rM > rate(mine) ? '느슨합니다' : '같은 수준입니다'}.` : ''} <small class="vs-src">${weekShort(cur.week)} 측정까지 · <a href="${(mine ?? hi).dataset.q}" target="_blank" rel="noopener">GenRank 원문</a> · <a href="#my-ai">내가 쓰는 AI 고르기</a></small>`;
+            el.innerHTML = `<strong class="vs-badge" data-k="${strict > loose ? 'good' : strict < loose ? 'bad' : 'same'}">AI ${bs.length}곳 중 ${strict}곳보다 반려가 적은 식판</strong><b>내 식판의 반려 비율</b>은 ${pc(rM)}%(성분 확인 ${known.length}칸 중 ${fails.length}칸). AI별 추천의 반려 비율은 ${esc(lo.dataset.n!)} ${pc(rate(lo))}%부터 ${esc(hi.dataset.n!)} ${pc(rate(hi))}%까지입니다. 내 식판(${pc(rM)}%)은 그중 ${strict}곳보다 반려 비율이 낮고 ${loose}곳보다 높습니다.${mine ? ` 내가 쓰는 ${esc(mine.dataset.n!)}(${pc(rate(mine))}%)보다는 ${rM < rate(mine) ? '반려 비율이 낮습니다' : rM > rate(mine) ? '반려 비율이 높습니다' : '같은 수준입니다'}.` : ''} <small class="vs-src">${weekShort(cur.week)} 측정까지 · <a href="${(mine ?? hi).dataset.q}" target="_blank" rel="noopener">GenRank 원문</a> · <a href="#my-ai">내가 쓰는 AI 고르기</a></small>`;
           }
         }
         { // 내 식판과 AI가 많이 꼽은 다섯 개를 견준다 (같은 질문, 같은 나이 기준)
