@@ -216,7 +216,7 @@ footer p + p { margin-top: 6px; }
 .pick b { align-self: center; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
 .pick i { white-space: nowrap; }
 .pick[aria-pressed='true'] i { font-size: 0; }
-.pick[aria-pressed='true'] i::before { content: '식판에 담음'; font-size: 0.75rem; }
+.pick[aria-pressed='true'] i::before { content: '식판에 담음'; font-size: 0.8125rem; }
 .receipt #sum-text { margin: 12px 0 8px; }
 .receipt .gauge { align-items: center; }
 .receipt .gauge .val { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
@@ -994,3 +994,4 @@ h1, .hero h1, main > section > h1, .p-hero h1, .weekly h1, .hero-art .hs-num { f
 .hero-tray .pk-name, .hero-tray .pk-name > span { white-space: nowrap; word-break: keep-all; overflow-wrap: normal; }
 @media (max-width: 979px) { .mv i, .mv .mv-src, .mv-src { font-size: 0.8125rem; } .pk-name { font-size: 13px !important; } }
 @media (max-width: 979px) { .moved-row i, .mv a i { font-size: 0.8125rem !important; } }
+@media (max-width: 979px) { .seal.unknown { font-size: max(13px, calc(var(--size, 76px) * 0.21)); } .r-sub, .r-meta, .pick i { font-size: 0.8125rem; } }
