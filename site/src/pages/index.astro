@@ -29,6 +29,8 @@ const w4from = cur4[0]?.w4?.from || '';
 const top = steadyFail[0] ?? fails[0];
 const topSteady = !!steadyFail[0];
 const topNum = top ? (() => { const v = top.verdict!, h = v.hits![0] || ''; const k = h.includes('포화지방') ? ['포화지방', v.per!.satfat, 'g'] : h.includes('당류') ? ['당류', v.per!.sugar, 'g'] : ['열량', v.per!.kcal, 'kcal']; return `${v.serving}${v.unit}에 ${k[0]} ${k[1]}${k[2]}`; })() : '';
+// 첫 화면에 적을 두 번째 사실: 이번 주 질문 가운데 AI 답에 반려 간식이 가장 많이 섞인 질문
+const worstQ = curQs.map((q) => ({ q, t: tally(q) })).filter((x) => x.t.fail > 0).sort((a, b) => b.t.fail - a.t.fail || b.t.judged - a.t.judged)[0];
 const title = 'AI 간식 검수일지 | AI가 추천한 간식을 식약처 기준으로 검수';
 const weekCounts = Object.entries(questions.reduce((m: Record<string, number>, q) => { m[q.week] = (m[q.week] || 0) + 1; return m; }, {})).sort((a, z) => (a[0] < z[0] ? 1 : -1)).map(([w, n]) => `${+w.slice(5, 7)}월 ${+w.slice(8, 10)}일 주 ${n}개`).join(' · ');
 const allRec = Object.values(products).filter((p) => p.match !== 'not_product').length;
@@ -46,6 +48,7 @@ const ld = JSON.stringify({ '@context': 'https://schema.org', '@type': 'WebAppli
       <p class="lead">AI가 골라 준 과자·아이스크림·음료를 식판에 담으면 「고열량·저영양 식품」 기준으로 통과·반려 도장이 찍힙니다.<span class="lead-more"> 담은 간식과 나이 기준(3~5세·어른)에 따라 합계가 달라집니다.</span></p>
       <div class="hero-btns"><button type="button" class="btn big" id="hero-go">AI가 많이 꼽은 5개 바로 검수</button><a class="btn hero-pick" href="#desk">직접 골라 담기</a></div>
       {fails.length > 0 && <p class="hero-week"><a href={u('/weekly/')}>이번 주 측정분만 보면 반려 {fails.length}종{hasPrev ? (newFail.length > 0 ? ` (지난 측정보다 새로 ${newFail.length}종)` : ' (지난 측정과 같은 제품)') : ''}</a><span class="lead-more"> · 매주 월요일 새 측정으로 다시 찍습니다</span> · <a href={u('/weekly.ics')}>월요일 알림 받기</a></p>}
+      {worstQ && <p class="hero-week hero-worst">반려가 가장 많이 섞인 질문은 <a href={u(`/q/${worstQ.q.slug}/`)}>“{worstQ.q.text}”</a>입니다. AI가 답한 간식 중 성분을 확인한 {worstQ.t.judged}종에서 <b>{worstQ.t.fail}종이 반려</b>입니다 · <a href={gr.q(worstQ.q.slug)} rel="noopener">GenRank 원문</a> {weekLabel(worstQ.q.week)} 측정</p>}
       <p class="hero-week" id="hero-saved" hidden></p>
     </div>
     <div class="hero-art">
@@ -599,7 +602,7 @@ const ld = JSON.stringify({ '@context': 'https://schema.org', '@type': 'WebAppli
       });
       renderSaved();
       // 폰에서 확인서가 화면에 들어오면 아래 요약 띠는 숨긴다
-      if ('IntersectionObserver' in window) new IntersectionObserver((es) => $('peek').classList.toggle('off', es[0].isIntersecting)).observe($('result'));
+      if ('IntersectionObserver' in window) { const pk = () => $('peek').classList.toggle('off', $('result').getBoundingClientRect().top < innerHeight - 40); new IntersectionObserver(pk, { threshold: [0, 0.01, 1] }).observe($('result')); addEventListener('scroll', pk, { passive: true }); }
       // 첫 화면 미리보기: 처음 질문의 추천 다섯 개에 도장이 차례로 찍힌다
       const ht = document.getElementById('hero-tray');
       if (ht) {

@@ -311,7 +311,7 @@ h1, h2 { font-weight: 700; letter-spacing: -0.035em; }
 .shelf-head span { font-size: 0.875rem; color: var(--ink-2); }
 .picks { background: none; border: 0; border-radius: 0; padding: 18px 0 0; gap: 0 8px; grid-template-columns: repeat(auto-fill, minmax(112px, 1fr)); }
 .picks li { border-bottom: 0; box-shadow: none; padding-bottom: 14px; margin-bottom: 18px; position: relative; }
-.picks li::after { content: ''; position: absolute; left: -4px; right: -4px; bottom: 0; height: 10px; border-radius: 3px; background: linear-gradient(#f2d9a6, #dcb876); box-shadow: 0 6px 8px -5px rgb(90 60 10 / 0.45); }
+.picks li::after { content: ''; position: absolute; left: -4px; right: -4px; bottom: 0; height: 10px; border-radius: 3px; background: #e6c88e; box-shadow: 0 6px 8px -5px rgb(90 60 10 / 0.45); }
 .pick { padding: 6px 4px 2px; border-radius: 14px; }
 .pick .pack { width: 84px; }
 .pick b { font-size: 0.875rem; }
@@ -977,3 +977,4 @@ h1, .hero h1, main > section > h1, .p-hero h1, .weekly h1, .hero-art .hs-num { f
 .vs-src { display: block; margin: 4px 0 0; font-size: 0.8125rem; color: #55615f; font-weight: 400; }
 .vs-src a { color: inherit; text-decoration: underline; text-underline-offset: 2px; }
 @media (max-width: 979px) { .r-src, .shop-src, .tray-src { font-size: 0.8125rem; } }
+.hero-worst { margin-top: 8px; } .hero-worst b { color: var(--fail, #c0392b); }
