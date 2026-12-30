@@ -978,3 +978,15 @@ h1, .hero h1, main > section > h1, .p-hero h1, .weekly h1, .hero-art .hs-num { f
 .vs-src a { color: inherit; text-decoration: underline; text-underline-offset: 2px; }
 @media (max-width: 979px) { .r-src, .shop-src, .tray-src { font-size: 0.8125rem; } }
 .hero-worst { margin-top: 8px; } .hero-worst b { color: var(--fail, #c0392b); }
+/* 54차: 휴대폰 첫 화면은 제목 바로 아래에 도장 찍히는 식판을 두고, 글은 그 뒤로 */
+@media (max-width: 700px) {
+  .hero { display: flex !important; flex-direction: column; }
+  .hero .hero-copy { display: contents; }
+  .hero .kicker { order: 1; } .hero h1 { order: 2; }
+  .hero .hero-art { order: 3; margin-top: 12px !important; }
+  .hero .hero-btns { order: 4; margin-top: 14px; }
+  .hero .lead { order: 5; } .hero .hero-week { order: 6; }
+  .hero h1 br { display: none; }
+  .r-fl, .swap-why { font-size: 0.8125rem; }
+  .r-src, .shop-src, .tray-src, .vs-src { font-size: 0.875rem; }
+}
