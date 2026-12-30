@@ -112,6 +112,7 @@ const ld = JSON.stringify({ '@context': 'https://schema.org', '@type': 'WebAppli
         <p class="hint" id="hint">아래 매대에서 골라 식판에 올리세요. 다섯 칸까지.</p>
         <p class="tray-mine" id="tray-mine" hidden></p>
         <p class="tray-src" id="tray-src" hidden></p>
+        <p class="src back-note">식판을 저장해 두면 매주 월요일 새 측정으로 다시 도장을 찍어, 바뀐 판정을 첫 화면에 알려 드립니다.</p>
         <p class="basis">한 번 먹는 양에 열량 250kcal·포화지방 4g·당류 17g 중 하나를 넘고 단백질이 2g 미만이면 <b>반려</b>입니다. 단백질과 상관없이 열량 500kcal·포화지방 8g·당류 34g을 넘어도 반려이고, 나머지는 <b>통과</b>입니다. <a href={u('/about/')}>식약처 기준 자세히</a></p>
         <div class="shelf">
           <div class="shelf-head"><h2>AI가 추천한 간식</h2><span id="q-count"></span></div>
@@ -270,6 +271,8 @@ const ld = JSON.stringify({ '@context': 'https://schema.org', '@type': 'WebAppli
         document.querySelectorAll<HTMLButtonElement>('#picks .pick').forEach((b) => {
           const on = tray.some((t) => t.s === b.dataset.s);
           b.setAttribute('aria-pressed', String(on));
+          const lb = b.getAttribute('aria-label') || '';
+          b.setAttribute('aria-label', lb.replace(/식판에 (올리기|담음\. 누르면 내리기)$/, on ? '식판에 담음. 누르면 내리기' : '식판에 올리기'));
           b.disabled = !on && tray.length >= 5;
         });
       }
