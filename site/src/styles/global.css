@@ -1086,3 +1086,20 @@ h1, .hero h1, main > section > h1, .p-hero h1, .weekly h1, .hero-art .hs-num { f
 /* 휴대폰 식판: 미확인 도장이 과자 그림을 덮지 않게 납작한 알약 모양으로 */
 @media (max-width: 979px) { .well .seal.unknown { aspect-ratio: auto; height: 26px; padding: 0 7px; } .desk.guessing .tray .seal { aspect-ratio: 1; height: auto; min-width: 0; width: var(--size, 36px); padding: 0; border-radius: 50%; } }
 .guess-btns .btn { white-space: nowrap; padding: 8px 2px; }
+
+/* 붙여 넣기 검수: AI 답을 통째로 넣는 칸과 찾은 간식 줄 */
+.paste { margin: 22px 0 8px; }
+.paste > * + * { margin-top: 12px; }
+.paste-label { display: block; font-weight: 700; font-size: 0.875rem; }
+.paste textarea { display: block; width: 100%; margin-top: 6px; font: inherit; font-size: 1rem; line-height: 1.55; color: var(--ink); background: #fff; border: 1.5px solid var(--ink); border-radius: 6px; padding: 12px 14px; resize: vertical; min-height: 104px; }
+.paste textarea:focus-visible { outline: 3px solid var(--pass); outline-offset: 2px; }
+.paste-btns { display: flex; flex-wrap: wrap; gap: 8px; max-width: none; }
+.paste-sum { font-size: 1rem; } .paste-sum .pf { color: var(--reject); } .paste-sum .pp { color: var(--pass); }
+.paste-list { list-style: none; padding: 0; margin: 12px 0 0; }
+.paste-list li { display: flex; align-items: center; gap: 12px; padding: 10px 0; border-top: 1.5px dashed var(--line); }
+.paste-list li:last-child { border-bottom: 1.5px dashed var(--line); }
+.paste-list .grow { flex: 1; min-width: 0; display: grid; gap: 1px; font-weight: 700; }
+.paste-list .grow small { font-weight: 400; }
+.paste-list .seal { flex: none; }
+.paste-gr { flex: none; font-size: 0.875rem; color: var(--ink-2); padding: 12px 0; }
+@media (max-width: 600px) { .paste-btns .btn { flex: 1 1 100%; justify-content: center; } .paste-list li { flex-wrap: wrap; gap: 4px 12px; } .paste-gr { margin-left: 56px; padding: 4px 0 8px; } }

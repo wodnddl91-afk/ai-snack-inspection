@@ -5,6 +5,7 @@ AI에게 "아이 간식 추천해 줘"라고 물으면 나오는 과자·초콜�
 
 - 누가, 언제: 마트 과자 코너 앞에서 AI 추천을 받아 본 보호자가, 그 추천을 그대로 사도 되는지 확인할 때
 - 무엇이 나오나: 질문별로 AI가 추천한 제품 목록 → 식판에 담기 → 제품별 도장, 하루 기준치 대비 합계 → 반려 제품을 같은 질문에서 통과한 제품으로 바꿔 담기 → 장보기 메모 복사
+- AI 답 통째로 붙여 넣기: ChatGPT·Gemini·Claude 어디서 받은 답이든 글째 붙여 넣으면, 글 속 간식 이름을 찾아 제품마다 통과·반려 도장을 찍습니다. 글은 브라우저 안에서만 읽습니다(`site/src/lib/pasteCheck.ts`, 이름 목록 `/api/names.json`).
 - 이 서비스만 보여 주는 사실: "AI가 추천한 간식 가운데 몇 개가 정부의 고열량·저영양 기준에 걸리는가"
 
 초콜릿 분류는 성분을 확인한 제품이 3종뿐이라 첫 화면 탭에는 없고(과자 질문의 초콜릿 과자는 매대에 나옴), 질문별·분류별 쪽에서 봅니다.
@@ -41,13 +42,53 @@ cd site && npm install && npm run dev             # http://localhost:4321
 | ![느린 응답 안내](docs/state-slow.png) | ![오류 안내와 다시 시도](docs/state-fail.png) | ![빈 결과 안내](docs/state-empty.png) |
 | "응답이 느립니다. 조금만 기다려 주세요." | "불러오지 못했습니다" + [다시 시도], 이전 질문은 그대로 | "영양성분을 확인한 제품이 아직 없습니다. 다른 질문을 골라 주세요." |
 
+### 매주 자동 갱신 (새 주 측정이 나오면 다시 받음)
+
+`.github/workflows/deploy.yml`이 예약으로 돕니다.
+
+```yaml
+on:
+  schedule:
+    - cron: '0 21 * * 0'   # 매주 월요일 06:00 (한국 시간), GenRank.com 주간 측정이 올라온 뒤
+```
+
+1. 지난 응답 저장분(`cache/`)을 되살립니다.
+2. `tools/genrank_fetch.py`가 GenRank.com API를 다시 불러 새 주 응답을 `cache/`에 저장합니다.
+3. `tools/build_data.py`가 판정 데이터(`site/src/data/site.json`)를 다시 만들고, 바뀌었으면 저장소에 커밋한 뒤 배포합니다.
+4. 받기에 실패하면(키 없음, 한도 초과, 빈 응답) 지난 데이터를 그대로 두고 배포합니다.
+
+화면에는 판정 옆에 "○월 ○일 주 측정"으로 어느 주 자료인지 적습니다.
+
+### 데이터 옆 GenRank.com 원문 링크
+
+| 화면의 데이터 | 바로 옆 링크가 가는 곳 | 코드 |
+| --- | --- | --- |
+| 매대·식판의 제품 한 칸 | `genrank.com/ko-kr/e/<제품>` | `site/src/pages/index.astro` (`pick-src`, `tray-src`) |
+| 붙여 넣기 검수에서 찾은 제품 줄 | `genrank.com/ko-kr/e/<제품>` | `site/src/pages/index.astro` (`paste-gr`) |
+| 고른 질문 | `genrank.com/ko-kr/q/<질문>` | `site/src/pages/q/[slug].astro`, 첫 화면 `#q-src` |
+| 제품 페이지 | `genrank.com/ko-kr/e/<제품>` | `site/src/pages/p/[slug].astro` |
+| 분류 페이지 | `genrank.com/ko-kr/c/<분류>` | `site/src/pages/c/[key].astro` |
+| AI별 반려 수 | 그 AI의 반려가 가장 많이 나온 질문 `genrank.com/ko-kr/q/<질문>` | `site/src/pages/index.astro` (`ai-strip`) |
+
+주소를 만드는 곳은 `site/src/lib/data.ts`의 `gr.e`, `gr.q`, `gr.c` 한 군데입니다.
+
 ### 휴대폰 화면 (390px, 실제 화면)
 
-| 첫 화면 | 도장 맞히기 | 식판과 매대 | 확인서 | 이번 주 |
-| --- | --- | --- | --- | --- |
-| ![첫 화면](docs/phone-1-home.png) | ![도장 맞히기](docs/phone-5-guess.png) | ![식판과 매대](docs/phone-2-tray.png) | ![확인서](docs/phone-3-receipt.png) | ![이번 주](docs/phone-4-weekly.png) |
+| 첫 화면 | AI 답 붙여 넣기 | 도장 맞히기 | 식판과 매대 | 확인서 | 이번 주 |
+| --- | --- | --- | --- | --- | --- |
+| ![첫 화면](docs/phone-1-home.png) | ![AI 답 붙여 넣기](docs/phone-6-paste.png) | ![도장 맞히기](docs/phone-5-guess.png) | ![식판과 매대](docs/phone-2-tray.png) | ![확인서](docs/phone-3-receipt.png) | ![이번 주](docs/phone-4-weekly.png) |
 
-타일 바닥 위 스테인리스 식판, 흰 확인서, 빨강(반려)·파랑(통과) 도장. 문단 16px, 보조 글씨 14px 이상, 가로 넘침 0.
+휴대폰에서 달라지는 것(`site/src/styles/global.css`의 `@media (max-width: 600px)` 규칙들):
+
+| 화면 요소 | PC | 휴대폰(390px) |
+| --- | --- | --- |
+| 머리글 | 한 줄 | 두 줄(이름 / 메뉴) |
+| 매대 | 여러 줄 격자 | 옆으로 미는 두 줄, "옆으로 밀어 봅니다" 안내 |
+| 확인서 | 식판 옆 기둥 | 식판 아래. 화면 밖에 있으면 아래 띠에 통과·반려 수가 따라옴 |
+| 단추 | 내용 너비 | 화면 너비, 높이 46px 이상 |
+| 붙여 넣기 검수의 제품 줄 | 한 줄 | 도장·이름 / 원문 링크 두 줄 |
+
+타일 바닥 위 스테인리스 식판, 흰 확인서, 빨강(반려)·파랑(통과) 도장 두 색만 씁니다. 본문 16px, 보조 글씨 14px 이상, 단추 높이 47px 이상. 390px 폭에서 가로 넘침 0px(Playwright로 잰 값).
 
 ## 화면
 
@@ -65,14 +106,6 @@ cd site && npm install && npm run dev             # http://localhost:4321
 - 제품을 AI 몇 곳이 꼽았는지만 화면에 적습니다("AI 3곳 추천"). 제품 줄에는 어느 AI인지 적지 않고, 공개 자료 파일 `/api/verdict/<제품>.json`의 `recommendedBy`에 둡니다. AI별로 묶은 합계(각 AI가 추천한 간식 중 반려 수와 그 제품)는 홈의 「어느 AI가 반려 간식을 추천했나」와 `/weekly/#ai`에 따로 보여 줍니다.
 - 직접 넣은 숫자에는 나트륨이 없어, 그런 간식이 식판에 있으면 나트륨 합계는 내지 않습니다.
 - 질문을 바꾸면 식판이 비워지고 "이전 식판 되돌리기"가 나옵니다. 보고 있는 분류의 탭을 다시 눌러도 식판은 그대로입니다.
-
-### 휴대폰 화면
-
-| 첫 화면 | 도장 맞히기 | 식판과 매대 | 확인서 | 이번 주 |
-| --- | --- | --- | --- | --- |
-| ![첫 화면](docs/phone-1-home.png) | ![도장 맞히기](docs/phone-5-guess.png) | ![식판과 매대](docs/phone-2-tray.png) | ![확인서](docs/phone-3-receipt.png) | ![이번 주](docs/phone-4-weekly.png) |
-
-390px 폭에서 찍은 실제 화면입니다. 휴대폰에서는 머리글이 두 줄, 매대가 옆으로 미는 두 줄이 되고, 확인서가 화면 밖에 있을 때는 아래 띠에 판정이 따라옵니다.
 
 ## 심사 기준별로 어디를 보면 되는지
 

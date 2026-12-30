@@ -33,6 +33,8 @@ const topNum = top ? (() => { const v = top.verdict!, h = v.hits![0] || ''; cons
 const worstQ = curQs.map((q) => ({ q, t: tally(q) })).filter((x) => x.t.fail > 0).sort((a, b) => b.t.fail - a.t.fail || b.t.judged - a.t.judged)[0];
 const title = 'AI 간식 검수일지 | AI가 추천한 간식을 식약처 기준으로 검수';
 const weekCounts = Object.entries(questions.reduce((m: Record<string, number>, q) => { m[q.week] = (m[q.week] || 0) + 1; return m; }, {})).sort((a, z) => (a[0] < z[0] ? 1 : -1)).map(([w, n]) => `${+w.slice(5, 7)}월 ${+w.slice(8, 10)}일 주 ${n}개`).join(' · ');
+// 붙여 넣기 검수의 예시 글: 이번 주 측정 질문의 AI 답에 실제로 나온 제품 이름으로 만든다(반려 하나는 꼭 들어가게)
+const pasteSample = (() => { const its = initial?.items ?? []; const f = its.filter((x) => x.v === 'fail').slice(0, 2), ok = its.filter((x) => x.v === 'pass').slice(0, 3); const n = [ok[0], f[0], ok[1], f[1], ok[2]].filter(Boolean).map((x) => x!.n); return n.length >= 3 ? `아이 간식으로는 ${n.join(', ')} 같은 제품을 추천합니다. 한 번에 한 봉지를 다 주기보다 나눠 주세요.` : ''; })();
 const allRec = Object.values(products).filter((p) => p.match !== 'not_product').length;
 const description = `AI가 추천한 과자·초콜릿·아이스크림·음료 ${allRec.toLocaleString('ko-KR')}종 가운데 식약처 자료로 성분을 확인한 ${judged.length}종을 식약처 「고열량·저영양 식품」 기준으로 계산했습니다. 식판에 담아 통과·반려 도장을 확인하고 장보기 메모로 가져가세요.`;
 const ds = JSON.stringify({ '@context': 'https://schema.org', '@type': 'Dataset', name: 'AI 추천 간식 검수 판정', description: 'AI가 간식 추천 질문에 답한 제품을 식약처 고열량·저영양 식품 기준으로 계산한 통과·반려 판정. 질문별·제품별 JSON으로 제공합니다.', url: new URL(u('/api/index.json'), Astro.site).href, inLanguage: 'ko', dateModified: String(generated || week).slice(0, 10), creator: { '@type': 'Organization', name: 'AI 간식 검수일지' }, isBasedOn: ['https://www.genrank.com/ko-kr', 'https://www.foodsafetykorea.go.kr/'], distribution: { '@type': 'DataDownload', encodingFormat: 'application/json', contentUrl: new URL(u('/api/index.json'), Astro.site).href } });
@@ -47,6 +49,7 @@ const ld = JSON.stringify({ '@context': 'https://schema.org', '@type': 'WebAppli
       <h1>AI가 추천한 간식, <br />식판에 올려 <br />식약처 기준으로 검수</h1>
       <p class="lead">AI가 골라 준 과자·아이스크림·음료를 식판에 담으면 「고열량·저영양 식품」 기준으로 통과·반려 도장이 찍힙니다.<span class="lead-more"> 담은 간식과 나이 기준(3~5세·어른)에 따라 합계가 달라집니다.</span></p>
       <div class="hero-btns"><button type="button" class="btn big" id="hero-go">AI가 많이 꼽은 5개 바로 검수</button><a class="btn hero-pick" href="#desk">직접 골라 담기</a></div>
+      <p class="hero-week hero-paste"><a href="#paste">AI한테 받은 답이 있나요? 통째로 붙여 넣으면 제품마다 도장을 찍어 드립니다.</a></p>
       <div class="my-ai" id="my-ai">
         <p class="my-ai-q"><b>내가 쓰는 AI는?</b> 누르면 그 AI가 추천한 간식의 반려 성적이 바로 나옵니다.<span class="lead-more"> 고른 AI는 이 브라우저에 기억해 둡니다.</span></p>
         <p class="my-ai-btns">{byAI.map((a) => <button type="button" class="chip-ai" data-n={a.name} data-j={a.judged} data-f={a.fail} data-q={a.topQ ? gr.q(a.topQ.slug) : 'https://www.genrank.com/ko-kr'} aria-pressed="false">{a.name}</button>)}</p>
@@ -78,6 +81,19 @@ const ld = JSON.stringify({ '@context': 'https://schema.org', '@type': 'WebAppli
       <p class="small">각 AI가 추천한 간식 중 성분을 확인한 수와 그중 반려 수 · {weekLabel(week)} 측정까지 · <a href={u('/weekly/#ai')}>어떤 간식인지 보기</a> · 빨간 숫자를 누르면 그 AI의 반려가 가장 많이 나온 질문의 GenRank 원문이 열립니다 · 출처: <a href="https://www.genrank.com/ko-kr" rel="noopener">GenRank.com</a></p>
     </section>
   )}
+
+  <section class="paste sheet" id="paste" aria-labelledby="paste-h" data-names={u('/api/names.json')} data-page={u('/p/')}>
+    <h2 id="paste-h">AI가 해 준 답, 통째로 붙여 넣기</h2>
+    <p>ChatGPT·Gemini·Claude 어디서 받은 답이든 그대로 붙여 넣으세요. 글 속 간식 이름을 찾아 제품마다 통과·반려 도장을 찍습니다. 붙여 넣은 글은 이 기기 안에서만 읽고 어디로도 보내지 않습니다.</p>
+    <label class="paste-label" for="paste-in">AI 답</label>
+    <textarea id="paste-in" rows="4" placeholder="예) 아이 간식으로는 ○○, △△를 추천합니다…"></textarea>
+    <p class="paste-btns"><button type="button" class="btn" id="paste-go">붙여 넣은 답 검수</button>{pasteSample && <button type="button" class="btn ghost" id="paste-eg" data-text={pasteSample}>예시 답 넣어 보기</button>}</p>
+    <p class="note" id="paste-state" role="status" hidden></p>
+    <p class="paste-sum" id="paste-sum" hidden></p>
+    <ul class="paste-list" id="paste-list" aria-label="붙여 넣은 답에서 찾은 간식"></ul>
+    <p class="src" id="paste-src" hidden><span>출처: <a href="https://www.genrank.com/ko-kr" rel="noopener">GenRank.com</a> AI 답변에 나온 제품 이름 · {weekLabel(week)} 측정</span><span>판정: 식약처 식품영양성분DB로 계산. 이름이 같은 제품의 기본 맛 기준이라, 맛이나 용량이 다르면 수치가 다를 수 있습니다.</span></p>
+    <noscript><p class="small">이 기능은 자바스크립트가 켜져 있어야 씁니다. 판정은 <a href={u('/q/')}>질문별 쪽</a>에서도 볼 수 있습니다.</p></noscript>
+  </section>
 
   {initial ? (
     <section id="desk" class="desk" data-api={u('/api/q/')} data-page={u('/p/')} data-week={week}>
@@ -710,6 +726,40 @@ const ld = JSON.stringify({ '@context': 'https://schema.org', '@type': 'WebAppli
       const qs = new URLSearchParams(location.search);
       const q0 = qs.get('q'), t0 = (qs.get('t') || '').split('|').filter(Boolean);
       if (q0 && [...sel.options].some((o) => o.value === q0)) { sel.value = q0; syncAsk(q0); load(q0, t0); } else { syncAsk(cur.slug); renderPicks(); renderTray(); if (q0) { $('hint').textContent = '주소에 적힌 질문을 찾지 못해 이번 주 질문을 대신 보여 드립니다.'; } }
+    }
+  </script>
+  <script>
+    import { findProducts, PASTE_MSG, type NameRow } from '../lib/pasteCheck';
+    // 붙여 넣기 검수: 이름 목록은 단추를 처음 누를 때 한 번만 받는다
+    const box = document.getElementById('paste');
+    if (box) {
+      const $ = (id: string) => document.getElementById(id)!;
+      const input = $('paste-in') as HTMLTextAreaElement, state = $('paste-state'), sum = $('paste-sum'), list = $('paste-list'), src = $('paste-src');
+      const esc = (s: string) => s.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]!));
+      let rows: NameRow[] | null = null;
+      const say = (t: string) => { state.textContent = t; state.hidden = !t; };
+      const run = async () => {
+        const text = input.value.trim();
+        list.innerHTML = ''; sum.hidden = true; src.hidden = true;
+        if (!text) { say('먼저 AI가 해 준 답을 붙여 넣어 주세요.'); input.focus(); return; }
+        if (!rows) {
+          say('간식 이름 목록을 불러오는 중입니다.');
+          try { const r = await fetch(box.dataset.names!, { signal: AbortSignal.timeout(8000) }); if (!r.ok) throw new Error(String(r.status)); rows = (await r.json()).rows; }
+          catch { say(PASTE_MSG.failed); return; }
+        }
+        const found = findProducts(text, rows!);
+        if (!found.length) { say(PASTE_MSG.none); return; }
+        say('');
+        const n = (v: string) => found.filter((f) => f.v === v).length;
+        sum.innerHTML = `붙여 넣은 답에서 간식 <b>${found.length}종</b>을 찾았습니다. <b class="pf">반려 ${n('fail')}</b> · <b class="pp">통과 ${n('pass')}</b> · 성분 미확인 ${n('unknown')}`
+          + (n('fail') ? '<br>반려 간식의 이름을 누르면 같은 질문에서 통과한 간식으로 바꿀 것을 보여 드립니다.' : '');
+        sum.hidden = false; src.hidden = false;
+        const label = { pass: '통과', fail: '반려', unknown: '미확인' } as const;
+        list.innerHTML = found.map((f) => `<li><span class="seal sm ${f.v}" role="img" aria-label="${label[f.v]}">${label[f.v]}</span><span class="grow">${f.v === 'unknown' ? esc(f.name) : `<a href="${box.dataset.page}${encodeURIComponent(f.slug)}/">${esc(f.name)}</a>`}<small>${f.v === 'unknown' ? '식약처 자료에서 같은 제품을 찾지 못했습니다' : f.v === 'fail' ? '고열량·저영양 식품 기준에 해당' : '기준에 해당하지 않음'}</small></span><a class="paste-gr" href="https://www.genrank.com/ko-kr/e/${encodeURIComponent(f.slug)}" rel="noopener">GenRank 원문</a></li>`).join('');
+        list.querySelectorAll('.seal').forEach((el, i) => { (el as HTMLElement).style.animationDelay = `${i * 90}ms`; el.classList.add('stamp-in'); });
+      };
+      $('paste-go').addEventListener('click', run);
+      const eg = document.getElementById('paste-eg'); if (eg) eg.addEventListener('click', () => { input.value = eg.dataset.text || ''; run(); });
     }
   </script>
 </Base>
