@@ -1041,13 +1041,3 @@ h1, .hero h1, main > section > h1, .p-hero h1, .weekly h1, .hero-art .hs-num { f
 /* 내 AI 고르기: 첫 화면 단추 바로 아래 */
 .hero .my-ai { margin: 14px 0 0; }
 @media (max-width: 700px) { .hero .my-ai { order: 4; } }
-
-/* 휴대폰 첫 화면: 식판 바로 아래에 단추와 내 AI 고르기, 그 아래에 이번 주 사실 */
-@media (max-width: 700px) {
-  .hero .hero-art { display: contents !important; }
-  .hero .hero-art .hs-flow { order: 3; margin-top: 12px; }
-  .hero .hero-art .hero-tray { order: 3; margin-top: 10px; }
-  .hero .hero-btns { order: 4; } .hero .my-ai { order: 4; }
-  .hero .hero-art .hs-txt { order: 5; margin-top: 14px; }
-  .hero .lead { order: 6; } .hero .hero-week { order: 7; }
-}
