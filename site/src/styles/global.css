@@ -1029,3 +1029,4 @@ h1, .hero h1, main > section > h1, .p-hero h1, .weekly h1, .hero-art .hs-num { f
 @media (max-width: 700px) { .pick-src small { display: inline-block !important; } }
 .back-note { display: none; }
 @media (max-width: 700px) { .hero .hero-ai, .hero .hero-back { display: none; } .back-note { display: block; } }
+.tray-src { text-align: left; }
