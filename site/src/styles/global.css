@@ -1007,3 +1007,4 @@ h1, .hero h1, main > section > h1, .p-hero h1, .weekly h1, .hero-art .hs-num { f
   .seal:not(.unknown) { font-size: max(14px, calc(var(--size, 76px) * 0.34)); } .seal.unknown { font-size: max(14px, calc(var(--size, 76px) * 0.21)); }
 }
 @media (max-width: 700px) { .hs-more { display: none; } .hero-share { margin: 6px 0 2px 6px; padding: 4px 12px; } }
+@media (max-width: 979px) { .pk-name { font-size: 14px !important; } }

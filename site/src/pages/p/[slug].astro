@@ -13,8 +13,8 @@ const alts = v.status === 'fail' ? swaps(p) : [];
 const word = v.status === 'pass' ? '통과' : v.status === 'fail' ? '반려' : '미확인';
 const title = `${p.name} 검수 결과: ${word} | AI 간식 검수일지`;
 const description = v.status === 'unknown'
-  ? `AI ${p.models.length}곳이 추천한 ${p.name}: 식약처 자료만으로는 판정하지 못했습니다.`
-  : `AI ${p.models.length}곳이 추천한 ${p.name} 검수 결과. ${v.serving}${v.unit} 기준 열량 ${per!.kcal}kcal, 당류 ${per!.sugar}g, 포화지방 ${per!.satfat}g, 단백질 ${per!.protein}g으로 고열량·저영양 식품 기준 ${v.status === 'fail' ? '해당(반려)' : '비해당(통과)'}.`;
+  ? `모든 질문을 합쳐 AI ${p.models.length}곳이 추천한 ${p.name}: 식약처 자료만으로는 판정하지 못했습니다.`
+  : `모든 질문을 합쳐 AI ${p.models.length}곳이 추천한 ${p.name} 검수 결과. ${v.serving}${v.unit} 기준 열량 ${per!.kcal}kcal, 당류 ${per!.sugar}g, 포화지방 ${per!.satfat}g, 단백질 ${per!.protein}g으로 고열량·저영양 식품 기준 ${v.status === 'fail' ? '해당(반려)' : '비해당(통과)'}.`;
 // 단백질 2g 미만이면 250kcal·17g·4g, 2g 이상이면 단독 기준 500kcal·34g·8g이 적용된다(판정 문장과 같은 선을 긋는다)
 const lowP = (per?.protein ?? 0) < 2;
 const rows = per ? [
