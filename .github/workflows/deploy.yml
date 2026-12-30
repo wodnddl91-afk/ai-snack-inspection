@@ -48,7 +48,7 @@ jobs:
         env:
           GENRANK_API_KEY: ${{ secrets.GENRANK_API_KEY }}
         run: |
-          if python3 tools/genrank_fetch.py && python3 tools/build_data.py; then
+          if python3 tools/genrank_fetch.py && python3 tools/build_data.py && python3 tools/build_shops.py; then
             echo "새 주간 데이터로 갱신했습니다."
           else
             echo "::warning::주간 데이터를 갱신하지 못해 지난 데이터를 유지합니다."

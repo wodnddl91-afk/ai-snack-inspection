@@ -220,7 +220,8 @@ footer p + p { margin-top: 6px; }
 .receipt #sum-text { margin: 12px 0 8px; }
 .receipt .gauge { align-items: center; }
 .receipt .gauge .val { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
-.receipt #swap { margin-top: 12px; }
+#swap { margin-top: 12px; }
+#swap:empty { display: none; }
 .r-row span { min-width: 0; overflow-wrap: anywhere; }
 @media (max-width: 979px) { .well-info { padding-top: 0; } .well .pack { align-self: end; } }
 
@@ -1056,3 +1057,8 @@ h1, .hero h1, main > section > h1, .p-hero h1, .weekly h1, .hero-art .hs-num { f
 
 .chip-side { min-height: 44px; padding: 8px 14px; border: 2px solid var(--ink); border-radius: 999px; background: #fff; color: var(--ink); font-family: inherit; font-size: 0.9375rem; font-weight: 700; cursor: pointer; }
 .chip-side[aria-pressed='true'] { background: var(--ink); color: #fff; }
+
+#shop-list li { flex-wrap: wrap; row-gap: 0; }
+#shop-list li label { flex: 1 1 100%; border-bottom: 0; }
+#shop-list li { border-bottom: 1px solid var(--line); padding-bottom: 8px; }
+.shop-buy { font-weight: 700; color: var(--ink); margin-left: 34px; margin-right: auto; }

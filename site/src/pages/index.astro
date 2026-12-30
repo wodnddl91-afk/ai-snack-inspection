@@ -112,6 +112,7 @@ const ld = JSON.stringify({ '@context': 'https://schema.org', '@type': 'WebAppli
         <p class="hint" id="hint">아래 매대에서 골라 식판에 올리세요. 다섯 칸까지.</p>
         <p class="tray-mine" id="tray-mine" hidden></p>
         <p class="tray-src" id="tray-src" hidden></p>
+        <div id="swap" class="stack" style="--gap:8px"></div>
         <p class="src back-note">식판을 저장해 두면 매주 월요일 새 측정으로 다시 도장을 찍어, 바뀐 판정을 첫 화면에 알려 드립니다.</p>
         <p class="basis">한 번 먹는 양에 열량 250kcal·포화지방 4g·당류 17g 중 하나를 넘고 단백질이 2g 미만이면 <b>반려</b>입니다. 단백질과 상관없이 열량 500kcal·포화지방 8g·당류 34g을 넘어도 반려이고, 나머지는 <b>통과</b>입니다. <a href={u('/about/')}>식약처 기준 자세히</a></p>
         <div class="shelf">
@@ -139,7 +140,6 @@ const ld = JSON.stringify({ '@context': 'https://schema.org', '@type': 'WebAppli
         <p class="recheck" id="recheck" hidden></p>
         <p id="sum-empty" class="small">매대에서 간식을 골라 올리면 한 번 먹는 양 기준으로 판정과 합계가 찍혀 나옵니다.</p>
         <ol id="r-lines" class="r-lines"></ol>
-        <div id="swap" class="stack" style="--gap:8px"></div>
         <div id="pair" class="pair" data-week={questions.find((q) => q.slug === 'snacks-health-conscious-eaters-ko')?.week ?? week} hidden>
           <p class="pair-q"><b>곁들여 먹으면 도장이 바뀔까?</b> AI가 건강 간식으로 꼽은 곁들임을 하나 골라 보세요. 과자 한 번 먹는 양에 곁들임을 더해 같은 식약처 잣대에 대 봅니다.</p>
           <p class="pair-btns" id="pair-btns"></p>
@@ -197,6 +197,10 @@ const ld = JSON.stringify({ '@context': 'https://schema.org', '@type': 'WebAppli
   <script>
     import { pack } from '../lib/pack';
     import sideData from '../data/sides.json';
+    import shopData from '../data/shops.json';
+    // 살 곳: AI가 답하며 인용한 판매 페이지(GenRank 인용 주소)가 있으면 그곳, 없으면 가격비교 검색
+    const shops = shopData as Record<string, { u: string; d: string; t: string; w: string }>;
+    const shopOf = (t: { s: string; n: string }) => { const h = shops[t.s]; const e = (x: string) => x.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]!)); return h ? `<a class="shop-src shop-buy" href="${e(h.u)}" target="_blank" rel="noopener" title="${e(h.t)}" aria-label="${e(t.n)} AI가 인용한 판매 페이지(${e(h.d)})">AI가 인용한 판매처</a>` : `<a class="shop-src shop-buy" href="https://search.danawa.com/dsearch.php?query=${encodeURIComponent(t.n)}" target="_blank" rel="noopener" aria-label="${e(t.n)} 온라인 최저가 찾기(가격비교 검색)">최저가 찾기</a>`; };
     type Item = { s: string; n: string; by: number; v: 'pass' | 'fail' | 'unknown'; why: string[]; sv: number | null; un: string; per: Record<string, number | null> | null; page: boolean; fl?: string | null; w4?: 'steady' | 'new' | 'some' | null };
     type Q = { slug: string; question: string; category: string; week: string; genrank: string; tally: { all: number; judged: number; fail: number; pass: number }; items: Item[] };
 
@@ -383,7 +387,7 @@ const ld = JSON.stringify({ '@context': 'https://schema.org', '@type': 'WebAppli
         const got = shopGot(), ul = $('shop-list'); ul.innerHTML = '';
         for (const t of buy) {
           const li = document.createElement('li'), id = 'shop-' + t.s;
-          li.innerHTML = `<label for="${esc(id)}"><input type="checkbox" id="${esc(id)}"${got.includes(t.s) ? ' checked' : ''}><span>${esc(t.n)}</span></label><a class="shop-src" href="https://www.genrank.com/ko-kr/e/${encodeURIComponent(t.s)}" target="_blank" rel="noopener" aria-label="${esc(t.n)} GenRank.com 원문">GenRank 원문</a>`;
+          li.innerHTML = `<label for="${esc(id)}"><input type="checkbox" id="${esc(id)}"${got.includes(t.s) ? ' checked' : ''}><span>${esc(t.n)}</span></label>${shopOf(t)}<a class="shop-src" href="https://www.genrank.com/ko-kr/e/${encodeURIComponent(t.s)}" target="_blank" rel="noopener" aria-label="${esc(t.n)} GenRank.com 원문">GenRank 원문</a>`;
           li.querySelector('input')!.addEventListener('change', (e) => {
             const on = (e.target as HTMLInputElement).checked, g = shopGot().filter((x) => x !== t.s);
             if (on) g.push(t.s);
