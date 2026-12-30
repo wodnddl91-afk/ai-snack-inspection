@@ -274,7 +274,7 @@ const ld = JSON.stringify({ '@context': 'https://schema.org', '@type': 'WebAppli
           $('hero-go').onclick = () => { const fb = [...document.querySelectorAll('.follow-btn')].find((x) => x.textContent.includes('많이 꼽은')); fb?.click(); startGuess(); $('tray').scrollIntoView({ behavior: calm ? 'auto' : 'smooth', block: 'center' }); };
           // 도장 맞히기: 첫 화면 버튼으로 담은 식판은 도장을 가려 두고, 반려가 몇 칸인지 먼저 맞히게 한다
           const gq = $('guess');
-          const startGuess = () => { if (tray.length < 2) return; desk!.classList.add('guessing'); gq.hidden = false; $('guess-out').hidden = true; gq.querySelectorAll('button[data-g]').forEach((x) => { (x as HTMLButtonElement).disabled = false; x.removeAttribute('aria-pressed'); }); };
+          const startGuess = () => { if (tray.length < 2) return; desk!.dataset.gsig = tray.map((t) => t.s).join(); desk!.classList.add('guessing'); gq.hidden = false; $('guess-out').hidden = true; gq.querySelectorAll('button[data-g]').forEach((x) => { (x as HTMLButtonElement).disabled = false; x.removeAttribute('aria-pressed'); }); };
           gq.addEventListener('click', (e) => {
             const b = (e.target as HTMLElement).closest('button') as HTMLButtonElement | null; if (!b) return;
             if (b.id === 'guess-share') { const t = `AI가 많이 추천한 과자 다섯 개 중 식약처 기준 반려는 몇 개일까요? 도장 찍기 전에 맞혀 보세요. 출처: GenRank.com ${location.origin}${location.pathname}`; navigator.clipboard?.writeText(t).then(() => { b.textContent = '문제를 복사했습니다'; }, () => { b.textContent = '복사하지 못했습니다'; }); return; }
@@ -332,6 +332,8 @@ const ld = JSON.stringify({ '@context': 'https://schema.org', '@type': 'WebAppli
         setTimeout(land, 700);
       }
       function renderTray(justAdded = '') {
+        // 맞히기 도중이나 뒤에 식판이 바뀌면 맞히기를 끝낸다(가린 도장과 확인서가 남지 않게)
+        if (desk!.dataset.gsig && desk!.dataset.gsig !== tray.map((t) => t.s).join()) { delete desk!.dataset.gsig; desk!.classList.remove('guessing'); $('guess').hidden = true; }
         const el = $('tray'); el.innerHTML = '';
         for (let i = 0; i < 5; i++) {
           const it = tray[i];
