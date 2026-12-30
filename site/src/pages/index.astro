@@ -147,6 +147,7 @@ const ld = JSON.stringify({ '@context': 'https://schema.org', '@type': 'WebAppli
         <p id="sum-text" class="small"></p>
         <div id="sum-bars" class="stack" style="--gap:7px"></div>
         <p id="vs" class="small vs" hidden></p>
+        <p id="vs-ai" class="small vs" hidden></p>
         <div id="shop" class="shop" hidden>
           <h3>장보기 목록</h3>
           <p class="small">마트에서 카트에 담을 때마다 눌러 지워 가세요. 반려 도장을 받은 간식은 이 목록에 넣지 않습니다.</p>
@@ -424,6 +425,17 @@ const ld = JSON.stringify({ '@context': 'https://schema.org', '@type': 'WebAppli
         $('peek-t').textContent = $('sum-title').textContent || '';
         const D = AGES[age];
         $('sum-text').textContent = known.length ? `${known.length}가지를 한 번 먹는 양씩 다 먹었을 때, ${D.label} 하루 ${age === 'adult' ? '기준치' : '필요량'} 대비${known.length < tray.length ? ` (미확인 ${tray.length - known.length}칸 제외)` : ''}` : '';
+        { // 내 식판의 반려 비율을 AI별 추천의 반려 비율과 견준다 (공개된 AI별 합계만 사용)
+          const el = $('vs-ai'), bs = [...document.querySelectorAll('.chip-ai')] as HTMLButtonElement[];
+          if (!known.length || !bs.length) el.hidden = true;
+          else {
+            const pc = (n: number) => Math.round(n * 100), rM = fails.length / known.length, rate = (b: HTMLButtonElement) => +b.dataset.f! / Math.max(1, +b.dataset.j!);
+            const strict = bs.filter((b) => rate(b) > rM).length, loose = bs.filter((b) => rate(b) < rM).length, lo = [...bs].sort((x, y) => rate(x) - rate(y))[0], hi = [...bs].sort((x, y) => rate(y) - rate(x))[0];
+            let mine: HTMLButtonElement | undefined; try { mine = bs.find((b) => b.dataset.n === localStorage.getItem('myAI')); } catch { /* 저장이 막혀 있으면 내 AI 줄은 뺀다 */ }
+            el.hidden = false;
+            el.innerHTML = `<strong class="vs-badge" data-k="${strict > loose ? 'good' : strict < loose ? 'bad' : 'same'}">AI ${bs.length}곳 중 ${strict}곳보다 깐깐한 식판</strong><b>내 식판의 반려 비율</b>은 ${pc(rM)}%(성분 확인 ${known.length}칸 중 ${fails.length}칸). AI별 추천의 반려 비율은 ${esc(lo.dataset.n!)} ${pc(rate(lo))}%부터 ${esc(hi.dataset.n!)} ${pc(rate(hi))}%까지이고, 그중 ${strict}곳보다 낮고 ${loose}곳보다 높습니다.${mine ? ` 내가 쓰는 ${esc(mine.dataset.n!)}(${pc(rate(mine))}%)보다는 ${rM < rate(mine) ? '깐깐합니다' : rM > rate(mine) ? '느슨합니다' : '같은 수준입니다'}.` : ''} <small class="vs-src">${weekShort(cur.week)} 측정까지 · <a href="${(mine ?? hi).dataset.q}" target="_blank" rel="noopener">GenRank 원문</a> · <a href="#my-ai">내가 쓰는 AI 고르기</a></small>`;
+          }
+        }
         { // 내 식판과 AI가 많이 꼽은 다섯 개를 견준다 (같은 질문, 같은 나이 기준)
           const top5 = [...cur.items].sort((a, z) => z.by - a.by).slice(0, 5), t5k = top5.filter((t) => t.per);
           const same = top5.length === tray.length && top5.every((t) => tray.some((x) => x.s === t.s));
