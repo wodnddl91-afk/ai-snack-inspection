@@ -951,3 +951,6 @@ h1, .hero h1, main > section > h1, .p-hero h1, .weekly h1, .hero-art .hs-num { f
 /* 미확인 도장: 작은 칸에서도 글자 12px 이상 (원 대신 알약 모양으로 넓어진다) */
 .seal.unknown { font-size: max(12px, calc(var(--size, 76px) * 0.21)); width: auto; min-width: var(--size, 76px); padding: 0 5px; white-space: nowrap; border-radius: 999px; }
 .seal.unknown::before { border-radius: 999px; }
+
+.vs { margin: 10px 0 0; padding-top: 10px; border-top: 1px dashed var(--line); line-height: 1.6; }
+.vs span { color: #6b7573; margin: 0 4px; }

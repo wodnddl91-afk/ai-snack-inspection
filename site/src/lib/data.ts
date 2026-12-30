@@ -102,9 +102,9 @@ export const makers = (() => {
 
 // AI별: 그 AI가 한 번이라도 추천한 간식 가운데 성분을 확인한 수와 반려 수 (질문마다 마지막 측정, 같은 이름의 모델은 합침)
 export const byAI = (() => {
-  const m = new Map<string, { name: string; rec: Set<string>; judged: Set<string>; fail: Set<string> }>();
+  const m = new Map<string, { name: string; rec: Set<string>; judged: Set<string>; fail: Set<string>; qn: Record<string, number> }>();
   for (const q of questions) for (const a of q.answers) {
-    const s = m.get(a.name) ?? { name: a.name, rec: new Set<string>(), judged: new Set<string>(), fail: new Set<string>() };
+    const s = m.get(a.name) ?? { name: a.name, rec: new Set<string>(), judged: new Set<string>(), fail: new Set<string>(), qn: {} };
     m.set(a.name, s);
     for (const it of a.items) {
       const p = products[it];
@@ -112,10 +112,10 @@ export const byAI = (() => {
       s.rec.add(it);
       const v = p.verdict?.status;
       if (v === 'pass' || v === 'fail') s.judged.add(it);
-      if (v === 'fail') s.fail.add(it);
+      if (v === 'fail') { s.fail.add(it); s.qn[q.slug] = (s.qn[q.slug] || 0) + 1; }
     }
   }
   return [...m.values()].filter((s) => s.judged.size >= 10)
-    .map((s) => ({ name: s.name, rec: s.rec.size, judged: s.judged.size, fail: s.fail.size, fails: [...s.fail].map((x) => products[x]) }))
+    .map((s) => ({ name: s.name, rec: s.rec.size, judged: s.judged.size, fail: s.fail.size, fails: [...s.fail].map((x) => products[x]), topQ: questions.find((q) => q.slug === Object.entries(s.qn).sort((a, z) => z[1] - a[1])[0]?.[0]) }))
     .sort((a, z) => z.judged - a.judged);
 })();
