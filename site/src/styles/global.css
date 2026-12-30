@@ -1011,3 +1011,7 @@ h1, .hero h1, main > section > h1, .p-hero h1, .weekly h1, .hero-art .hs-num { f
 .past { font-size: 0.875rem !important; }
 .pick-src, .pick-src small { font-size: 0.875rem; }
 .only-here { font-size: 0.875rem; margin-top: 2px; }
+.hs-rest { display: block; font-size: 0.875rem; font-weight: 400; color: var(--ink-2); }
+@media (max-width: 700px) { .hs-rest { display: none; } }
+@media (min-width: 701px) { .picks-cue { display: none; } }
+.hs-flow > a:first-child { color: inherit !important; }
