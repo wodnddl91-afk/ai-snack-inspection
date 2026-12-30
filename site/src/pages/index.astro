@@ -109,6 +109,13 @@ const ld = JSON.stringify({ '@context': 'https://schema.org', '@type': 'WebAppli
           {[0, 1, 2, 3, 4].map(() => <div class="well" data-empty></div>)}
         </div>
         <noscript><style is:inline>.steps,.tabs,.chips,.chips-cue,#q-src,.ask h2,.stage > :not(noscript),.receipt,.peek,.btn.big,.hero-share,.my-ai,#hero-tray{display:none!important}.desk{margin-top:20px!important}.hero{grid-template-columns:1fr!important}.hero .hero-art{padding:0!important;min-height:0!important;margin:0!important}.hero .hero-art .hero-stat{position:static!important;width:auto!important;max-width:640px!important;transform:none!important;margin:0!important}.hero .hero-art .hs-txt{text-align:left!important;display:block!important}.desk .note{margin-top:0!important}.desk{gap:0!important;display:block!important}.desk .ask,.desk .shelf{display:none!important}.hero{padding-bottom:0!important}</style><p class="note">이 화면은 스크립트가 켜져 있어야 식판에 담을 수 있습니다. 꺼져 있다면 <a href={u('/q/')}>질문별 검수 결과</a>에서 같은 판정을 글로 볼 수 있습니다.</p></noscript>
+        <div id="pair" class="pair" data-week={questions.find((q) => q.slug === 'snacks-health-conscious-eaters-ko')?.week ?? week} hidden>
+          <p class="pair-q"><b>곁들여 먹으면 도장이 바뀔까?</b> 하나를 누르면 식판 도장을 곁들인 합계로 다시 찍습니다.</p>
+          <p class="pair-btns" id="pair-btns"></p>
+          <p class="pair-sum" id="pair-sum" hidden></p>
+          <ol class="pair-out" id="pair-out"></ol>
+          <p class="small pair-src" id="pair-src" hidden></p>
+        </div>
         <p class="hint" id="hint">아래 매대에서 골라 식판에 올리세요. 다섯 칸까지.</p>
         <p class="tray-mine" id="tray-mine" hidden></p>
         <p class="tray-src" id="tray-src" hidden></p>
@@ -140,13 +147,6 @@ const ld = JSON.stringify({ '@context': 'https://schema.org', '@type': 'WebAppli
         <p id="sum-empty" class="small">매대에서 간식을 골라 올리면 한 번 먹는 양 기준으로 판정과 합계가 찍혀 나옵니다.</p>
         <ol id="r-lines" class="r-lines"></ol>
         <div id="swap" class="stack" style="--gap:8px"></div>
-        <div id="pair" class="pair" data-week={questions.find((q) => q.slug === 'snacks-health-conscious-eaters-ko')?.week ?? week} hidden>
-          <p class="pair-q"><b>곁들여 먹으면 도장이 바뀔까?</b> AI가 건강 간식으로 꼽은 곁들임을 하나 골라 보세요. 과자 한 번 먹는 양에 곁들임을 더해 같은 식약처 잣대에 대 봅니다.</p>
-          <p class="pair-btns" id="pair-btns"></p>
-          <p class="pair-sum" id="pair-sum" hidden></p>
-          <ol class="pair-out" id="pair-out"></ol>
-          <p class="small pair-src" id="pair-src" hidden></p>
-        </div>
         <div class="ages" id="ages" role="group" aria-label="누가 먹나요" hidden>
           <button data-age="k3" aria-pressed="false">3~5세 아이 기준</button>
           <button data-age="adult" aria-pressed="true">어른 기준</button>
@@ -499,7 +499,8 @@ const ld = JSON.stringify({ '@context': 'https://schema.org', '@type': 'WebAppli
         if (!bt.childElementCount) for (const sd of sideData.sides as Side[]) { const b = document.createElement('button'); b.type = 'button'; b.className = 'chip-side'; b.dataset.k = sd.k; b.textContent = sd.n; b.addEventListener('click', () => { side = side?.k === sd.k ? null : sd; renderPair(tray.filter((t) => t.per)); }); bt.append(b); }
         [...bt.children].forEach((b) => b.setAttribute('aria-pressed', String((b as HTMLElement).dataset.k === side?.k)));
         const out = $('pair-out'), sum = $('pair-sum'), src = $('pair-src'); out.innerHTML = '';
-        if (!side) { sum.hidden = true; src.hidden = true; return; }
+        const wells = $('tray').children; const restamp = (t: Item, v: string, on: boolean) => { const w = wells[tray.indexOf(t)] as HTMLElement | undefined, sl = w?.querySelector('.seal'); if (!w || !sl) return; const ch = sl.textContent !== LABEL[v] || (w.dataset.side === '1') !== on; sl.className = `seal ${v}${ch && !calm ? ' stamp-in' : ''}`; sl.textContent = LABEL[v]; w.dataset.v = v; if (on) w.dataset.side = '1'; else delete w.dataset.side; };
+        if (!side) { for (const t of tray) restamp(t, t.v, false); sum.hidden = true; src.hidden = true; return; }
         const r1 = (x: number) => Math.round(x * 10) / 10; let turned = 0;
         for (const t of rows) {
           const v: Record<string, number> = {}; for (const k of ['kcal', 'protein', 'sugar', 'satfat']) v[k] = r1((t.per![k] as number) + side.per[k]);
@@ -507,7 +508,7 @@ const ld = JSON.stringify({ '@context': 'https://schema.org', '@type': 'WebAppli
           const nums = `포화지방 ${v.satfat}g · 당류 ${v.sugar}g · 단백질 ${v.protein}g · 열량 ${v.kcal}kcal`;
           const li = document.createElement('li'); li.dataset.k = now ? 'fail' : 'pass'; if (was !== now) li.dataset.turn = '1';
           li.innerHTML = `<b>${esc(t.n)} + ${esc(side.n)}</b> <em>${was ? '따로는 반려' : '따로는 통과'} → 합계 ${now ? '반려' : '통과'}</em><span>${now ? esc(h.join(', ')) : was ? `단백질이 ${v.protein}g으로 올라 “단백질 2g 미만” 조건에서 벗어납니다` : '여섯 조건 어디에도 걸리지 않습니다'} <small>${nums}</small></span>`;
-          out.append(li);
+          out.append(li); restamp(t, now ? 'fail' : 'pass', true);
         }
         sum.hidden = false; sum.dataset.k = turned ? 'turn' : 'same';
         sum.textContent = turned ? `${side.n}${/ml$/.test(side.n) ? '를' : '을'} 곁들이면 ${rows.length}칸 중 ${turned}칸의 도장이 바뀝니다.` : `${side.n}${/ml$/.test(side.n) ? '를' : '을'} 곁들여도 ${rows.length}칸의 도장은 그대로입니다.`;
