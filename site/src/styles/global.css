@@ -1026,3 +1026,4 @@ h1, .hero h1, main > section > h1, .p-hero h1, .weekly h1, .hero-art .hs-num { f
 .chip-ai { min-height: 44px; padding: 8px 14px; border: 2px solid var(--ink); border-radius: 999px; background: #fff; color: var(--ink); font-family: inherit; font-size: 0.9375rem; font-weight: 700; cursor: pointer; }
 .chip-ai[aria-pressed='true'] { background: var(--ink); color: #fff; }
 .my-ai .mine .hero-share { display: block; margin: 8px 0 0; }
+@media (max-width: 700px) { .pick-src small { display: inline-block !important; } }
