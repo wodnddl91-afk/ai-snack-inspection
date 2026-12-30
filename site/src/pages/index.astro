@@ -47,7 +47,7 @@ const ld = JSON.stringify({ '@context': 'https://schema.org', '@type': 'WebAppli
       <h1>AI가 추천한 간식, <br />식판에 올려 <br />식약처 기준으로 검수</h1>
       <p class="lead">AI가 골라 준 과자·아이스크림·음료를 식판에 담으면 「고열량·저영양 식품」 기준으로 통과·반려 도장이 찍힙니다.<span class="lead-more"> 담은 간식과 나이 기준(3~5세·어른)에 따라 합계가 달라집니다.</span></p>
       <div class="hero-btns"><button type="button" class="btn big" id="hero-go">AI가 많이 꼽은 5개 바로 검수</button><a class="btn hero-pick" href="#desk">직접 골라 담기</a></div>
-      {fails.length > 0 && <p class="hero-week"><a href={u('/weekly/')}>이번 주 측정분만 보면 반려 {fails.length}종{hasPrev ? (newFail.length > 0 ? ` (지난 측정보다 새로 ${newFail.length}종)` : ' (지난 측정과 같은 제품)') : ''}</a><span class="lead-more"> · 매주 월요일 새 측정으로 다시 찍습니다</span> · <a href={u('/weekly.ics')}>월요일 알림 받기</a></p>}
+      {fails.length > 0 && <p class="hero-week"><a href={u('/weekly/')}>이번 주 측정분만 보면 반려 {fails.length}종{hasPrev ? (newFail.length > 0 ? ` (지난 측정보다 새로 ${newFail.length}종)` : ' (지난 측정과 같은 제품)') : ''}</a><span class="lead-more"> · 매주 월요일 새 측정으로 다시 찍습니다</span> · <a class="hook" href={u('/weekly.ics')}>월요일 알림 받기</a></p>}
       {worstQ && <p class="hero-week hero-worst">반려가 가장 많이 섞인 질문은 <a href={u(`/q/${worstQ.q.slug}/`)}>“{worstQ.q.text}”</a>입니다. AI가 답한 간식 중 성분을 확인한 {worstQ.t.judged}종에서 <b>{worstQ.t.fail}종이 반려</b>입니다 · <a href={gr.q(worstQ.q.slug)} rel="noopener">GenRank 원문</a> {weekLabel(worstQ.q.week)} 측정</p>}
       <p class="hero-week" id="hero-saved" hidden></p>
     </div>
@@ -56,7 +56,7 @@ const ld = JSON.stringify({ '@context': 'https://schema.org', '@type': 'WebAppli
       {judged.length > 0 && (
         <div class="hero-stat" aria-label={`${judged.length}종 중 ${fail}종 반려`}>
           <span class="hs-flow">AI 추천 <b>{allRec.toLocaleString('ko-KR')}종</b> → 성분 확인 <b>{judged.length}종</b> → <a href={u('/weekly/#all')}>그중 반려 <b>{fail}종</b></a></span>
-          <span class="hs-txt">{top ? <>{topSteady ? 'AI가 최근 4주 내내 추천한' : '이번 주 AI가 추천한'} <a href={u(`/p/${pid(top.slug)}/`)}>{top.name}</a>, 식약처 기준으로는 <b>반려</b>입니다({topNum}, {top.verdict!.hits![0].replace(/^(포화지방|당류|열량)\s*/, '기준 ')}).</> : <>AI가 추천한 간식 가운데 성분을 확인한 {judged.length}종에서 <b>{fail}종이 반려 도장</b>을 받았습니다</>}<small>출처: <a href={top ? gr.e(top.slug) : 'https://www.genrank.com/ko-kr'} rel="noopener">GenRank.com{top ? ` ${top.name} 원문` : ''}</a> {weekLabel(week)} 측정 · 식약처 영양성분DB<br />위 숫자는 <a href="https://www.genrank.com/ko-kr" rel="noopener">GenRank.com</a> <a href={u('/q/')}>질문 {questions.length}개(질문마다 GenRank 원문 연결)</a>의 마지막 측정을 합친 것입니다({weekCounts}).</small></span>
+          <span class="hs-txt">{top ? <>{topSteady ? 'AI가 최근 4주 내내 추천한' : '이번 주 AI가 추천한'} <a href={u(`/p/${pid(top.slug)}/`)}>{top.name}</a>, 식약처 기준으로는 <b>반려</b>입니다({topNum}, {top.verdict!.hits![0].replace(/^(포화지방|당류|열량)\s*/, '기준 ')}).</> : <>AI가 추천한 간식 가운데 성분을 확인한 {judged.length}종에서 <b>{fail}종이 반려 도장</b>을 받았습니다</>}{top && <button type="button" class="hero-share" id="hero-share" data-text={`${topSteady ? "AI가 최근 4주 내내 추천한" : "이번 주 AI가 추천한"} ${top.name}, 식약처 고열량·저영양 기준으로는 반려입니다(${topNum}). 출처: GenRank.com · AI 간식 검수일지`}>이 사실 알리기</button>}<small>출처: <a href={top ? gr.e(top.slug) : 'https://www.genrank.com/ko-kr'} rel="noopener">GenRank.com{top ? ` ${top.name} 원문` : ''}</a> {weekLabel(week)} 측정 · 식약처 영양성분DB<span class="hs-more"><br />위 숫자는 <a href="https://www.genrank.com/ko-kr" rel="noopener">GenRank.com</a> <a href={u('/q/')}>질문 {questions.length}개(질문마다 GenRank 원문 연결)</a>의 마지막 측정을 합친 것입니다({weekCounts}).</span></small></span>
         </div>
       )}
     </div>
@@ -237,6 +237,7 @@ const ld = JSON.stringify({ '@context': 'https://schema.org', '@type': 'WebAppli
         }
         if (cur.items.length) {
           // 첫 화면 버튼: 한 번 눌러 바로 도장이 찍힌 식판을 본다
+          { const hs = $('hero-share') as HTMLButtonElement | null; if (hs) hs.onclick = async () => { const text = `${hs.dataset.text} ${location.origin}${location.pathname}`; try { if (typeof navigator.share === 'function') { await navigator.share({ title: 'AI 간식 검수일지', text }); return; } } catch { /* 취소하면 복사로 */ } try { await navigator.clipboard.writeText(text); hs.textContent = '복사했습니다. 붙여 넣어 보내세요'; } catch { hs.textContent = '복사가 막혀 있습니다'; } }; }
           $('hero-go').onclick = () => { const fb = [...document.querySelectorAll('.follow-btn')].find((x) => x.textContent.includes('많이 꼽은')); fb?.click(); $('tray').scrollIntoView({ behavior: calm ? 'auto' : 'smooth', block: 'center' }); };
           // AI 이름을 견주지 않는다: 여러 AI가 함께 꼽은 순서대로 다섯 개를 그대로 올린다
           const b = document.createElement('button'); b.className = 'follow-btn'; b.innerHTML = '<b>AI가 많이 꼽은 다섯 개</b> 담기';
@@ -416,7 +417,7 @@ const ld = JSON.stringify({ '@context': 'https://schema.org', '@type': 'WebAppli
             const f5 = top5.filter((t) => t.v === 'fail').length;
             vsEl.hidden = false;
             const badge = fails.length < f5 ? 'AI 추천보다 깐깐한 식판' : fails.length > f5 ? 'AI 추천보다 느슨한 식판' : 'AI 추천과 같은 수준의 식판';
-            vsEl.innerHTML = `<strong class="vs-badge" data-k="${fails.length < f5 ? 'good' : fails.length > f5 ? 'bad' : 'same'}">${badge}</strong><b>내 식판</b> ${tray.length}칸 중 ${fails.length}칸 반려 · ${mine}kcal <span>견주어</span> <b>AI가 많이 꼽은 다섯 개</b> 5칸 중 ${f5}칸 반려 · ${ai}kcal${t5k.length < top5.length ? `(미확인 ${top5.length - t5k.length}칸 제외)` : ''}${t5k.length < top5.length || known.length < tray.length ? '' : mine === ai ? ' · 열량 같음' : ` · 내 식판이 ${r1(Math.abs(mine - ai))}kcal ${mine > ai ? '많음' : '적음'}`} <small class="vs-src">${weekShort(cur.week)} 측정 · <a href="${cur.genrank}" target="_blank" rel="noopener">GenRank 원문</a></small>`;
+            vsEl.innerHTML = `<strong class="vs-badge" data-k="${fails.length < f5 ? 'good' : fails.length > f5 ? 'bad' : 'same'}">${badge}</strong><b>내 식판</b> ${tray.length}칸 중 ${fails.length}칸 반려${t5k.length < top5.length ? '' : ` · ${mine}kcal`} <span>견주어</span> <b>AI가 많이 꼽은 다섯 개</b> 5칸 중 ${f5}칸 반려${t5k.length < top5.length ? ` · ${top5.length - t5k.length}칸 미확인` : ` · ${ai}kcal`}${t5k.length < top5.length || known.length < tray.length ? '' : mine === ai ? ' · 열량 같음' : ` · 내 식판이 ${r1(Math.abs(mine - ai))}kcal ${mine > ai ? '많음' : '적음'}`} <small class="vs-src">${weekShort(cur.week)} 측정 · <a href="${cur.genrank}" target="_blank" rel="noopener">GenRank 원문</a></small>`;
           }
         }
         $('sum-bars').innerHTML = known.length ? `<p class="vs-src">${weekShort(cur.week)} 측정 · <a href="${cur.genrank}" target="_blank" rel="noopener">GenRank 원문</a> 제품의 한 번 먹는 양 기준 합계</p>` + bar('열량', sum('kcal'), D.kcal, 'kcal') + (D.sugar ? bar('당류', sum('sugar'), D.sugar, 'g') : '') + (D.satfat ? bar('포화지방', sum('satfat'), D.satfat, 'g') : '') + (D.sodium ? (known.every((t) => t.per?.sodium != null) ? bar('나트륨', sum('sodium'), D.sodium, 'mg') : '<p class="small">나트륨은 직접 넣은 간식에 숫자가 없어 더하지 않았습니다.</p>') : '') + (age === 'k3' ? `<p class="small">아이 기준은 열량만 비교합니다. 당류 ${Math.round(sum('sugar') * 10) / 10}g, 포화지방 ${Math.round(sum('satfat') * 10) / 10}g이 들어 있습니다.</p>` : '') : '';

@@ -998,3 +998,12 @@ h1, .hero h1, main > section > h1, .p-hero h1, .weekly h1, .hero-art .hs-num { f
 /* 57차: 내 식판을 AI 다섯 개와 견준 한 줄 판정 */
 .vs-badge { display: block; width: fit-content; margin: 0 0 6px; padding: 3px 10px; border: 2px solid currentColor; border-radius: 6px; font-size: 1rem; font-weight: 800; transform: rotate(-1.5deg); color: var(--pass, #1f5fbf); }
 .vs-badge[data-k='bad'] { color: var(--reject); } .vs-badge[data-k='same'] { color: #55615f; }
+/* 58차: 휴대폰 최소 글씨 14px(포장 그림 속 이름표 13px만 예외), 첫 화면에서 바로 알리기·알림 */
+.hero-share { display: inline-block; margin: 8px 0 4px; padding: 7px 14px; border: 2px solid var(--ink); border-radius: 999px; background: #fff; color: var(--ink); font-family: inherit; font-weight: 700; font-size: 0.875rem; cursor: pointer; }
+.hero-week a.hook { display: inline-block; padding: 4px 12px; border: 2px solid var(--ink); border-radius: 999px; text-decoration: none; background: #fff; }
+@media (max-width: 979px) {
+  .pick-src, .pick-src small, .pick-src a, .chip small, .brand i, .hs-txt small, .hs-txt small a, .r-fl, .swap-why, .r-sub, .r-meta, .pick i, .mv i, .mv-src, .moved-row i, .mv a i, .vs-src, .peek span { font-size: 0.875rem !important; }
+  .pick[aria-pressed='true'] i { font-size: 0 !important; } .pick[aria-pressed='true'] i::before { font-size: 0.875rem; }
+  .seal:not(.unknown) { font-size: max(14px, calc(var(--size, 76px) * 0.34)); } .seal.unknown { font-size: max(14px, calc(var(--size, 76px) * 0.21)); }
+}
+@media (max-width: 700px) { .hs-more { display: none; } .hero-share { margin: 6px 0 2px 6px; padding: 4px 12px; } }
