@@ -2,6 +2,7 @@
 import Base from '../layouts/Base.astro';
 import { byAI, gr, questions, cats, judged, week, weekLabel, u, tally, catOf, changeOf, products, pid, generated } from '../lib/data';
 import { questionJson } from '../lib/api';
+import Scan from '../components/Scan.astro';
 
 // 판정된 제품이 가장 많은 질문부터. 첫 화면은 이번 주 판정 수가 가장 많은 질문을 먼저 연다.
 const usable = questions.map((q) => ({ q, t: tally(q) })).filter((x) => x.t.judged >= 3).sort((a, b) => b.t.judged - a.t.judged);
@@ -36,7 +37,7 @@ const weekCounts = Object.entries(questions.reduce((m: Record<string, number>, q
 // 붙여 넣기 검수의 예시 글: 이번 주 측정 질문의 AI 답에 실제로 나온 제품 이름으로 만든다(반려 하나는 꼭 들어가게)
 const pasteSample = (() => { const its = initial?.items ?? []; const f = its.filter((x) => x.v === 'fail').slice(0, 2), ok = its.filter((x) => x.v === 'pass').slice(0, 3); const n = [ok[0], f[0], ok[1], f[1], ok[2]].filter(Boolean).map((x) => x!.n); return n.length >= 3 ? `아이 간식으로는 ${n.join(', ')} 같은 제품을 추천합니다. 한 번에 한 봉지를 다 주기보다 나눠 주세요.` : ''; })();
 const allRec = Object.values(products).filter((p) => p.match !== 'not_product').length;
-const description = `AI가 추천한 과자·초콜릿·아이스크림·음료 ${allRec.toLocaleString('ko-KR')}종 가운데 식약처 자료로 성분을 확인한 ${judged.length}종을 식약처 「고열량·저영양 식품」 기준으로 계산했습니다. 식판에 담아 통과·반려 도장을 확인하고 장보기 메모로 가져가세요.`;
+const description = `AI가 추천한 과자·초콜릿·아이스크림·음료 ${allRec.toLocaleString('ko-KR')}종 가운데 식약처 자료로 성분을 확인한 ${judged.length}종을 식약처 「고열량·저영양 식품」 기준으로 계산했습니다. 과자 뒷면을 휴대폰으로 찍어도 같은 기준으로 도장이 찍힙니다.`;
 const ds = JSON.stringify({ '@context': 'https://schema.org', '@type': 'Dataset', name: 'AI 추천 간식 검수 판정', description: 'AI가 간식 추천 질문에 답한 제품을 식약처 고열량·저영양 식품 기준으로 계산한 통과·반려 판정. 질문별·제품별 JSON으로 제공합니다.', url: new URL(u('/api/index.json'), Astro.site).href, inLanguage: 'ko', dateModified: String(generated || week).slice(0, 10), creator: { '@type': 'Organization', name: 'AI 간식 검수일지' }, isBasedOn: ['https://www.genrank.com/ko-kr', 'https://www.foodsafetykorea.go.kr/'], distribution: { '@type': 'DataDownload', encodingFormat: 'application/json', contentUrl: new URL(u('/api/index.json'), Astro.site).href } });
 const ld = JSON.stringify({ '@context': 'https://schema.org', '@type': 'WebApplication', name: 'AI 간식 검수일지', applicationCategory: 'HealthApplication', operatingSystem: 'Web', inLanguage: 'ko', description, url: new URL(u('/'), Astro.site).href, offers: { '@type': 'Offer', price: 0, priceCurrency: 'KRW' }, isBasedOn: ['https://www.genrank.com/ko-kr', 'https://www.foodsafetykorea.go.kr/'] });
 ---
@@ -48,7 +49,7 @@ const ld = JSON.stringify({ '@context': 'https://schema.org', '@type': 'WebAppli
       <p class="kicker">마트 과자 코너 앞, 아이 간식을 AI한테 물어보셨나요?</p>
       <h1>AI가 추천한 간식, <br />식판에 올려 <br />식약처 기준으로 검수</h1>
       <p class="lead">AI가 골라 준 과자·아이스크림·음료를 식판에 담으면 「고열량·저영양 식품」 기준으로 통과·반려 도장이 찍힙니다.<span class="lead-more"> 담은 간식과 나이 기준(3~5세·어른)에 따라 합계가 달라집니다.</span></p>
-      <div class="hero-btns"><button type="button" class="btn big" id="hero-go">AI가 많이 꼽은 5개 바로 검수</button><a class="btn hero-pick" href="#desk">직접 골라 담기</a></div>
+      <div class="hero-btns"><button type="button" class="btn big" id="hero-go">AI가 많이 꼽은 5개 바로 검수</button><a class="btn hero-pick" href="#scan">과자 뒷면 찍어 검수</a></div>
       <p class="hero-week hero-paste"><a href="#paste">AI한테 받은 답이 있나요? 통째로 붙여 넣으면 제품마다 도장을 찍어 드립니다.</a></p>
       <div class="my-ai" id="my-ai">
         <p class="my-ai-q"><b>내가 쓰는 AI는?</b> 누르면 그 AI가 추천한 간식의 반려 성적이 바로 나옵니다.<span class="lead-more"> 고른 AI는 이 브라우저에 기억해 둡니다.</span></p>
@@ -71,6 +72,8 @@ const ld = JSON.stringify({ '@context': 'https://schema.org', '@type': 'WebAppli
       )}
     </div>
   </section>
+
+  <Scan />
 
   {byAI.length > 0 && (
     <section class="ai-strip" aria-labelledby="ai-h">
@@ -404,7 +407,7 @@ const ld = JSON.stringify({ '@context': 'https://schema.org', '@type': 'WebAppli
       function applySelf() { const all = { ...readSelf(), ...urlSelf }; for (const it of cur.items) if (it.v === 'unknown' && all[it.s]) judgeSelf(it, all[it.s]); }
       function selfForm(li: HTMLLIElement, t: Item) {
         const f = document.createElement('form'); f.className = 'self'; f.noValidate = true;
-        f.innerHTML = `<p>포장 뒷면 영양정보에서 <b>한 번 먹는 양</b> 기준 숫자를 옮겨 적으면 같은 기준으로 찍어 드립니다.</p>` +
+        f.innerHTML = `<p>포장 뒷면 영양정보에서 <b>한 번 먹는 양</b> 기준 숫자를 옮겨 적으면 같은 기준으로 찍어 드립니다. 옮겨 적기 번거로우면 <a href="#scan">뒷면을 찍어도</a> 됩니다.</p>` +
           [['kcal', '열량', 'kcal'], ['sugar', '당류', 'g'], ['satfat', '포화지방', 'g'], ['protein', '단백질', 'g']].map(([k, l, un]) => `<label><span>${l}</span><input name="${k}" type="number" inputmode="decimal" min="0" step="0.1" required><em>${un}</em></label>`).join('') +
           `<button class="btn" type="submit">도장 찍기</button><p class="self-msg" role="status" aria-live="polite"></p>`;
         f.addEventListener('submit', (e) => {
@@ -606,6 +609,8 @@ const ld = JSON.stringify({ '@context': 'https://schema.org', '@type': 'WebAppli
           st.querySelector('button')!.addEventListener('click', () => { sel.value = slug; syncAsk(slug); load(slug, pre); });
         }
       }
+      // 뒷면 찍기로 채운 간식은 매대와 식판에도 바로 도장을 찍는다
+      document.addEventListener('snack-self', () => { applySelf(); const t = tray; renderPicks(); tray = t; renderTray(); });
       sel.addEventListener('change', () => load(sel.value));
       const chips = [...document.querySelectorAll<HTMLButtonElement>('#chips .chip')];
       const tabs = [...document.querySelectorAll<HTMLButtonElement>('.tabs .tab')];

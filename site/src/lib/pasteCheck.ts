@@ -1,8 +1,8 @@
 // AI가 해 준 답을 통째로 붙여 넣으면, 그 글에서 간식 이름을 찾아 제품마다 판정을 돌려준다.
 // 글은 브라우저 안에서만 읽는다(어디로도 보내지 않는다). 이름 목록은 /api/names.json — GenRank.com API 응답의 제품 이름이다.
 
-/** [GenRank 제품 이름, slug, 판정, 식약처 등록명(있을 때)] */
-export type NameRow = [name: string, slug: string, v: 'pass' | 'fail' | 'unknown', alias?: string];
+/** [GenRank 제품 이름, slug, 판정, 식약처 등록명(없으면 빈칸), 추천한 AI 수] */
+export type NameRow = [name: string, slug: string, v: 'pass' | 'fail' | 'unknown', alias?: string, by?: number];
 export type Found = { name: string; slug: string; v: 'pass' | 'fail' | 'unknown'; at: number };
 
 /** 띄어쓰기·기호·대소문자 차이를 없앤 비교용 글자열 */

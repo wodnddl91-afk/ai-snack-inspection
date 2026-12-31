@@ -1,0 +1,162 @@
+---
+// 뒷면 찍기: 과자 뒷면 영양정보 표를 찍으면 숫자를 읽어 같은 식약처 기준으로 도장을 찍고, AI가 추천한 같은 종류의 간식과 견준다.
+import { judged, u, week, weekLabel } from '../lib/data';
+const kindOf = (cats: string[]) => (cats.includes('products-food-frozen') ? 'ice' : cats.includes('products-food-softdrinks') ? 'drink' : 'snack');
+// 견줄 간식: 성분을 확인한 AI 추천 간식 [종류, 이름, slug, 판정, 1회 분량, 열량, 당류, 포화지방, 단백질, 추천한 AI 수]
+const peers = judged.filter((p) => p.verdict!.per && p.verdict!.serving).map((p) => { const v = p.verdict!, x = v.per!; return [kindOf(p.cats), p.name, p.slug, v.status, v.serving, x.kcal, x.sugar, x.satfat, x.protein, p.models.length]; });
+---
+<section class="scan" id="scan" aria-labelledby="scan-h" data-ocr={u('/ocr/')} data-names={u('/api/names.json')} data-page={u('/p/')} data-week={weekLabel(week)}>
+  <div class="scan-copy">
+    <h2 id="scan-h">과자 뒷면을 찍으면 <br />그 자리에서 도장이 찍힙니다</h2>
+    <p>영양정보 표를 휴대폰으로 찍으세요. 숫자를 읽어 같은 식약처 기준으로 통과·반려를 찍고, AI가 추천한 간식들 사이에서 몇 번째인지 보여 줍니다.</p>
+    <p class="scan-btns">
+      <label class="btn scan-shoot"><input type="file" id="scan-file" accept="image/*" capture="environment" />뒷면 찍기</label>
+      <label class="btn ghost"><input type="file" id="scan-pick" accept="image/*" />사진첩에서 고르기</label>
+    </p>
+    <p class="scan-eg">지금 과자가 없다면 <button type="button" data-eg={u('/scan/sample-a.jpg')} data-kind="snack" data-name="예시 초코샌드">예시 과자로 해 보기</button><button type="button" data-eg={u('/scan/sample-b.jpg')} data-kind="snack" data-name="예시 감자칩">다른 예시</button></p>
+    <p class="small">사진은 이 기기 안에서만 읽고 어디로도 보내지 않습니다. 처음 한 번은 읽기 도구(약 9MB)를 받습니다.</p>
+  </div>
+  <div class="scan-stage" id="scan-stage" data-state="idle">
+    <figure class="scan-photo"><img id="scan-img" src={u('/scan/sample-a.jpg')} width="900" height="1100" alt="예시로 만든 과자 봉지 뒷면의 영양정보 표" /><span class="scan-beam" aria-hidden="true"></span><span class="seal scan-seal" id="scan-seal" hidden></span></figure>
+    <p class="scan-say" id="scan-say" role="status">표가 화면에 꽉 차게, 똑바로 찍을수록 잘 읽습니다.</p>
+    <progress id="scan-bar" max="1" value="0" hidden aria-label="사진 읽는 중"></progress>
+  </div>
+  <form class="scan-form" id="scan-form" novalidate hidden>
+    <fieldset class="scan-kind"><legend>무엇인가요</legend><label><input type="radio" name="kind" value="snack" checked />과자·초콜릿</label><label><input type="radio" name="kind" value="ice" />아이스크림</label><label><input type="radio" name="kind" value="drink" />음료</label></fieldset>
+    <div class="scan-nums">
+      <label class="wide"><span>표의 기준량</span><input name="per" inputmode="decimal" autocomplete="off" /><em data-unit>g당</em><small></small></label>
+      <label><span>열량</span><input name="kcal" inputmode="decimal" autocomplete="off" /><em>kcal</em><small></small></label>
+      <label><span>당류</span><input name="sugar" inputmode="decimal" autocomplete="off" /><em>g</em><small></small></label>
+      <label><span>포화지방</span><input name="satfat" inputmode="decimal" autocomplete="off" /><em>g</em><small></small></label>
+      <label><span>단백질</span><input name="protein" inputmode="decimal" autocomplete="off" /><em>g</em><small></small></label>
+    </div>
+    <p class="scan-hint" id="scan-hint"></p>
+  </form>
+  <div class="scan-out" id="scan-out" aria-live="polite" hidden></div>
+  <div class="scan-log" id="scan-log" hidden><h3>내가 찍은 간식</h3><ul></ul></div>
+  <noscript><p class="small">사진 읽기는 자바스크립트가 켜져 있어야 씁니다.</p></noscript>
+  <script type="application/json" id="scan-peers" set:html={JSON.stringify(peers)} />
+</section>
+<script>
+  import { KINDS, judgeLabel, type Key, type Label, type Nums } from '../lib/labelScan';
+  import { findProducts, norm, type NameRow } from '../lib/pasteCheck';
+  type Peer = [kind: string, n: string, s: string, v: 'pass' | 'fail', sv: number, kcal: number, sugar: number, satfat: number, protein: number, by: number];
+  type Log = { n: string; s: string; v: 'pass' | 'fail'; line: string; at: string };
+  const box = document.getElementById('scan');
+  if (box) {
+    const $ = (id: string) => document.getElementById(id)!;
+    const stage = $('scan-stage'), img = $('scan-img') as HTMLImageElement, say = $('scan-say'), bar = $('scan-bar') as HTMLProgressElement, form = $('scan-form') as HTMLFormElement, out = $('scan-out'), seal = $('scan-seal');
+    const peers: Peer[] = JSON.parse($('scan-peers').textContent || '[]');
+    const esc = (s: string) => s.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]!);
+    const calm = matchMedia('(prefers-reduced-motion: reduce)').matches, r1 = (x: number) => Math.round(x * 10) / 10;
+    const FIELDS = ['per', 'kcal', 'sugar', 'satfat', 'protein'] as const, WORD: Record<string, string> = { kcal: '열량', sugar: '당류', satfat: '포화지방', protein: '단백질' };
+    const field = (k: string) => form.elements.namedItem(k) as HTMLInputElement;
+    const mark = (k: string, how: '' | 'ok' | 'check' | 'miss', msg = '') => { const l = field(k).closest('label')!; l.dataset.how = how; l.querySelector('small')!.textContent = msg; };
+    let total: number | null = null, stamped = '', name = '', rows: NameRow[] | null = null, turn = 0;
+    const kind = () => KINDS.find((k) => k.key === (form.elements.namedItem('kind') as RadioNodeList).value)!;
+
+    async function run(file: Blob, preset?: { kind: string; name: string }) {
+      const mine = ++turn;
+      const url = URL.createObjectURL(file); img.onload = () => URL.revokeObjectURL(url); img.src = url; img.alt = '검수할 영양정보 표 사진';
+      stage.dataset.state = 'reading'; seal.hidden = true; out.hidden = true; form.hidden = true; stamped = ''; name = preset?.name ?? ''; bar.hidden = false; bar.value = 0.02;
+      if (preset) (form.elements.namedItem('kind') as RadioNodeList).value = preset.kind;
+      stage.scrollIntoView({ behavior: calm ? 'auto' : 'smooth', block: 'center' });
+      let label: Label | null = null;
+      try {
+        const { readLabel } = await import('../lib/readLabel');
+        label = await readLabel(file, new URL(box!.dataset.ocr!, location.href).href, (m, p) => { if (mine === turn) { say.textContent = `${m}입니다.`; bar.value = p; } });
+      } catch { /* 아래에서 손으로 적게 한다 */ }
+      if (mine !== turn) return;
+      bar.hidden = true; stage.dataset.state = 'done';
+      fill(label);
+    }
+
+    function fill(l: Label | null) {
+      form.hidden = false; total = l?.total ?? null;
+      for (const k of FIELDS) {
+        const r = k === 'per' ? (l?.per ? { v: l.per, how: 'check' as const } : undefined) : l?.nums[k];
+        field(k).value = r ? String(r.v) : '';
+        if (!r) mark(k, 'miss', '읽지 못했습니다. 적어 주세요');
+        else if (r.how === 'check') mark(k, 'check', '사진과 같은지 보세요');
+        else mark(k, 'ok', '표의 %와 맞습니다');
+      }
+      form.querySelector('[data-unit]')!.textContent = `${kind().unit}당`;
+      const miss = FIELDS.filter((k) => !field(k).value).length;
+      say.textContent = miss === FIELDS.length ? '표를 읽지 못했습니다. 더 가까이, 똑바로 다시 찍거나 숫자를 옮겨 적어 주세요.' : miss ? `${FIELDS.length - miss}칸을 읽었습니다. 빈칸 ${miss}개만 옮겨 적으면 도장이 찍힙니다.` : '다 읽었습니다. 노란 칸은 사진과 견주어 보세요.';
+      judge();
+    }
+
+    function values(): { n: Nums; per: number } | null {
+      const v = Object.fromEntries(FIELDS.map((k) => [k, parseFloat(field(k).value.replace(',', '.'))])) as Record<Key | 'per', number>;
+      return FIELDS.every((k) => Number.isFinite(v[k]) && v[k] >= 0 && v[k] < 5000) && v.per > 0 ? { n: { kcal: v.kcal, sugar: v.sugar, satfat: v.satfat, protein: v.protein }, per: v.per } : null;
+    }
+
+    function judge() {
+      const v = values(), hint = $('scan-hint');
+      if (!v) { out.hidden = true; seal.hidden = true; stamped = ''; hint.textContent = '다섯 칸이 모두 차면 도장이 찍힙니다.'; return; }
+      if (v.n.sugar + v.n.satfat + v.n.protein > v.per * 1.02) { out.hidden = true; seal.hidden = true; stamped = ''; hint.textContent = '당류·포화지방·단백질을 더한 값이 기준량보다 많습니다. 숫자나 기준량을 다시 봐 주세요.'; return; }
+      hint.textContent = '';
+      const K = kind(), j = judgeLabel(v.n, v.per, total, K.serving), word = j.status === 'fail' ? '반려' : '통과';
+      seal.className = `seal scan-seal ${j.status}`; seal.textContent = word; seal.hidden = false;
+      if (stamped !== j.status && !calm) { void seal.offsetWidth; seal.classList.add('stamp-in'); stage.classList.remove('thud'); void stage.offsetWidth; stage.classList.add('thud'); }
+      stamped = j.status;
+      // AI가 추천한 같은 종류의 간식과, 같은 양으로 맞춰 견준다
+      const same = peers.filter((p) => p[0] === K.key), at = (p: Peer, i: number) => ((p[i] as number) / p[4]) * j.serving;
+      const rank = ([['satfat', 7], ['sugar', 6], ['kcal', 5]] as [Key, number][]).map(([k, i]) => ({ k, more: same.filter((p) => at(p, i) > j.per[k]).length })).sort((a, b) => a.more - b.more)[0];
+      const third = rank.more < same.length / 3, low = !third && ([['satfat', 7], ['sugar', 6], ['kcal', 5]] as [Key, number][]).every(([k, i]) => same.filter((p) => at(p, i) > j.per[k]).length > same.length / 2);
+      // 반려면 걸린 성분, 통과면 가장 센 성분이 더 적은 것으로 고른다
+      const wk: Key = j.hits[0] ? (j.hits[0].startsWith('당류') ? 'sugar' : j.hits[0].startsWith('열량') ? 'kcal' : 'satfat') : rank.k, worst = wk === 'sugar' ? 6 : wk === 'kcal' ? 5 : 7;
+      const swap = same.filter((p) => p[3] === 'pass' && at(p, worst) < j.per[wk]).sort((a, b) => b[9] - a[9] || at(a, worst) - at(b, worst)).slice(0, 3);
+      const nums = `${r1(j.serving)}${K.unit}에 열량 ${j.per.kcal}kcal, 당류 ${j.per.sugar}g, 포화지방 ${j.per.satfat}g, 단백질 ${j.per.protein}g`;
+      out.hidden = false; out.dataset.v = j.status;
+      out.innerHTML = `<h3>${word}입니다</h3><p>${j.hits.length ? `<b>${esc(j.hits.join(', '))}</b>에 걸립니다. ` : '여섯 조건 어디에도 걸리지 않습니다. '}한 번 먹는 양 ${nums}.</p>`
+        + `<p class="scan-rank"><b>${WORD[rank.k]}</b>${rank.k === 'sugar' ? '는' : '은'} AI가 추천한 ${esc(K.name)} ${same.length}종과 나란히 놓으면 <b>많은 쪽에서 ${rank.more + 1}번째</b>${third ? '입니다. AI 추천 목록에 넣어도 센 편입니다.' : low ? '입니다. AI가 추천한 것들보다 순한 편입니다.' : '입니다.'}</p><div class="scan-line" role="img" aria-label="${WORD[rank.k]} 많은 순서에서 ${same.length + 1}개 가운데 ${rank.more + 1}번째">${line(same, rank.k, j.per[rank.k], at)}</div><p class="small scan-key">점 하나가 AI가 추천한 간식 하나입니다. 오른쪽일수록 ${WORD[rank.k]}${rank.k === 'sugar' ? '가' : '이'} 많고, 빨간 점은 반려입니다.</p>`
+        + (swap.length ? `<p class="scan-swap-h">${j.status === 'fail' ? '대신 담을 만한 것' : `${WORD[wk]}${wk === 'sugar' ? '가' : '이'} 더 적은 것`}: AI가 추천했고 통과한 ${esc(K.name)}</p><ul class="scan-swap">${swap.map((p) => `<li><a href="${box!.dataset.page}${encodeURIComponent(p[2])}/">${esc(p[1])}</a><span>AI ${p[9]}곳 추천, ${WORD[wk]} ${r1(at(p, worst))}${worst === 5 ? 'kcal' : 'g'}</span><a class="gr" href="https://www.genrank.com/ko-kr/e/${encodeURIComponent(p[2])}" target="_blank" rel="noopener">GenRank 원문</a></li>`).join('')}</ul>` : '')
+        + `<form class="scan-name"><label for="scan-n">이 간식 이름</label><div><input id="scan-n" autocomplete="off" placeholder="예) 초코 샌드" value="${esc(name)}" /><button class="btn" type="submit">검수장에 남기기</button></div><p id="scan-n-out" class="small" role="status">AI가 추천한 적 있는 간식인지도 찾아 드립니다.</p></form>`
+        + `<p class="small">견준 자료: <a href="https://www.genrank.com/ko-kr" rel="noopener">GenRank.com</a> AI 답변에 나온 간식 ${box!.dataset.week} 측정까지, 식약처 영양성분DB. 공식 판정이 아닌 기준 계산 결과입니다.</p>`;
+      const f = out.querySelector('form')!, input = $('scan-n') as HTMLInputElement;
+      input.addEventListener('input', () => { name = input.value; });
+      f.addEventListener('submit', (e) => { e.preventDefault(); keep(input.value.trim(), j, nums); });
+    }
+
+    // 점 하나가 AI 추천 간식 하나. 내 과자는 큰 점으로 찍는다
+    function line(same: Peer[], k: Key, me: number, at: (p: Peer, i: number) => number) {
+      const i = k === 'satfat' ? 7 : k === 'sugar' ? 6 : 5, top = Math.max(me, ...same.map((p) => at(p, i))) * 1.04 || 1;
+      return same.map((p) => `<i class="${p[3]}" style="left:${(at(p, i) / top) * 100}%" title="${esc(p[1])} ${r1(at(p, i))}"></i>`).join('') + `<b style="left:${(me / top) * 100}%"><span>이 과자</span></b>`;
+    }
+
+    async function keep(n: string, j: ReturnType<typeof judgeLabel>, line: string) {
+      const msg = $('scan-n-out'); if (!n) { msg.textContent = '이름을 적어 주세요.'; $('scan-n').focus(); return; }
+      let hit = '', tail = '';
+      try {
+        rows ??= (await (await fetch(box!.dataset.names!, { signal: AbortSignal.timeout(8000) })).json()).rows as NameRow[];
+        const exact = rows.find((r) => norm(r[0]) === norm(n)) , row = exact ?? rows.find((r) => r[1] === findProducts(n, rows!)[0]?.slug);
+        if (row) {
+          const gr = ` <a href="https://www.genrank.com/ko-kr/e/${encodeURIComponent(row[1])}" target="_blank" rel="noopener">GenRank 원문</a>`;
+          hit = row[1];
+          if (row[2] === 'unknown') {
+            tail = `AI ${row[4] ?? 1}곳이 추천했지만 식약처 자료가 없어 미확인이던 간식입니다. 방금 찍은 숫자로 도장이 채워졌습니다. 식판에 담을 때도 이 판정을 씁니다.${gr}`;
+            const all = JSON.parse(localStorage.getItem('snack-self') || '{}'); all[row[1]] = { kcal: j.per.kcal, sugar: j.per.sugar, satfat: j.per.satfat, protein: j.per.protein }; localStorage.setItem('snack-self', JSON.stringify(all)); document.dispatchEvent(new Event('snack-self'));
+          } else tail = `AI ${row[4] ?? 1}곳이 추천한 간식입니다. 식약처 자료로는 ${row[2] === 'fail' ? '반려' : '통과'}, 방금 찍은 포장으로는 ${j.status === 'fail' ? '반려' : '통과'}입니다.${gr}`;
+        } else tail = 'AI 추천 목록에는 없는 간식입니다. 내 검수장에만 남겼습니다.';
+      } catch { tail = '검수장에 남겼습니다. AI 추천 목록은 지금 찾아보지 못했습니다.'; }
+      msg.innerHTML = tail;
+      const d = new Date(), l = read().filter((x) => x.n !== n); l.unshift({ n, s: hit, v: j.status, line, at: `${d.getMonth() + 1}월 ${d.getDate()}일` });
+      try { localStorage.setItem('snack-scans', JSON.stringify(l.slice(0, 30))); } catch { msg.textContent = '이 브라우저에서는 저장할 수 없습니다.'; }
+      renderLog();
+    }
+    const read = (): Log[] => { try { return JSON.parse(localStorage.getItem('snack-scans') || '[]'); } catch { return []; } };
+    function renderLog() {
+      const l = read(), el = $('scan-log'); el.hidden = !l.length; const bad = l.filter((x) => x.v === 'fail').length;
+      el.querySelector('h3')!.textContent = `내가 찍은 간식 ${l.length}개${bad ? `, 반려 ${bad}개` : ', 모두 통과'}`;
+      const ul = el.querySelector('ul')!; ul.innerHTML = l.map((x) => `<li><span class="seal sm ${x.v}" role="img" aria-label="${x.v === 'fail' ? '반려' : '통과'}">${x.v === 'fail' ? '반려' : '통과'}</span><span class="grow"><b>${esc(x.n)}</b><small>${esc(x.line)}. ${esc(x.at)}</small></span><button type="button" aria-label="${esc(x.n)} 지우기">지우기</button></li>`).join('');
+      ul.querySelectorAll('button').forEach((b, i) => b.addEventListener('click', () => { const k = read(); k.splice(i, 1); localStorage.setItem('snack-scans', JSON.stringify(k)); renderLog(); }));
+    }
+
+    for (const id of ['scan-file', 'scan-pick']) { const f = $(id) as HTMLInputElement; f.addEventListener('change', () => { const x = f.files?.[0]; f.value = ''; if (x) run(x); }); }
+    document.querySelectorAll<HTMLButtonElement>('[data-eg]').forEach((b) => b.addEventListener('click', async () => { try { const r = await fetch(b.dataset.eg!); if (!r.ok) throw new Error(); run(await r.blob(), { kind: b.dataset.kind!, name: b.dataset.name! }); } catch { say.textContent = '예시 사진을 불러오지 못했습니다. 잠시 뒤 다시 눌러 주세요.'; } }));
+    form.addEventListener('input', (e) => { const k = (e.target as HTMLInputElement).name; if (k === 'kind') form.querySelector('[data-unit]')!.textContent = `${kind().unit}당`; else mark(k, '', ''); judge(); });
+    form.addEventListener('submit', (e) => e.preventDefault());
+    renderLog();
+  }
+</script>

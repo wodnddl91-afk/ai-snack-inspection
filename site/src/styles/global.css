@@ -1103,3 +1103,55 @@ h1, .hero h1, main > section > h1, .p-hero h1, .weekly h1, .hero-art .hs-num { f
 .paste-list .seal { flex: none; }
 .paste-gr { flex: none; font-size: 0.875rem; color: var(--ink-2); padding: 12px 0; }
 @media (max-width: 600px) { .paste-btns .btn { flex: 1 1 100%; justify-content: center; } .paste-list li { flex-wrap: wrap; gap: 4px 12px; } .paste-gr { margin-left: 56px; padding: 4px 0 8px; } }
+
+/* 뒷면 찍기: 사진 위에 도장이 찍히고, 아래 줄에서 AI 추천 간식들 사이의 자리를 본다 */
+.scan { margin: 28px 0 8px; padding: clamp(20px, 4vw, 36px); background: var(--pickle); border-radius: 10px; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 340px); gap: 20px 36px; align-items: start; scroll-margin-top: 12px; }
+.scan h2 { font-size: clamp(1.5rem, 4.6vw, 2.125rem); line-height: 1.22; }
+.scan-copy { display: grid; gap: 14px; justify-items: start; }
+.scan .small, .scan small { color: #4a3f10; }
+.scan-btns { display: flex; flex-wrap: wrap; gap: 10px; max-width: none; }
+.scan-btns .btn { position: relative; overflow: hidden; min-height: 52px; cursor: pointer; }
+.scan-btns input { position: absolute; inset: 0; opacity: 0; cursor: pointer; font-size: 0; }
+.scan-btns .btn:focus-within { outline: 3px solid var(--pass); outline-offset: 2px; }
+.scan-shoot { padding-inline: 28px; font-size: 1.0625rem; }
+.scan-eg { font-size: 0.9375rem; }
+.scan-eg button { font: inherit; font-weight: 700; background: none; border: 0; padding: 12px 4px; margin-left: 8px; min-height: 44px; text-decoration: underline; text-underline-offset: 4px; color: var(--ink); cursor: pointer; }
+.scan-stage { grid-row: span 2; display: grid; gap: 10px; }
+.scan-photo { position: relative; margin: 0; border-radius: 6px; overflow: hidden; background: #2a2f2d; box-shadow: 0 14px 28px -16px rgb(60 45 0 / 0.7); }
+.scan-photo img { display: block; width: 100%; height: auto; max-height: 460px; object-fit: contain; }
+.scan-seal { --size: 128px; position: absolute; right: 7%; bottom: 7%; background: rgb(255 255 255 / 0.86); mask-image: none; }
+.scan-beam { position: absolute; left: 0; right: 0; top: 0; height: 3px; background: var(--reject); box-shadow: 0 0 14px 4px rgb(194 51 31 / 0.55); opacity: 0; }
+@media (prefers-reduced-motion: no-preference) { [data-state='reading'] .scan-beam { opacity: 1; animation: beam 1.7s ease-in-out infinite alternate; } .scan-stage.thud .scan-photo { animation: thud 0.28s; } }
+@keyframes beam { to { top: calc(100% - 3px); } }
+.scan-say { font-size: 0.9375rem; font-weight: 700; }
+.scan progress { width: 100%; height: 8px; accent-color: var(--ink); }
+.scan-form { display: grid; gap: 12px; }
+.scan-kind { border: 0; padding: 0; margin: 0; display: flex; flex-wrap: wrap; gap: 8px; }
+.scan-kind legend { font-size: 0.875rem; font-weight: 700; padding: 0; margin-bottom: 6px; }
+.scan-kind label { display: inline-flex; align-items: center; min-height: 44px; padding: 0 16px; border: 1.5px solid var(--ink); border-radius: 999px; font-weight: 700; font-size: 0.9375rem; cursor: pointer; }
+.scan-kind input { position: absolute; opacity: 0; }
+.scan-kind label:has(:checked) { background: var(--ink); color: #fff; }
+.scan-kind label:has(:focus-visible) { outline: 3px solid var(--pass); outline-offset: 2px; }
+.scan-nums { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.scan-nums label { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 2px 8px; background: #fff; border: 2px solid transparent; border-radius: 6px; padding: 8px 12px; }
+.scan-nums .wide { grid-column: 1 / -1; }
+.scan-nums span { font-size: 0.875rem; font-weight: 700; }
+.scan-nums input { width: 100%; min-width: 0; height: 40px; border: 0; background: none; text-align: right; font: 700 1.375rem/1 var(--sans); color: var(--ink); font-variant-numeric: tabular-nums; }
+.scan-nums input:focus { outline: none; } .scan-nums label:focus-within { border-color: var(--pass); }
+.scan-nums em { font-style: normal; font-size: 0.875rem; color: var(--ink-2); }
+.scan-nums small { grid-column: 1 / -1; font-size: 0.875rem; } .scan-nums small:empty { display: none; }
+.scan-nums [data-how='ok'] small { color: #1a6b45; } .scan-nums [data-how='check'] { background: #fff6cf; border-color: #b98b00; } .scan-nums [data-how='miss'] { border-color: var(--reject); } .scan-nums [data-how='miss'] small { color: var(--reject); font-weight: 700; }
+.scan-hint { font-weight: 700; color: #8c2010; } .scan-hint:empty { display: none; }
+.scan-out { grid-column: 1 / -1; background: var(--paper); border-radius: 6px; padding: clamp(18px, 4vw, 28px); display: grid; gap: 14px; }
+.scan-out > p { max-width: 46em; }
+.scan-out h3 { font-size: 1.625rem; color: var(--pass); } .scan-out[data-v='fail'] h3 { color: var(--reject); }
+.scan-out .small, .scan-out small { color: var(--ink-2); }
+.scan-line { position: relative; height: 74px; border-bottom: 2px solid var(--ink); margin: 0 6px; }
+.scan-line i { position: absolute; bottom: 5px; width: 11px; height: 11px; margin-left: -5px; border-radius: 50%; background: var(--pass); opacity: 0.42; } .scan-line i.fail { background: var(--reject); opacity: 0.85; }
+.scan-line b { position: absolute; bottom: 0; width: 3px; height: 44px; margin-left: -1px; background: var(--ink); } .scan-line b span { position: absolute; bottom: 100%; left: 50%; transform: translateX(-50%); white-space: nowrap; font-size: 0.875rem; background: var(--ink); color: #fff; padding: 2px 10px; border-radius: 4px; }
+.scan-out > .scan-key { margin-top: -6px; } .scan-swap-h { font-weight: 700; } .scan-swap { list-style: none; margin: -6px 0 0; padding: 0; }
+.scan-swap li { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 14px; padding: 6px 0; border-top: 1.5px dashed var(--line); } .scan-swap li > a:first-child { font-weight: 700; } .scan-swap span { flex: 1; font-size: 0.9375rem; color: var(--ink-2); } .scan-swap .gr { font-size: 0.875rem; padding: 12px 0; }
+.scan-name label { font-weight: 700; font-size: 0.875rem; } .scan-name div { display: flex; gap: 8px; margin: 6px 0; } .scan-name input { flex: 1; min-width: 0; height: 48px; padding: 0 14px; border: 1.5px solid var(--ink); border-radius: 6px; font: inherit; background: #fff; }
+.scan-log { grid-column: 1 / -1; } .scan-log ul { list-style: none; margin: 10px 0 0; padding: 0; } .scan-log li { display: flex; align-items: center; gap: 14px; padding: 10px 0; border-top: 1.5px solid rgb(74 63 16 / 0.35); } .scan-log .grow { flex: 1; min-width: 0; display: grid; } .scan-log li button { font: inherit; font-size: 0.875rem; background: none; border: 0; min-height: 44px; text-decoration: underline; color: var(--ink); cursor: pointer; }
+@media (max-width: 760px) { .scan { grid-template-columns: minmax(0, 1fr); margin-inline: -16px; border-radius: 0; } .scan-stage { grid-row: auto; } .scan-btns { width: 100%; } .scan-btns .btn { flex: 1 1 0; justify-content: center; padding-inline: 12px; white-space: nowrap; } .scan-photo img { max-height: 62vh; } .scan-seal { --size: 112px; } .scan-name div { flex-direction: column; } .scan-name input { flex: none; } .scan-name .btn { justify-content: center; } }
+@media print { .scan { display: none; } }

@@ -22,3 +22,6 @@ pnpm-debug.log*
 
 # jetbrains setting folder
 .idea/
+
+# 빌드 때 꾸러미에서 옮겨 오는 글자 읽기 도구
+public/ocr/
