@@ -119,8 +119,6 @@ const ld = JSON.stringify({ '@context': 'https://schema.org', '@type': 'WebAppli
           {usable.map((x) => <option value={x.q.slug} data-cat={x.q.cat} selected={x.q.slug === initial.slug}>{x.q.text}</option>)}
         </select>
         <p class="src" id="q-src"></p>
-        <p class="chips-cue picks-cue" aria-hidden="true">매대는 옆으로 밀어 봅니다</p>
-        <p class="src only-here">통과·반려 도장과 내 식판 합계는 GenRank에 없습니다. 이 사이트가 식약처 자료로 계산해 붙인 결과입니다. 칸에 적힌 "AI N곳 추천"은 이 질문에서 꼽은 AI 수입니다.</p>
       </div>
 
       <div class="stage">
@@ -138,7 +136,6 @@ const ld = JSON.stringify({ '@context': 'https://schema.org', '@type': 'WebAppli
         <p class="tray-src" id="tray-src" hidden></p>
         <div id="swap" class="stack" style="--gap:8px"></div>
         <p class="src back-note">식판을 저장해 두면 매주 월요일 새 측정으로 다시 도장을 찍어, 바뀐 판정을 첫 화면에 알려 드립니다.</p>
-        <p class="basis">한 번 먹는 양에 열량 250kcal·포화지방 4g·당류 17g 중 하나를 넘고 단백질이 2g 미만이면 <b>반려</b>입니다. 단백질과 상관없이 열량 500kcal·포화지방 8g·당류 34g을 넘어도 반려이고, 나머지는 <b>통과</b>입니다. <a href={u('/about/')}>식약처 기준 자세히</a></p>
         <div class="shelf">
           <div class="shelf-head"><h2>AI가 추천한 간식</h2><span id="q-count"></span></div>
           <p class="follow-label">고르기 번거로우면, 통과한 것만 담거나 AI가 많이 꼽은 다섯 개를 올려 보세요</p>
@@ -148,6 +145,8 @@ const ld = JSON.stringify({ '@context': 'https://schema.org', '@type': 'WebAppli
           ))}</ul>
           <p class="note" id="state" role="status" hidden></p>
         </div>
+        <p class="basis">한 번 먹는 양에 열량 250kcal·포화지방 4g·당류 17g 중 하나를 넘고 단백질이 2g 미만이면 <b>반려</b>입니다. 단백질과 상관없이 열량 500kcal·포화지방 8g·당류 34g을 넘어도 반려이고, 나머지는 <b>통과</b>입니다. <a href={u('/about/')}>식약처 기준 자세히</a></p>
+        <p class="src only-here">통과·반려 도장과 내 식판 합계는 GenRank에 없습니다. 이 사이트가 식약처 자료로 계산해 붙인 결과입니다. 칸에 적힌 "AI N곳 추천"은 이 질문에서 꼽은 AI 수입니다.</p>
         <div class="saved" id="saved" hidden>
           <h3>저장해 둔 식판</h3>
           <p class="small">AI 추천은 매주 다시 측정됩니다. 저장한 식판을 열면 그 주의 판정으로 다시 찍어 드립니다. <a href={u('/weekly.ics')}>월요일마다 달력 알림 받기</a></p>
@@ -726,7 +725,7 @@ const ld = JSON.stringify({ '@context': 'https://schema.org', '@type': 'WebAppli
       if (ht) {
         const demo = [...cur.items.filter((x) => x.v === 'fail').slice(0, 2), ...cur.items.filter((x) => x.v === 'pass').slice(0, 3)].slice(0, 5);
         demo.sort((a, z) => a.n.length - z.n.length);
-        ht.innerHTML = demo.map((it, i) => `<div class="well" data-v="${it.v}">${pack(it, cur.category)}<span class="seal ${it.v} ${calm ? '' : 'stamp-in'}" style="animation-delay:${0.5 + i * 0.28}s">${LABEL[it.v]}</span></div>`).join('');
+        ht.innerHTML = demo.map((it, i) => `<div class="well" data-v="${it.v}">${pack(it, cur.category)}<span class="seal ${it.v} ${calm ? '' : 'stamp-in'}" style="animation-delay:${0.5 + i * 0.28}s">${LABEL[it.v]}</span><span class="hw-name">${esc(it.n)}</span></div>`).join('');
       }
       const qs = new URLSearchParams(location.search);
       const q0 = qs.get('q'), t0 = (qs.get('t') || '').split('|').filter(Boolean);
