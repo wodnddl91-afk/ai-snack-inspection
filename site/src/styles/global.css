@@ -378,7 +378,7 @@ footer a { color: #fff; }
   .hero { grid-template-columns: 1fr; }
   .hero-art { margin-top: 26px; padding: 0 6px 30px; }
   .hero-tray { transform: rotate(-3deg); --r: 22px; gap: 8px; padding: 10px; }
-  .hero-tray .well, .hero-tray .well:nth-child(n + 4) { min-height: 84px; } .hero-tray .pack { width: 54px; } .hero-tray .seal { --size: 40px; top: auto; bottom: 6%; }
+  .hero-tray .well, .hero-tray .well:nth-child(n + 4) { min-height: 84px; } .hero-tray .pack { width: 54px; } .hero-tray .seal { --size: 40px; top: 6%; right: 5%; bottom: auto; }
   .hero-art .hero-stat { position: absolute; right: 0; top: auto; bottom: -6px; width: 112px; }
   .hero .kicker { max-width: none; min-height: 0; }
 }
@@ -1007,7 +1007,7 @@ h1, .hero h1, main > section > h1, .p-hero h1, .weekly h1, .hero-art .hs-num { f
   .pick[aria-pressed='true'] i { font-size: 0 !important; } .pick[aria-pressed='true'] i::before { font-size: 0.875rem; }
   .seal:not(.unknown) { font-size: max(14px, calc(var(--size, 76px) * 0.34)); } .seal.unknown { font-size: max(14px, calc(var(--size, 76px) * 0.21)); }
 }
-@media (max-width: 700px) { .hs-more { display: none; } .hero-share { margin: 6px 0 2px 6px; padding: 4px 12px; } }
+@media (max-width: 700px) { .hs-more { display: none; } .hero-share { display: block; margin: 10px 0 4px; padding: 10px 14px; min-height: 44px; } }
 @media (max-width: 979px) { .pk-name { font-size: 14px !important; } }
 .past { font-size: 0.875rem !important; }
 .pick-src, .pick-src small { font-size: 0.875rem; }
@@ -1185,3 +1185,20 @@ h1, .hero h1, main > section > h1, .p-hero h1, .weekly h1, .hero-art .hs-num { f
   .hero .hero-ai, .hero .hero-back { display: none; }
 }
 .guess-btns .btn { justify-content: center; text-align: center; padding-inline: 6px; }
+
+/* 첫 화면 「반려 찾기」: 식판 칸이 단추다 */
+.hunt-well { font: inherit; color: inherit; border: 0; cursor: pointer; text-align: center; transition: translate 0.12s; }
+.hunt-well[data-v] { cursor: default; }
+@media (hover: hover) { .hunt-well:not([data-v]):hover { translate: 0 -3px; } }
+.hunt-well:not([data-v]):active { translate: 0 2px; }
+.hero-tray .hunt-q { --c: #55615f; --tilt: 0deg; background: #fff; border-style: dashed; font-size: 1.25rem !important; }
+.hunt { position: relative; margin: 38px 0 0; }
+.hunt > p { margin: 0; font-size: 1rem; line-height: 1.5; min-height: 3em; word-break: keep-all; }
+.hunt .pf { color: var(--reject); } .hunt .pp { color: var(--pass); }
+.hunt > .hunt-btns { display: flex; flex-wrap: wrap; gap: 8px; min-height: 0; margin-top: 8px; } .hunt-btns[hidden] { display: none !important; }
+.hunt-btns .btn { min-height: 44px; margin: 0; justify-content: center; text-align: center; }
+.hero .hs-txt .hero-share { display: table; margin: 8px 0 6px; }
+.hero .hero-art .hero-stat { margin-top: 18px; }
+.hs-note { margin-top: 6px; font-size: 0.875rem; color: var(--ink-2); } .hs-note summary { cursor: pointer; min-height: 32px; display: list-item; padding: 5px 0; } .hero .hs-note p { margin: 4px 0 0; font-size: 0.875rem; }
+@media (max-width: 760px) { .hero .hero-art .hunt { order: 2; } }
+@media (max-width: 700px) { .hero .hero-art .hunt { order: 3; margin-top: 18px; } .hero .hero-btns { margin-top: 14px; } .hunt-btns .btn { flex: 1 1 0; padding-inline: 8px; } .hs-note summary { min-height: 44px; padding: 11px 0; } }
